@@ -246,7 +246,8 @@ class LaserEntity : Entity, IPlayerOwnable {
     if (hitResult.type == HitResult.Type.BLOCK) {
       if (hitResult !is BlockHitResult) return
 
-      val position = BlockPos.containing(hitResult.getLocation())
+      // Not the block at the hit's location, as some blocks (such as fences) reach into the one above them.
+      val position = hitResult.blockPos
       val blockState = world.getBlockState(position)
       val block = blockState.block
 

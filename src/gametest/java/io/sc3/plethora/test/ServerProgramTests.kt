@@ -617,6 +617,11 @@ class ServerProgramTests {
         assertBlockPresent(Blocks.AIR, target.below())
         checkDrops(Items.OAK_SLAB to 1)
       }),
+      // Fences are 1.5 blocks high, and this hits the part which is above the block itself
+      Shot("fence", pitch = 34.1, potency = 2.0, setup = { setBlock(BlockPos(3, 0, 4), Blocks.OAK_FENCE) }, check = {
+        assertBlockPresent(Blocks.AIR, BlockPos(3, 0, 4))
+        checkDrops(Items.OAK_FENCE to 1)
+      }),
     )
   }
 
