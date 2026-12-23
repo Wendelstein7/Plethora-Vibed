@@ -42,6 +42,7 @@ class Canvas3dRenderer private constructor(
         }
       }
     }
+    FrameTexture.trim(frames.size)
   }
 
   /** Draw either all objects which can be hidden by the level, or all objects which can't. */

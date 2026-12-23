@@ -53,6 +53,7 @@ class SituationTests : FabricClientGameTest {
       scene("colours", block = ::colours)
       scene("text", block = ::text)
       scene("resource reload", block = ::resourceReload)
+      scene("many frames", block = ::manyFrames)
       scene("cameras", block = ::cameras)
       scene("graphics presets", block = ::graphicsPresets)
       scene("all items", block = ::allItems)
@@ -684,5 +685,35 @@ class SituationTests : FabricClientGameTest {
       pose("giant")
       command("attribute @p minecraft:scale base set 1")
     }
+
+    private fun manyFrames() {
+      fun textures(): Int {
+        val textures = FRAME_TEXTURES.get(null) as List<*>
+        return onClient { textures.size }
+      }
+
+      lua("""
+        for i = 1, 40 do
+          local o = modules().canvas3d() o.clear() o = o.create({ 0, 0, 0 })
+          for j = 1, 100 do o.addFrame({ j % 10, j / 10, 10 }).addRectangle(0, 0, 10, 10, 0xFF0000FF) end
+          sleep(0.05)
+        end
+      """)
+      screenshot("many_frames")
+      checkEquals(100, textures(), "textures for 100 frames")
+      lua(MARK + "o.create({ 0, 0, 0 }).addFrame({ 0, 0, 10 }).addDot({ 1, 1 })")
+      checkEquals(1, textures(), "textures for a single frame")
+      lua(MARK)
+      checkEquals(0, textures(), "textures without any frames")
+      lua(MARK + "o.create({ 0, 0, 0 }).addFrame({ 0, 0, 10 }).addDot({ 1, 1 })")
+      wear(ItemStack.EMPTY)
+      context.waitTicks(5)
+      checkEquals(0, textures(), "textures after taking off the neural interface")
+    }
+  }
+
+  private companion object {
+    val FRAME_TEXTURES = Class.forName("io.sc3.plethora.gameplay.modules.glasses.render.FrameTexture")
+      .getDeclaredField("textures").apply { isAccessible = true }
   }
 }

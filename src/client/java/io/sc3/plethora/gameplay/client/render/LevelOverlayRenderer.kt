@@ -7,6 +7,7 @@ import com.mojang.renderpearl.api.GpuFormat
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice
 import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClientHandler
 import io.sc3.plethora.gameplay.modules.glasses.render.Canvas3dRenderer
+import io.sc3.plethora.gameplay.modules.glasses.render.FrameTexture
 import io.sc3.plethora.gameplay.overlay.OverlayRenderer
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.state.level.CameraRenderState
@@ -27,6 +28,7 @@ object LevelOverlayRenderer {
     val player = mc.player ?: return
     val canvas = CanvasClientHandler.getCanvas(player)?.let { Canvas3dRenderer.create(it, camera) }
     val flares = OverlayRenderer.collectFlares(player, partialTicks)
+    if (canvas == null) FrameTexture.trim(0)
     if (canvas == null && flares.isEmpty()) return
 
     val fog = RenderSystem.getShaderFog()

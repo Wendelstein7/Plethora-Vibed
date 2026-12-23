@@ -20,6 +20,7 @@ import org.joml.Vector4f
 
 /** A texture which holds the contents of a frame. */
 class FrameTexture private constructor(index: Int) : AbstractTexture() {
+  private val id = ModId("canvas_frame/$index")
   private val renderTypes: List<RenderType>
 
   init {
@@ -29,7 +30,6 @@ class FrameTexture private constructor(index: Int) : AbstractTexture() {
     textureView = device.createTextureView(texture!!)
     sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
 
-    val id = ModId("canvas_frame/$index")
     Minecraft.getInstance().textureManager.register(id, this)
     renderTypes = listOf(OverlayRenderTypes.frame(id, false), OverlayRenderTypes.frame(id, true))
   }
@@ -67,6 +67,11 @@ class FrameTexture private constructor(index: Int) : AbstractTexture() {
     fun draw(index: Int, canvas: CanvasClient, id: Int): FrameTexture {
       if (index == textures.size) textures.add(FrameTexture(index))
       return textures[index].also { it.draw(canvas, id) }
+    }
+
+    /** Release all textures which are no longer needed, only keeping the first [count]. */
+    fun trim(count: Int) {
+      while (textures.size > count) Minecraft.getInstance().textureManager.release(textures.removeLast().id)
     }
   }
 }
