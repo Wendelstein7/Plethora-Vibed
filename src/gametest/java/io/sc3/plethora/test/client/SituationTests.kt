@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.item.ItemStack
+import java.lang.ref.WeakReference
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.tan
@@ -40,6 +41,7 @@ class SituationTests : FabricClientGameTest {
       scene("dimensions", block = ::dimensions)
       scene("end credits", ModItems.GLASSES_MODULE, ModItems.KEYBOARD_MODULE) { endCredits() }
       scene("rejoin", ModItems.GLASSES_MODULE, ModItems.KEYBOARD_MODULE) { rejoin() }
+      scene("old levels", block = ::oldLevels)
       scene("taking off", block = ::takingOff)
       scene("changing modules", block = ::changingModules)
       scene("reboot", block = ::reboot)
@@ -204,6 +206,28 @@ class SituationTests : FabricClientGameTest {
       lua(MARK)
       screenshot("rejoined_drawn") { mark2d(); mark3d() }
       checkKeyboard("after joining again")
+    }
+
+    /** Levels are large, so they should not stay in memory after leaving them. */
+    private fun oldLevels() {
+      command("setblock 2 -58 6 minecraft:diamond_ore", "summon minecraft:pig 0.5 -60 6.5 {NoAI:1b}")
+      command("item replace entity @a weapon.mainhand with plethora:module_scanner", "item replace entity @a weapon.offhand with plethora:module_sensor")
+      lua(MARK)
+      context.waitTicks(20)
+      command("item replace entity @a weapon.mainhand with minecraft:air", "item replace entity @a weapon.offhand with minecraft:air")
+      val oldLevel = WeakReference(onClient { it.level })
+      state.values.remove("ready")
+      val save = world.worldSave
+      world.close()
+      world = save.open()
+      world.connection.waitForChunksRender()
+      waitForStart()
+      for (i in 1..50) {
+        if (oldLevel.get() == null) break
+        System.gc()
+        context.waitTicks(5)
+      }
+      check(oldLevel.get() == null) { "Old level is still in memory" }
     }
 
     private fun takingOff() {

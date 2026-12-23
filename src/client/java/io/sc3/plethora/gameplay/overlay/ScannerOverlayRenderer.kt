@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.NETHERITE
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.resources.ResourceKey
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
@@ -19,7 +20,8 @@ private const val SCAN_INTERVAL = 10L
 object ScannerOverlayRenderer {
   private val blockColorCache = mutableMapOf<Block, FlareColor>()
 
-  private data class ScanKey(val level: Level, val pos: BlockPos, val range: Int, val time: Long)
+  // This is kept after leaving a world, so it must not hold on to the level itself
+  private data class ScanKey(val dimension: ResourceKey<Level>, val pos: BlockPos, val range: Int, val time: Long)
 
   private var lastScan: ScanKey? = null
   private val scanResults = mutableListOf<BlockResult>()
@@ -29,7 +31,7 @@ object ScannerOverlayRenderer {
     val range = LevelableModuleItem.getEffectiveRange(stack)
 
     // Scan again every few ticks, or when the player moves
-    val scan = ScanKey(level, player.blockPosition(), range, level.gameTime / SCAN_INTERVAL)
+    val scan = ScanKey(level.dimension(), player.blockPosition(), range, level.gameTime / SCAN_INTERVAL)
     if (scan != lastScan) {
       scanBlocks(level, scan.pos, range)
       lastScan = scan
