@@ -169,6 +169,7 @@ tasks {
     }
 
     destinationDirectory = layout.buildDirectory.dir("final")
+    archiveVersion = "$modVersion+mc$minecraftVersion"
   }
 
   val gametestJar by registering(Jar::class) {
