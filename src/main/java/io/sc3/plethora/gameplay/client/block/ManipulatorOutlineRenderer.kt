@@ -3,46 +3,46 @@ package io.sc3.plethora.gameplay.client.block
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlock
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext.BlockOutlineContext
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.render.RenderLayer
-import net.minecraft.client.render.WorldRenderer
-import net.minecraft.util.hit.HitResult
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.LevelRenderer
+import net.minecraft.world.phys.HitResult
 
 // private const val GLOW_OFFSET = 0.005f
 // private const val GLOW_PERIOD = 20.0
 
 object ManipulatorOutlineRenderer {
-  // private val layer = RenderLayer.getEntityTranslucent(ModId("textures/misc/white.png"))
+  // private val layer = RenderType.getEntityTranslucent(ModId("textures/misc/white.png"))
   private var ticks = 0f
 
   @JvmStatic
   fun onBlockOutline(worldCtx: WorldRenderContext, ctx: BlockOutlineContext): Boolean {
     ticks += worldCtx.tickDelta()
 
-    val world = ctx.entity().world
+    val world = ctx.entity().level()
     val pos = ctx.blockPos()
 
     val state = world.getBlockState(pos)
     val manipulator = state.block as? ManipulatorBlock ?: return true
 
-    val result = MinecraftClient.getInstance().crosshairTarget
+    val result = Minecraft.getInstance().hitResult
     if (result == null || result.type != HitResult.Type.BLOCK) return true
 
-    val facing = state.get(ManipulatorBlock.FACING)
+    val facing = state.getValue(ManipulatorBlock.FACING)
 
-    val hit = result.pos.subtract(pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble())
+    val hit = result.location.subtract(pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble())
     val type = manipulator.type
 
     val facingBoxes = type.boxesFor(facing.opposite)
     // val upBoxes     = type.boxesFor(Direction.UP)
 
     val hitBoxId = facingBoxes
-      .map { it.expand(ManipulatorBlock.BOX_EXPAND) }
+      .map { it.inflate(ManipulatorBlock.BOX_EXPAND) }
       .indexOfFirst { it.contains(hit) }
       .takeIf { it >= 0 } ?: return true
 
-    val cameraPos = worldCtx.camera().pos.negate()
-    val hitBox    = facingBoxes[hitBoxId].offset(pos).offset(cameraPos)
+    val cameraPos = worldCtx.camera().position.reverse()
+    val hitBox    = facingBoxes[hitBoxId].move(pos).move(cameraPos)
     // val upBox     = upBoxes[hitBoxId]
 
     val matrixStack = worldCtx.matrixStack()
@@ -68,8 +68,8 @@ object ManipulatorOutlineRenderer {
     matrixStack.pop()*/
 
     // Box outline
-    val outline = worldCtx.consumers()!!.getBuffer(RenderLayer.getLines())
-    WorldRenderer.drawBox(matrixStack, outline, hitBox, 1.0f, 1.0f, 1.0f, 0.4f)
+    val outline = worldCtx.consumers()!!.getBuffer(RenderType.lines())
+    LevelRenderer.renderLineBox(matrixStack, outline, hitBox, 1.0f, 1.0f, 1.0f, 0.4f)
 
     return false
   }

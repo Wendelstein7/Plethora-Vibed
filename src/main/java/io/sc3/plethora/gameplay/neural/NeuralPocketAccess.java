@@ -4,12 +4,12 @@ import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.IPocketAccess;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.upgrades.UpgradeData;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -22,9 +22,9 @@ import java.util.Map;
 public class NeuralPocketAccess implements IPocketAccess {
     private final NeuralComputer neural;
     private UpgradeData<IPocketUpgrade> upgradeData;
-    private Vec3d position;
+    private Vec3 position;
 
-    public NeuralPocketAccess(NeuralComputer neural, Vec3d position) {
+    public NeuralPocketAccess(NeuralComputer neural, Vec3 position) {
         this.neural = neural;
         this.position = position;
     }
@@ -35,7 +35,7 @@ public class NeuralPocketAccess implements IPocketAccess {
    * @return The pocket computer's level.
    */
   @Override
-  public ServerWorld getLevel() {
+  public ServerLevel getLevel() {
     return this.neural.getLevel();
   }
 
@@ -45,13 +45,13 @@ public class NeuralPocketAccess implements IPocketAccess {
    * @return The pocket computer's position.
    */
   @Override
-  public Vec3d getPosition() {
+  public Vec3 getPosition() {
     // This method can be called from off-thread, and so we must use the cached position rather than rereading
     // from the holder.
     return this.position;
   }
 
-  public void updatePosition(Vec3d position) {
+  public void updatePosition(Vec3 position) {
     this.position = position;
   }
 
@@ -106,8 +106,8 @@ public class NeuralPocketAccess implements IPocketAccess {
 
   @Nonnull
     @Override
-    public NbtCompound getUpgradeNBTData() {
-        return new NbtCompound(); // TODO: Necessary to do anything with this?
+    public CompoundTag getUpgradeNBTData() {
+        return new CompoundTag(); // TODO: Necessary to do anything with this?
     }
 
     @Override
@@ -127,7 +127,7 @@ public class NeuralPocketAccess implements IPocketAccess {
    * @deprecated This is a relic of a previous API, which no longer makes sense with newer versions of ComputerCraft.
    */
   @Deprecated
-  public Map<Identifier, IPeripheral> getUpgrades() {
+  public Map<ResourceLocation, IPeripheral> getUpgrades() {
     return Map.of();
   }
 }

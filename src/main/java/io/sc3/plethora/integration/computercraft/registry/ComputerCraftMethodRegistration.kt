@@ -6,7 +6,7 @@ import io.sc3.plethora.api.method.IMethodRegistry
 import io.sc3.plethora.api.module.IModuleContainer
 import io.sc3.plethora.integration.computercraft.InventoryMethodsWrapper
 import io.sc3.plethora.integration.computercraft.method.TurtleKineticMethods
-import net.minecraft.inventory.Inventory
+import net.minecraft.world.Container
 
 object ComputerCraftMethodRegistration {
   @JvmStatic
@@ -16,7 +16,7 @@ object ComputerCraftMethodRegistration {
       moduleMethod("kinetic:use", TurtleKineticMethods.USE)
       moduleMethod("kinetic:swing", TurtleKineticMethods.SWING)
 
-      // Inventory wrapper
+      // Container wrapper
       inventoryMethod("getSize", InventoryMethodsWrapper.GET_SIZE)
       inventoryMethod("list", InventoryMethodsWrapper.LIST)
       inventoryMethod("getItemDetail", InventoryMethodsWrapper.GET_ITEM_DETAIL)
@@ -34,7 +34,7 @@ object ComputerCraftMethodRegistration {
     method(name, IModuleContainer::class.java, method)
   }
 
-  private fun IMethodRegistry.inventoryMethod(name: String, method: IMethod<Inventory>) {
-    method("inventory:$name", Inventory::class.java, method)
+  private fun IMethodRegistry.inventoryMethod(name: String, method: IMethod<Container>) {
+    method("inventory:$name", Container::class.java, method)
   }
 }

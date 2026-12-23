@@ -2,11 +2,11 @@ package io.sc3.plethora.api.reference;
 
 import com.google.common.base.Objects;
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import io.sc3.plethora.api.IWorldLocation;
 
 import javax.annotation.Nonnull;
@@ -49,7 +49,7 @@ public class BlockReference implements ConstantReference<BlockReference> {
     @Nonnull
     @Override
     public BlockReference get() throws LuaException {
-        World world = location.getWorld();
+        Level world = location.getWorld();
         BlockPos pos = location.getPos();
 
         BlockState newState = world.getBlockState(pos);

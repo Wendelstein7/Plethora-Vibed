@@ -9,14 +9,14 @@ import io.sc3.plethora.api.method.FutureMethodResult.result
 import io.sc3.plethora.core.ContextHelpers.fromContext
 import io.sc3.plethora.gameplay.registry.PlethoraModules.INTROSPECTION_M
 import io.sc3.plethora.util.RangedInventoryWrapper
-import net.minecraft.entity.ItemEntity
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.entity.player.PlayerInventory.MAIN_SIZE
-import net.minecraft.item.ItemStack
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.UseAction
-import net.minecraft.util.math.Direction
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.item.UseAnim
+import net.minecraft.core.Direction
+import net.minecraft.world.phys.Vec3
 import java.util.concurrent.Callable
 
 object RangedInventoryWrapperMethods {
@@ -24,24 +24,24 @@ object RangedInventoryWrapperMethods {
     "consume", "function(slot:number):boolean -- Consume an item from the given slot in the inventory",
     ::consume
   )
-  private fun consume(unbaked: IUnbakedContext<RangedInventoryWrapper<PlayerEntity>>, args: IArguments): FutureMethodResult {
-    val slot = args.assertIntBetween(0, 1, MAIN_SIZE, "Slot out of range (%s)")
+  private fun consume(unbaked: IUnbakedContext<RangedInventoryWrapper<Player>>, args: IArguments): FutureMethodResult {
+    val slot = args.assertIntBetween(0, 1, INVENTORY_SIZE, "Slot out of range (%s)")
 
     val (_, inventory, player) = unbaked.getInventory()
 
     // Check if the item is consumable
     return FutureMethodResult.nextTick(Callable {
-      val stack = inventory.getStack(slot - 1)
+      val stack = inventory.getItem(slot - 1)
       if (stack.isEmpty) return@Callable result(false)
 
-      val action = stack.useAction
-      if (action != UseAction.EAT && action != UseAction.DRINK) {
+      val action = stack.useAnimation
+      if (action != UseAnim.EAT && action != UseAnim.DRINK) {
         return@Callable result(false)
       }
 
       // Consume the item
-      val newStack = stack.finishUsing(player.world, player)
-      inventory.setStack(slot - 1, newStack)
+      val newStack = stack.finishUsingItem(player.level(), player)
+      inventory.setItem(slot - 1, newStack)
       result(true)
     })
   }
@@ -50,22 +50,22 @@ object RangedInventoryWrapperMethods {
     "drop", "function(slot:number, [limit:number, [direction:string]]):number -- Drop an item on the ground",
     ::drop
   )
-  private fun drop(unbaked: IUnbakedContext<RangedInventoryWrapper<PlayerEntity>>, args: IArguments): FutureMethodResult {
-    val slot = args.assertIntBetween(0, 1, MAIN_SIZE, "Slot out of range (%s)")
+  private fun drop(unbaked: IUnbakedContext<RangedInventoryWrapper<Player>>, args: IArguments): FutureMethodResult {
+    val slot = args.assertIntBetween(0, 1, INVENTORY_SIZE, "Slot out of range (%s)")
     val limit = args.assertIntBetween(1, 1, Integer.MAX_VALUE, "Limit out of range (%s)")
     val direction = args.optString(2, null)
 
     val (context, inventory, player) = unbaked.getInventory()
 
     return FutureMethodResult.nextTick(Callable {
-      val stack = inventory.getStack(slot - 1)
+      val stack = inventory.getItem(slot - 1)
       if (stack.isEmpty) return@Callable result(0)
 
       val location = context.getContext(ContextKeys.ORIGIN, IWorldLocation::class.java)
 
       val dir = when (direction) {
-        "forward" -> player.horizontalFacing
-        "backward" -> player.horizontalFacing.opposite
+        "forward" -> player.direction
+        "backward" -> player.direction.opposite
         null -> null
         else -> Direction.byName(direction)
           ?: throw LuaException("Invalid direction: $direction")
@@ -82,28 +82,28 @@ object RangedInventoryWrapperMethods {
 
     val world = location.world
     var pos = location.loc
-    dir?.let { pos = pos.add(Vec3d(it.unitVector).multiply(0.75)) }
+    dir?.let { pos = pos.add(Vec3(it.step()).scale(0.75)) }
 
     val entity = ItemEntity(world, pos.x, pos.y, pos.z, stack.copy())
-    entity.velocity = Vec3d.ZERO
-    entity.setToDefaultPickupDelay()
-    (world as? ServerWorld)?.spawnEntity(entity)
+    entity.deltaMovement = Vec3.ZERO
+    entity.setDefaultPickUpDelay()
+    (world as? ServerLevel)?.addFreshEntity(entity)
 
     return stack.count
   }
 
   private data class InventoryData(
-    val context: IContext<RangedInventoryWrapper<PlayerEntity>>,
-    val inventory: RangedInventoryWrapper<PlayerEntity>,
-    val player: PlayerEntity
+    val context: IContext<RangedInventoryWrapper<Player>>,
+    val inventory: RangedInventoryWrapper<Player>,
+    val player: Player
   )
-  private fun IUnbakedContext<RangedInventoryWrapper<PlayerEntity>>.getInventory(): InventoryData {
+  private fun IUnbakedContext<RangedInventoryWrapper<Player>>.getInventory(): InventoryData {
     val context = bake()
     if (!context.modules.hasModule(INTROSPECTION_M))
       throw LuaException("No Introspection module installed")
 
     val inventory = context.target
-    val player = fromContext(context, PlayerEntity::class.java) ?:
+    val player = fromContext(context, Player::class.java) ?:
       throw LuaException("No player associated with inventory")
 
     return InventoryData(context, inventory, player)

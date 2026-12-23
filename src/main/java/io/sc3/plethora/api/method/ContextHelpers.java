@@ -1,7 +1,7 @@
 package io.sc3.plethora.api.method;
 
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
 import io.sc3.plethora.api.meta.TypedMeta;
 import io.sc3.plethora.core.ContextFactory;
 import io.sc3.plethora.core.executor.BasicExecutor;
@@ -78,11 +78,11 @@ public final class ContextHelpers {
 	 * @return The wrapped stack
 	 * @see #wrapStack(IPartialContext, ItemStack)
 	 */
-	public static Map<Integer, TypedLuaObject<DetailsMetaWrapper<ItemStack>>> getInventoryItems(@Nonnull IPartialContext<?> context, Inventory inventory) {
+	public static Map<Integer, TypedLuaObject<DetailsMetaWrapper<ItemStack>>> getInventoryItems(@Nonnull IPartialContext<?> context, Container inventory) {
 		var out = new HashMap<Integer, TypedLuaObject<DetailsMetaWrapper<ItemStack>>>();
 
-		for (int i = 0, size = inventory.size(); i < size; i++) {
-			var item = wrapStack(context, inventory.getStack(i));
+		for (int i = 0, size = inventory.getContainerSize(); i < size; i++) {
+			var item = wrapStack(context, inventory.getItem(i));
 			if (item != null) out.put(i + 1, item);
 		}
 

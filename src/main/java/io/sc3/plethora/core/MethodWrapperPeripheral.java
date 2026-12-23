@@ -7,7 +7,7 @@ import dan200.computercraft.api.lua.MethodResult;
 import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IDynamicPeripheral;
 import dan200.computercraft.api.peripheral.IPeripheral;
-import net.minecraft.util.Pair;
+import net.minecraft.util.Tuple;
 import org.apache.commons.lang3.ObjectUtils;
 import io.sc3.plethora.api.method.ContextKeys;
 import io.sc3.plethora.api.method.FutureMethodResult;
@@ -44,10 +44,10 @@ public class MethodWrapperPeripheral extends MethodWrapper implements IDynamicPe
   }
 
   public MethodWrapperPeripheral(
-    String name, Object owner, Pair<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> methods,
+    String name, Object owner, Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> methods,
     TaskRunner runner
   ) {
-    this(name, owner, methods.getLeft(), methods.getRight(), runner);
+    this(name, owner, methods.getA(), methods.getB(), runner);
   }
 
   @Nonnull

@@ -2,7 +2,7 @@ package io.sc3.plethora.api.module;
 
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import io.sc3.plethora.api.method.ContextKeys;
 import io.sc3.plethora.api.method.FutureMethodResult;
 import io.sc3.plethora.api.method.IPartialContext;
@@ -18,17 +18,17 @@ import java.util.Set;
 public abstract class SubtargetedModuleMethod<T> extends ModuleContainerMethod {
 	private final Class<T> klass;
 
-	public SubtargetedModuleMethod(String name, Set<Identifier> modules, Class<T> klass, String docs) {
+	public SubtargetedModuleMethod(String name, Set<ResourceLocation> modules, Class<T> klass, String docs) {
 		this(name, modules, klass, 0, docs);
 	}
 
-	public SubtargetedModuleMethod(String name, Set<Identifier> modules, Class<T> klass, int priority, String docs) {
+	public SubtargetedModuleMethod(String name, Set<ResourceLocation> modules, Class<T> klass, int priority, String docs) {
 		super(name, modules, priority, docs);
 		this.klass = klass;
 	}
 
   @Nonnull
-	public static <T> SubtargetedModuleMethod<T> of(String name, Set<Identifier> modules, Class<T> klass, String docs, Delegate<IModuleContainer> delegate, boolean worldThread) {
+	public static <T> SubtargetedModuleMethod<T> of(String name, Set<ResourceLocation> modules, Class<T> klass, String docs, Delegate<IModuleContainer> delegate, boolean worldThread) {
 		return new SubtargetedModuleMethod<T>(name, modules, klass, docs) {
 			@Nonnull
 			@Override
@@ -41,17 +41,17 @@ public abstract class SubtargetedModuleMethod<T> extends ModuleContainerMethod {
 	}
 
   @Nonnull
-	public static <T> SubtargetedModuleMethod<T> of(String name, Identifier module, Class<T> klass, String docs, Delegate<IModuleContainer> delegate, boolean worldThread) {
+	public static <T> SubtargetedModuleMethod<T> of(String name, ResourceLocation module, Class<T> klass, String docs, Delegate<IModuleContainer> delegate, boolean worldThread) {
 		return of(name, Collections.singleton(module), klass, docs, delegate, worldThread);
 	}
 
   @Nonnull
-	public static <T> SubtargetedModuleMethod<T> of(String name, Set<Identifier> modules, Class<T> klass, String docs, Delegate<IModuleContainer> delegate) {
+	public static <T> SubtargetedModuleMethod<T> of(String name, Set<ResourceLocation> modules, Class<T> klass, String docs, Delegate<IModuleContainer> delegate) {
 		return of(name, modules, klass, docs, delegate, true);
 	}
 
   @Nonnull
-	public static <T> SubtargetedModuleMethod<T> of(String name, Identifier module, Class<T> klass, String docs, Delegate<IModuleContainer> delegate) {
+	public static <T> SubtargetedModuleMethod<T> of(String name, ResourceLocation module, Class<T> klass, String docs, Delegate<IModuleContainer> delegate) {
 		return of(name, module, klass, docs, delegate, true);
 	}
 
@@ -60,7 +60,7 @@ public abstract class SubtargetedModuleMethod<T> extends ModuleContainerMethod {
 		if (!super.canApply(context)) return false;
 		if (context.hasContext(ContextKeys.ORIGIN, klass)) return true;
 
-		for (Identifier module : getModules()) {
+		for (ResourceLocation module : getModules()) {
 			if (context.hasContext(module.toString(), klass)) return true;
 		}
 		return false;

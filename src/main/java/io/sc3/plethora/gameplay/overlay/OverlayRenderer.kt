@@ -3,11 +3,11 @@ package io.sc3.plethora.gameplay.overlay
 import io.sc3.plethora.gameplay.registry.Registration
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.render.Camera
-import net.minecraft.client.util.math.MatrixStack
-import net.minecraft.item.ItemStack
-import net.minecraft.util.Hand
+import net.minecraft.client.Minecraft
+import net.minecraft.client.Camera
+import com.mojang.blaze3d.vertex.PoseStack
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.InteractionHand
 import java.lang.Math.PI
 
 object OverlayRenderer {
@@ -16,8 +16,8 @@ object OverlayRenderer {
   @JvmStatic
   @Environment(EnvType.CLIENT)
   fun renderOverlay(
-    client: MinecraftClient,
-    matrices: MatrixStack,
+    client: Minecraft,
+    matrices: PoseStack,
     tickDelta: Float,
     camera: Camera
   ) {
@@ -30,8 +30,8 @@ object OverlayRenderer {
     var renderScanner: ItemStack? = null
     var renderSensor: ItemStack? = null
 
-    for (hand in Hand.entries) {
-      val stack = player.getStackInHand(hand)
+    for (hand in InteractionHand.entries) {
+      val stack = player.getItemInHand(hand)
       if (stack.isEmpty) continue
 
       val item = stack.item

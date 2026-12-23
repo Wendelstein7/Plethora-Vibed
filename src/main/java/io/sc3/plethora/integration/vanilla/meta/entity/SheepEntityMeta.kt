@@ -1,12 +1,12 @@
 package io.sc3.plethora.integration.vanilla.meta.entity
 
 import io.sc3.plethora.api.meta.BasicMetaProvider
-import net.minecraft.entity.passive.SheepEntity
+import net.minecraft.world.entity.animal.Sheep
 
-object SheepEntityMeta : BasicMetaProvider<SheepEntity>(
+object SheepEntityMeta : BasicMetaProvider<Sheep>(
   description = "Provides the wool colour of the sheep."
 ) {
-  override fun getMeta(target: SheepEntity): Map<String, *> {
+  override fun getMeta(target: Sheep): Map<String, *> {
     val color = target.color.getName()
     return mapOf(
       "woolColour" to color,

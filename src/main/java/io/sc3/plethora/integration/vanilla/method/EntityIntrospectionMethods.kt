@@ -13,8 +13,8 @@ import io.sc3.plethora.gameplay.registry.PlethoraModules.INTROSPECTION_M
 import io.sc3.plethora.integration.EntityIdentifier
 import io.sc3.plethora.util.EquipmentInventoryWrapper
 import io.sc3.plethora.util.RangedInventoryWrapper
-import net.minecraft.entity.player.PlayerInventory.MAIN_SIZE
-import net.minecraft.inventory.Inventory
+import net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE
+import net.minecraft.world.Container
 
 object EntityIntrospectionMethods {
   val GET_INVENTORY = SubtargetedModuleMethod.of(
@@ -25,7 +25,7 @@ object EntityIntrospectionMethods {
   private fun getInventory(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
     val ctx = getPlayerContext(unbaked)
     val player = ctx.player.getPlayer(ctx.server)
-    val inventory = RangedInventoryWrapper(entity(player), 0, MAIN_SIZE) { it.inventory }
+    val inventory = RangedInventoryWrapper(entity(player), 0, INVENTORY_SIZE) { it.inventory }
     return inventory.wrapped(ctx.context)
   }
 
@@ -53,8 +53,8 @@ object EntityIntrospectionMethods {
     return inventory.wrapped(ctx.context)
   }
 
-  private fun Inventory.wrapped(ctx: IContext<*>): FutureMethodResult {
-    // Wrap the Inventory with Plethora's methods (see InventoryMethodsWrapper)
+  private fun Container.wrapped(ctx: IContext<*>): FutureMethodResult {
+    // Wrap the Container with Plethora's methods (see InventoryMethodsWrapper)
     val obj = ctx.makeChildId(this).getObject()
     return result(if (obj.methodNames.isEmpty()) null else obj)
   }

@@ -6,8 +6,8 @@ import io.sc3.plethora.api.method.BasicMethod
 import io.sc3.plethora.api.method.FutureMethodResult
 import io.sc3.plethora.api.method.IUnbakedContext
 import io.sc3.plethora.core.ContextHelpers.safeFromTarget
-import net.minecraft.item.Item
-import net.minecraft.registry.Registries
+import net.minecraft.world.item.Item
+import net.minecraft.core.registries.BuiltInRegistries
 
 /**
  * An object which contains an item.
@@ -22,7 +22,7 @@ interface ItemObject {
     )
     private fun getItem(unbaked: IUnbakedContext<ItemObject>): FutureMethodResult {
       val item = safeFromTarget(unbaked).item
-      val id = Registries.ITEM.getId(item)
+      val id = BuiltInRegistries.ITEM.getKey(item)
       return FutureMethodResult.result(id.toString())
     }
 

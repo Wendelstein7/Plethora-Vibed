@@ -5,7 +5,7 @@ import io.sc3.plethora.api.method.IMethodRegistry
 import io.sc3.plethora.integration.vanilla.method.EntityIntrospectionMethods
 import io.sc3.plethora.integration.vanilla.method.EntityKineticMethods
 import io.sc3.plethora.integration.vanilla.method.RangedInventoryWrapperMethods
-import net.minecraft.util.Identifier
+import net.minecraft.resources.ResourceLocation
 
 object VanillaMethodRegistration {
   @JvmStatic
@@ -24,6 +24,6 @@ object VanillaMethodRegistration {
   }
 
   private inline fun <reified T> IMethodRegistry.method(name: String, method: IMethod<T>) {
-    registerMethod(Identifier.DEFAULT_NAMESPACE, name, T::class.java, method)
+    registerMethod(ResourceLocation.DEFAULT_NAMESPACE, name, T::class.java, method)
   }
 }

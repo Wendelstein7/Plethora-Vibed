@@ -1,16 +1,16 @@
 package io.sc3.plethora.gameplay.client.entity
 
-import net.minecraft.client.network.AbstractClientPlayerEntity
-import net.minecraft.client.render.OverlayTexture
-import net.minecraft.client.render.RenderLayer
-import net.minecraft.client.render.VertexConsumer
-import net.minecraft.client.render.VertexConsumerProvider
-import net.minecraft.client.render.entity.feature.FeatureRenderer
-import net.minecraft.client.render.entity.feature.FeatureRendererContext
-import net.minecraft.client.render.entity.model.PlayerEntityModel
-import net.minecraft.client.util.math.MatrixStack
-import net.minecraft.util.math.RotationAxis
-import net.minecraft.util.math.Vec3d
+import net.minecraft.client.player.AbstractClientPlayer
+import net.minecraft.client.renderer.texture.OverlayTexture
+import net.minecraft.client.renderer.RenderType
+import com.mojang.blaze3d.vertex.VertexConsumer
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.entity.layers.RenderLayer
+import net.minecraft.client.renderer.entity.RenderLayerParent
+import net.minecraft.client.model.PlayerModel
+import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.math.Axis
+import net.minecraft.world.phys.Vec3
 import org.joml.Matrix4f
 import io.sc3.plethora.Plethora.ModId
 import java.util.*
@@ -34,9 +34,9 @@ private const val OFFSET_VARIANCE = 7.0
 private val SQUID_UUID = UUID.fromString("d3156e4b-c712-4fd3-87b0-b24b8ca94209")
 
 class SquidFeatureRenderer(
-  ctx: FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>>
-) : FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>>(ctx) {
-  private val layer = RenderLayer.getEntitySolid(ModId("textures/misc/white.png"))
+  ctx: RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>>
+) : RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>>(ctx) {
+  private val layer = RenderType.entitySolid(ModId("textures/misc/white.png"))
 
   private val lastAngles = DoubleArray(TENTACLES * SEGMENTS)
   private val offsets = DoubleArray(TENTACLES * SEGMENTS)
@@ -50,27 +50,27 @@ class SquidFeatureRenderer(
     }
   }
 
-  override fun render(matrices: MatrixStack, consumers: VertexConsumerProvider, light: Int,
-                      player: AbstractClientPlayerEntity, limbAngle: Float, limbDistance: Float, tickDelta: Float,
+  override fun render(matrices: PoseStack, consumers: MultiBufferSource, light: Int,
+                      player: AbstractClientPlayer, limbAngle: Float, limbDistance: Float, tickDelta: Float,
                       animationProgress: Float, headYaw: Float, headPitch: Float) {
     val profile = player.gameProfile ?: return
     if (profile.id != SQUID_UUID) return // TODO: config for fun render
 
-    matrices.push()
-    if (player.isInSneakingPose) {
+    matrices.pushPose()
+    if (player.isCrouching) {
       matrices.translate(0.0, 0.2, 0.0)
-      matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0f / Math.PI.toFloat()))
+      matrices.mulPose(Axis.XP.rotationDegrees(90.0f / Math.PI.toFloat()))
     }
 
-    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0f))
+    matrices.mulPose(Axis.XP.rotationDegrees(90.0f))
     matrices.translate(0.0, 0.1, -0.3)
 
     val angle = if (player.hurtTime > 0) {
-      val progress = player.hurtTime.toDouble() / player.maxHurtTime.toDouble()
+      val progress = player.hurtTime.toDouble() / player.hurtDuration.toDouble()
       BASE_ANGLE - (progress * (BASE_ANGLE - OFFSET_VARIANCE))
     } else {
-      val velocity = Vec3d(player.lastRenderX, player.lastRenderY, player.lastRenderZ)
-        .distanceTo(player.pos)
+      val velocity = Vec3(player.xOld, player.yOld, player.zOld)
+        .distanceTo(player.position())
       val adjusted = 1 - exp(velocity * -2)
       BASE_ANGLE - adjusted * BASE_ANGLE
     }
@@ -80,9 +80,9 @@ class SquidFeatureRenderer(
     val consumer = consumers.getBuffer(layer)
 
     for (i in 0 until TENTACLES) {
-      matrices.push()
+      matrices.pushPose()
 
-      matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(360.0f / TENTACLES * i))
+      matrices.mulPose(Axis.YP.rotationDegrees(360.0f / TENTACLES * i))
       matrices.translate(0.1, 0.0, 0.0)
 
       for (j in 0 until SEGMENTS) {
@@ -101,18 +101,18 @@ class SquidFeatureRenderer(
 
         lastAngles[i * SEGMENTS + j] = thisAngle
 
-        matrices.multiply(RotationAxis.NEGATIVE_Z.rotationDegrees(thisAngle.toFloat()))
+        matrices.mulPose(Axis.ZN.rotationDegrees(thisAngle.toFloat()))
 
-        val matrix4f = matrices.peek().positionMatrix
+        val matrix4f = matrices.last().pose()
         tentacle(consumer, matrix4f, light)
 
         matrices.translate(0.0, LENGTH - WIDTH / 2.0, 0.0)
       }
 
-      matrices.pop()
+      matrices.popPose()
     }
 
-    matrices.pop()
+    matrices.popPose()
   }
 
   private fun tentacle(consumer: VertexConsumer, matrix4f: Matrix4f, light: Int) {
@@ -152,10 +152,10 @@ class SquidFeatureRenderer(
     consumer // POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL
       .vertex(matrix4f, x, y, z)
       .color(color, 0.0f, 0.0f, 1.0f)
-      .texture(0.0f, 0.0f)
-      .overlay(OverlayTexture.DEFAULT_UV)
-      .light(light)
+      .uv(0.0f, 0.0f)
+      .overlayCoords(OverlayTexture.NO_OVERLAY)
+      .uv2(light)
       .normal(0.0f, 0.0f, 1.0f)
-      .next()
+      .endVertex()
   }
 }

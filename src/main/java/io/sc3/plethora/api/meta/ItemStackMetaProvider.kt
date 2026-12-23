@@ -1,6 +1,6 @@
 package io.sc3.plethora.api.meta
 
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 import java.util.*
 
 /**

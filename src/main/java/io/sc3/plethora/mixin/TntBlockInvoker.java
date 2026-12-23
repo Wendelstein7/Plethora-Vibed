@@ -1,17 +1,17 @@
 package io.sc3.plethora.mixin;
 
-import net.minecraft.block.TntBlock;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.TntBlock;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(TntBlock.class)
 public interface TntBlockInvoker {
-    @Invoker("primeTnt")
-    static void invokePrimeTnt(World world, BlockPos pos, @Nullable LivingEntity igniter) {
+    @Invoker("explode")
+    static void invokePrimeTnt(Level world, BlockPos pos, @Nullable LivingEntity igniter) {
         throw new AssertionError();
     }
 }

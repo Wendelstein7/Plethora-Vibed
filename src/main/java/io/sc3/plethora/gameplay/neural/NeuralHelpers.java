@@ -7,15 +7,15 @@ import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.impl.PocketUpgrades;
 import dev.emi.trinkets.api.SlotReference;
 import dev.emi.trinkets.api.TrinketsApi;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
-import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Tuple;
+import net.minecraft.core.NonNullList;
 import org.jetbrains.annotations.Nullable;
 import io.sc3.plethora.api.EntityWorldLocation;
 import io.sc3.plethora.api.IWorldLocation;
@@ -47,7 +47,7 @@ public class NeuralHelpers {
 
     public static final int BACK = 2;
 
-    public static Optional<Pair<SlotReference, ItemStack>> getSlot(LivingEntity entity) {
+    public static Optional<Tuple<SlotReference, ItemStack>> getSlot(LivingEntity entity) {
         return TrinketsApi.getTrinketComponent(entity)
             .flatMap(c -> c.getEquipped(Registration.ModItems.NEURAL_INTERFACE)
                 .stream().findFirst());
@@ -55,7 +55,7 @@ public class NeuralHelpers {
 
     public static Optional<ItemStack> getStack(LivingEntity entity) {
         var slotPair = getSlot(entity);
-        return slotPair.map(Pair::getRight).filter(stack -> !stack.isEmpty());
+        return slotPair.map(Tuple::getB).filter(stack -> !stack.isEmpty());
     }
 
     public static boolean isItemValid(int slot, @Nonnull ItemStack stack) {
@@ -64,7 +64,7 @@ public class NeuralHelpers {
         if (slot < PERIPHERAL_SIZE) {
             // Check if the item stack is a peripheral by checking if it is included in the allowed peripherals list and
             // is registered as a pocket computer upgrade. This may be made more extensible in the future.
-            Identifier id = Registries.ITEM.getId(stack.getItem());
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
             var upgrade = PocketUpgrades.instance().get(stack);
             return upgrade != null && config.neuralInterface.peripheralItemIds.contains(id.toString());
         } else {
@@ -82,10 +82,10 @@ public class NeuralHelpers {
     }
 
     public static IDynamicPeripheral buildModules(final NeuralComputer computer,
-                                                  final DefaultedList<ItemStack> inventory, Entity owner) {
-        final DefaultedList<ItemStack> stacks = DefaultedList.ofSize(MODULE_SIZE, ItemStack.EMPTY);
-        Set<Identifier> modules = new HashSet<>();
-        Set<Pair<IModuleHandler, ItemStack>> moduleHandlers = new HashSet<>();
+                                                  final NonNullList<ItemStack> inventory, Entity owner) {
+        final NonNullList<ItemStack> stacks = NonNullList.withSize(MODULE_SIZE, ItemStack.EMPTY);
+        Set<ResourceLocation> modules = new HashSet<>();
+        Set<Tuple<IModuleHandler, ItemStack>> moduleHandlers = new HashSet<>();
         final int moduleHash = computer.getModuleHash();
 
         for (int i = 0; i < MODULE_SIZE; i++) {
@@ -96,17 +96,17 @@ public class NeuralHelpers {
 
             if (!(stack.getItem() instanceof IModuleHandler moduleHandler)) continue;
 
-            Identifier module = moduleHandler.getModule();
+            ResourceLocation module = moduleHandler.getModule();
             // TODO: Check module blacklist
 
             modules.add(module);
-            moduleHandlers.add(new Pair<>(moduleHandler, stack));
+            moduleHandlers.add(new Tuple<>(moduleHandler, stack));
         }
 
         if (modules.isEmpty()) return null;
 
         final IModuleContainer container = new BasicModuleContainer(modules);
-        Map<Identifier, NeuralAccess> accessMap = new HashMap<>();
+        Map<ResourceLocation, NeuralAccess> accessMap = new HashMap<>();
 
         ICostHandler cost = CostHelpers.getCostHandler(owner);
         IReference<IModuleContainer> containerRef = new ConstantReference<IModuleContainer>() {
@@ -116,7 +116,7 @@ public class NeuralHelpers {
                 for (int i = 0; i < MODULE_SIZE; i++) {
                     ItemStack oldStack = stacks.get(i);
                     ItemStack newStack = inventory.get(PERIPHERAL_SIZE + i);
-                    if (!oldStack.isEmpty() && !ItemStack.areItemsEqual(oldStack, newStack)) {
+                    if (!oldStack.isEmpty() && !ItemStack.isSameItem(oldStack, newStack)) {
                         IModuleHandler moduleHandler = (IModuleHandler) oldStack.getItem();
                         throw new LuaException("The " + moduleHandler.getModule() + " module has been removed");
                     }
@@ -141,19 +141,19 @@ public class NeuralHelpers {
             .addContext(ContextKeys.ORIGIN, new EntityWorldLocation(owner))
             .addContext(ContextKeys.ORIGIN, owner, entity(owner));
 
-        for (Pair<IModuleHandler, ItemStack> handler : moduleHandlers) {
-            Identifier module = handler.getLeft().getModule();
+        for (Tuple<IModuleHandler, ItemStack> handler : moduleHandlers) {
+            ResourceLocation module = handler.getA().getModule();
             NeuralAccess access = accessMap.get(module);
             if (access == null) {
-                accessMap.put(module, access = new NeuralAccess(owner, computer, handler.getLeft(), container));
+                accessMap.put(module, access = new NeuralAccess(owner, computer, handler.getA(), container));
             }
 
-            handler.getLeft().getAdditionalContext(handler.getRight(), access, builder);
+            handler.getA().getAdditionalContext(handler.getB(), access, builder);
         }
 
-        Pair<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> paired
+        Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> paired
             = MethodRegistry.instance.getMethodsPaired(builder.getBaked());
-        if (paired.getLeft().isEmpty()) return null;
+        if (paired.getA().isEmpty()) return null;
 
         ModulePeripheral peripheral = new ModulePeripheral("neuralInterface", owner, paired, computer.getExecutor(), builder.getAttachments(), moduleHash);
         for (NeuralAccess access : accessMap.values()) {
@@ -167,7 +167,7 @@ public class NeuralHelpers {
 
         private final Entity owner;
         private final NeuralComputer computer;
-        private final Identifier module;
+        private final ResourceLocation module;
         private final IModuleContainer container;
         private final IWorldLocation location;
 
@@ -199,7 +199,7 @@ public class NeuralHelpers {
 
         @Nonnull
         @Override
-        public NbtCompound getData() {
+        public CompoundTag getData() {
             return computer.getModuleData(module);
         }
 

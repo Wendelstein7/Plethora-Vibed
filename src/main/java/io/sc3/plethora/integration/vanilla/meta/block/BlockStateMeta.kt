@@ -2,7 +2,7 @@ package io.sc3.plethora.integration.vanilla.meta.block
 
 import io.sc3.plethora.api.meta.BaseMetaProvider
 import io.sc3.plethora.api.method.IPartialContext
-import net.minecraft.block.BlockState
+import net.minecraft.world.level.block.state.BlockState
 
 object BlockStateMeta : BaseMetaProvider<BlockState>(
   description = "Provides some very basic information about a block and its associated state."
@@ -18,7 +18,7 @@ object BlockStateMeta : BaseMetaProvider<BlockState>(
 
   @JvmStatic
   fun fillBasicMeta(data: MutableMap<in String, Any>, state: BlockState) {
-    data["state"] = state.entries.entries.associate {
+    data["state"] = state.values.entries.associate {
       val final = if (it.value !is String && it.value !is Number && it.value !is Boolean) {
         it.value.toString()
       } else {

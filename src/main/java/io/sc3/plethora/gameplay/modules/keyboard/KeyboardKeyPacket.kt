@@ -3,11 +3,11 @@ package io.sc3.plethora.gameplay.modules.keyboard
 import io.sc3.library.networking.ScLibraryPacket
 import io.sc3.plethora.Plethora.ModId
 import net.fabricmc.fabric.api.networking.v1.PacketSender
-import net.minecraft.network.PacketByteBuf
-import net.minecraft.network.PacketByteBuf.getMaxValidator
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.network.FriendlyByteBuf.limitValue
 import net.minecraft.server.MinecraftServer
-import net.minecraft.server.network.ServerPlayNetworkHandler
-import net.minecraft.server.network.ServerPlayerEntity
+import net.minecraft.server.network.ServerGamePacketListenerImpl
+import net.minecraft.server.level.ServerPlayer
 
 data class KeyboardKeyPacket(
   val presses:  List<KeyPressEvent>,
@@ -16,13 +16,13 @@ data class KeyboardKeyPacket(
 ): ScLibraryPacket() {
   override val id = KeyboardKeyPacket.id
 
-  override fun toBytes(buf: PacketByteBuf) {
+  override fun toBytes(buf: FriendlyByteBuf) {
     buf.writeCollection(presses) { b, p -> p.toBytes(b) }
     buf.writeCollection(chars) { b, c -> c.toBytes(b) }
-    buf.writeCollection(releases, PacketByteBuf::writeVarInt)
+    buf.writeCollection(releases, FriendlyByteBuf::writeVarInt)
   }
 
-  override fun onServerReceive(server: MinecraftServer, player: ServerPlayerEntity, handler: ServerPlayNetworkHandler,
+  override fun onServerReceive(server: MinecraftServer, player: ServerPlayer, handler: ServerGamePacketListenerImpl,
                                responseSender: PacketSender) {
     ServerKeyListener.process(player, presses, chars, releases)
   }
@@ -32,10 +32,10 @@ data class KeyboardKeyPacket(
     val id = ModId("keyboard_key")
 
     @JvmStatic
-    fun fromBytes(buf: PacketByteBuf) = KeyboardKeyPacket(
-      buf.readCollection(getMaxValidator({ mutableListOf() }, 128)) { KeyPressEvent.fromBytes(it) },
-      buf.readCollection(getMaxValidator({ mutableListOf() }, 128)) { CharEvent.fromBytes(it) },
-      buf.readCollection(getMaxValidator({ mutableListOf() }, 128)) { it.readVarInt() }
+    fun fromBytes(buf: FriendlyByteBuf) = KeyboardKeyPacket(
+      buf.readCollection(limitValue({ mutableListOf() }, 128)) { KeyPressEvent.fromBytes(it) },
+      buf.readCollection(limitValue({ mutableListOf() }, 128)) { CharEvent.fromBytes(it) },
+      buf.readCollection(limitValue({ mutableListOf() }, 128)) { it.readVarInt() }
     )
   }
 }

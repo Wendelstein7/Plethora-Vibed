@@ -15,7 +15,7 @@ import io.sc3.plethora.gameplay.modules.glasses.objects.object3d.Box3d
 import io.sc3.plethora.gameplay.modules.glasses.objects.object3d.Item3d
 import io.sc3.plethora.gameplay.modules.glasses.objects.object3d.ObjectFrame3d
 import io.sc3.plethora.gameplay.modules.glasses.objects.object3d.ObjectRoot3d
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.phys.Vec3
 
 object Canvas3dMethods {
   val CREATE = BasicMethod.of(
@@ -28,7 +28,7 @@ object Canvas3dMethods {
     val canvas = ctx.canvas
     val location = ctx.location
 
-    val offset = if (args.count() > 0) args.getVec3dTable(0) else Vec3d.ZERO
+    val offset = if (args.count() > 0) args.getVec3dTable(0) else Vec3.ZERO
 
     val root = ObjectRoot3d(canvas.newObjectId(), group.id)
     root.recenter(location.world, location.loc.add(offset))
@@ -66,7 +66,7 @@ object Canvas3dMethods {
 
     val pos = args.getVec3d(0)
     val colour = args.optInt(if (args.count() <= 4) 3 else 6, DEFAULT_COLOUR.toInt())
-    val size = if (args.count() <= 4) Vec3d(1.0, 1.0, 1.0) else args.getVec3d(3)
+    val size = if (args.count() <= 4) Vec3(1.0, 1.0, 1.0) else args.getVec3d(3)
 
     val box = Box3d(canvas.newObjectId(), group.id)
     box.position = pos

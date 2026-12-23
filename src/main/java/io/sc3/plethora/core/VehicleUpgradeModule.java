@@ -2,12 +2,12 @@ package io.sc3.plethora.core;
 
 import dan200.computercraft.api.client.TransformedModel;
 import dan200.computercraft.api.peripheral.IPeripheral;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Tuple;
 import io.sc3.plethora.api.EntityWorldLocation;
 import io.sc3.plethora.api.IWorldLocation;
 import io.sc3.plethora.api.method.ContextKeys;
@@ -53,7 +53,7 @@ public class VehicleUpgradeModule implements IVehicleUpgradeHandler {
 	@Nullable
 	@Override
 	public IPeripheral create(@Nonnull IVehicleAccess vehicle) {
-		final Identifier thisModule = handler.getModule();
+		final ResourceLocation thisModule = handler.getModule();
 
 		String moduleName = thisModule.toString();
 		// TODO: Module blacklist
@@ -94,8 +94,8 @@ public class VehicleUpgradeModule implements IVehicleUpgradeHandler {
 
 		handler.getAdditionalContext(ItemStack.EMPTY, access, factory); // TODO: ItemStack
 
-		Pair<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> paired = registry.getMethodsPaired(factory.getBaked());
-		if (paired.getLeft().isEmpty()) return null;
+		Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> paired = registry.getMethodsPaired(factory.getBaked());
+		if (paired.getA().isEmpty()) return null;
 
 		AttachableWrapperPeripheral peripheral = new AttachableWrapperPeripheral(moduleName, this, paired, new TaskRunner(), factory.getAttachments());
 		access.wrapper = peripheral;
@@ -135,7 +135,7 @@ public class VehicleUpgradeModule implements IVehicleUpgradeHandler {
 
 		@Nonnull
 		@Override
-		public NbtCompound getData() {
+		public CompoundTag getData() {
 			return access.getData();
 		}
 

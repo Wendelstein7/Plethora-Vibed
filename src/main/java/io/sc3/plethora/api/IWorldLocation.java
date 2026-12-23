@@ -1,9 +1,9 @@
 package io.sc3.plethora.api;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 import io.sc3.plethora.api.reference.IReference;
 
 import javax.annotation.Nonnull;
@@ -21,7 +21,7 @@ public interface IWorldLocation extends IReference<IWorldLocation> {
      * @return The world for for this location.
      */
     @Nonnull
-    World getWorld();
+    Level getWorld();
 
     /**
      * Get the block position of this object.
@@ -41,7 +41,7 @@ public interface IWorldLocation extends IReference<IWorldLocation> {
      * @return The decimal position for this location
      */
     @Nonnull
-    Vec3d getLoc();
+    Vec3 getLoc();
 
     /**
      * Get the bounding box of this location.
@@ -52,6 +52,6 @@ public interface IWorldLocation extends IReference<IWorldLocation> {
      * @return This location's bounding box.
      */
     @Nonnull
-    Box getBounds();
+    AABB getBounds();
 }
 

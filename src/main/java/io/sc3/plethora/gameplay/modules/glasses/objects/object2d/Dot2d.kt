@@ -9,9 +9,13 @@ import io.sc3.plethora.util.DirtyingProperty
 import io.sc3.plethora.util.Vec2d
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.render.*
-import net.minecraft.network.PacketByteBuf
+import net.minecraft.client.gui.GuiGraphics
+import com.mojang.blaze3d.vertex.BufferUploader
+import com.mojang.blaze3d.vertex.Tesselator
+import net.minecraft.client.renderer.MultiBufferSource
+import com.mojang.blaze3d.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.DefaultVertexFormat
+import net.minecraft.network.FriendlyByteBuf
 
 class Dot2d(
   id: Int,
@@ -20,39 +24,39 @@ class Dot2d(
   override var position by DirtyingProperty(Vec2d.ZERO!!)
   override var scale by DirtyingProperty(1f)
 
-  override fun writeInitial(buf: PacketByteBuf) {
+  override fun writeInitial(buf: FriendlyByteBuf) {
     super.writeInitial(buf)
     ByteBufUtils.writeVec2d(buf, position)
     buf.writeFloat(scale)
   }
 
-  override fun readInitial(buf: PacketByteBuf) {
+  override fun readInitial(buf: FriendlyByteBuf) {
     super.readInitial(buf)
     position = ByteBufUtils.readVec2d(buf)
     scale = buf.readFloat()
   }
 
   @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: DrawContext, consumers: VertexConsumerProvider?) {
+  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
     setupFlat()
 
     val x = position.x().toFloat(); val y = position.y().toFloat()
     val delta = scale / 2
 
-    val matrices = ctx.matrices
-    val buffer = Tessellator.getInstance().buffer
-    val matrix = matrices.peek().positionMatrix
+    val matrices = ctx.pose()
+    val buffer = Tesselator.getInstance().builder
+    val matrix = matrices.last().pose()
 
-    buffer.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR)
+    buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR)
 
-    buffer.vertex(matrix, x - delta, y - delta, 0f).color(red, green, blue, alpha).next()
-    buffer.vertex(matrix, x - delta, y + delta, 0f).color(red, green, blue, alpha).next()
-    buffer.vertex(matrix, x + delta, y + delta, 0f).color(red, green, blue, alpha).next()
+    buffer.vertex(matrix, x - delta, y - delta, 0f).color(red, green, blue, alpha).endVertex()
+    buffer.vertex(matrix, x - delta, y + delta, 0f).color(red, green, blue, alpha).endVertex()
+    buffer.vertex(matrix, x + delta, y + delta, 0f).color(red, green, blue, alpha).endVertex()
 
-    buffer.vertex(matrix, x - delta, y - delta, 0f).color(red, green, blue, alpha).next()
-    buffer.vertex(matrix, x + delta, y + delta, 0f).color(red, green, blue, alpha).next()
-    buffer.vertex(matrix, x + delta, y - delta, 0f).color(red, green, blue, alpha).next()
+    buffer.vertex(matrix, x - delta, y - delta, 0f).color(red, green, blue, alpha).endVertex()
+    buffer.vertex(matrix, x + delta, y + delta, 0f).color(red, green, blue, alpha).endVertex()
+    buffer.vertex(matrix, x + delta, y - delta, 0f).color(red, green, blue, alpha).endVertex()
 
-    BufferRenderer.drawWithGlobalProgram(buffer.end())
+    BufferUploader.drawWithShader(buffer.end())
   }
 }

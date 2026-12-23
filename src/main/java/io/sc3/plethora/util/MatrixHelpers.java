@@ -1,7 +1,7 @@
 package io.sc3.plethora.util;
 
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.Direction;
 import org.joml.Matrix4f;
 
 public final class MatrixHelpers {
@@ -56,8 +56,8 @@ public final class MatrixHelpers {
 		return index < FACINGS.length ? FACINGS[index] : IDENTITY;
 	}
 
-	public static Box transform(Box box, Matrix4f matrix) {
-		return new Box(
+	public static AABB transform(AABB box, Matrix4f matrix) {
+		return new AABB(
 			(float) (matrix.m00() * box.minX + matrix.m01() * box.minY + matrix.m02() * box.minZ + matrix.m03()),
 			(float) (matrix.m10() * box.minX + matrix.m11() * box.minY + matrix.m12() * box.minZ + matrix.m13()),
 			(float) (matrix.m20() * box.minX + matrix.m21() * box.minY + matrix.m22() * box.minZ + matrix.m23()),

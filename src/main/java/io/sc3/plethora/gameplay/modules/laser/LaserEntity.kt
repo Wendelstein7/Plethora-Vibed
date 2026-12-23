@@ -15,34 +15,34 @@ import io.sc3.plethora.util.WorldPosition
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.util.NbtType
-import net.minecraft.block.Block
-import net.minecraft.block.Blocks
-import net.minecraft.block.FluidBlock
-import net.minecraft.block.OperatorBlock
-import net.minecraft.entity.Entity
-import net.minecraft.entity.EntityType
-import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.damage.DamageSource
-import net.minecraft.entity.effect.StatusEffectInstance
-import net.minecraft.entity.effect.StatusEffects
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.registry.Registries
-import net.minecraft.registry.RegistryKeys
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.sound.SoundCategory
-import net.minecraft.sound.SoundEvents.ITEM_FLINTANDSTEEL_USE
-import net.minecraft.util.Identifier
-import net.minecraft.util.hit.BlockHitResult
-import net.minecraft.util.hit.EntityHitResult
-import net.minecraft.util.hit.HitResult
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.ChunkPos
-import net.minecraft.util.math.MathHelper
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.RaycastContext
-import net.minecraft.world.World
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.LiquidBlock
+import net.minecraft.world.level.block.GameMasterBlock
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.damagesource.DamageSource
+import net.minecraft.world.effect.MobEffectInstance
+import net.minecraft.world.effect.MobEffects
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.sounds.SoundSource
+import net.minecraft.sounds.SoundEvents.FLINTANDSTEEL_USE
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.EntityHitResult
+import net.minecraft.world.phys.HitResult
+import net.minecraft.core.BlockPos
+import net.minecraft.world.level.ChunkPos
+import net.minecraft.util.Mth
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.level.ClipContext
+import net.minecraft.world.level.Level
 import java.lang.Math.PI
 import java.util.*
 import javax.annotation.Nonnull
@@ -52,41 +52,41 @@ import kotlin.math.sqrt
 
 class LaserEntity : Entity, IPlayerOwnable {
   private var shooter: Entity? = null
-  private var shooterPlayer: PlayerEntity? = null
+  private var shooterPlayer: Player? = null
   private var shooterOwner: GameProfile? = null
 
   private var shooterPos: WorldPosition? = null
 
   var potency = 0.0f
-  var spawnTime = world.time
+  var spawnTime = level().gameTime
 
-  constructor(entityType: EntityType<out LaserEntity>, world: World) : super(entityType, world)
+  constructor(entityType: EntityType<out LaserEntity>, world: Level) : super(entityType, world)
 
-  constructor(world: World, @Nonnull shooter: Entity,
+  constructor(world: Level, @Nonnull shooter: Entity,
               inaccuracy: Float, potency: Float) : super(Registration.LASER_ENTITY, world) {
     this.potency = potency
     setShooter(shooter, PlayerHelpers.getProfile(shooter))
 
-    val yaw = shooter.yaw.toDouble()
-    val pitch = shooter.pitch
+    val yaw = shooter.yRot.toDouble()
+    val pitch = shooter.xRot
 
-    val pos = shooter.eyePos
-    setPosition(pos.subtract(
+    val pos = shooter.eyePosition
+    setPos(pos.subtract(
       cos(yaw / 180.0 * PI) * 0.16,
       0.1,
       sin(yaw / 180.0 * PI) * 0.16
     ))
 
-    val vel = Vec3d(
+    val vel = Vec3(
       -sin(yaw / 180.0 * PI) * cos(pitch / 180.0 * PI),
       -sin(pitch / 180.0 * PI),
       cos(yaw / 180.0 * PI) * cos(pitch / 180.0 * PI)
-    ).also { velocity = it }
+    ).also { deltaMovement = it }
 
     shoot(vel.x, vel.y, vel.z, 1.5f, inaccuracy)
   }
 
-  constructor(world: World, shooterPos: Vec3d) : this(Registration.LASER_ENTITY, world) {
+  constructor(world: Level, shooterPos: Vec3) : this(Registration.LASER_ENTITY, world) {
     this.shooterPos = WorldPosition(world, shooterPos)
   }
 
@@ -95,52 +95,52 @@ class LaserEntity : Entity, IPlayerOwnable {
     shooterOwner = profile
   }
 
-  override fun initDataTracker() {
+  override fun defineSynchedData() {
     // TODO: ?
   }
 
   fun shoot(vx: Double, vy: Double, vz: Double, velocity: Float, inaccuracy: Float) {
-    val vec3d = Vec3d(vx, vy, vz)
+    val vec3d = Vec3(vx, vy, vz)
       .normalize()
       .add(
         random.nextGaussian() * 0.0075 * inaccuracy.toDouble(),
         random.nextGaussian() * 0.0075 * inaccuracy.toDouble(),
         random.nextGaussian() * 0.0075 * inaccuracy.toDouble()
       )
-      .multiply(velocity.toDouble())
+      .scale(velocity.toDouble())
 
-    setVelocity(vec3d)
-    yaw = (MathHelper.atan2(vec3d.x, vec3d.z) * 180 / PI).toFloat()
-    pitch = (MathHelper.atan2(vec3d.y, vec3d.horizontalLength()) * 180 / PI).toFloat()
-    prevYaw = yaw
-    prevPitch = pitch
+    setDeltaMovement(vec3d)
+    yRot = (Mth.atan2(vec3d.x, vec3d.z) * 180 / PI).toFloat()
+    xRot = (Mth.atan2(vec3d.y, vec3d.horizontalDistance()) * 180 / PI).toFloat()
+    yRotO = yRot
+    xRotO = xRot
   }
 
-  override fun updateTrackedPositionAndAngles(x: Double, y: Double, z: Double, yaw: Float, pitch: Float,
+  override fun lerpTo(x: Double, y: Double, z: Double, yaw: Float, pitch: Float,
                                               interpolationSteps: Int, interpolate: Boolean) {
-    setPosition(x, y, z)
-    setRotation(yaw, pitch)
+    setPos(x, y, z)
+    setRot(yaw, pitch)
   }
 
-  override fun setVelocityClient(x: Double, y: Double, z: Double) {
-    setVelocity(x, y, z)
-    if (prevPitch == 0.0f && prevYaw == 0.0f) {
-      pitch = (MathHelper.atan2(y, sqrt(x * x + z * z)) * 180 / PI).toFloat()
-      yaw = (MathHelper.atan2(x, z) * 180 / PI).toFloat()
-      prevPitch = pitch
-      prevYaw = yaw
-      refreshPositionAndAngles(getX(), getY(), getZ(), yaw, pitch)
+  override fun lerpMotion(x: Double, y: Double, z: Double) {
+    setDeltaMovement(x, y, z)
+    if (xRotO == 0.0f && yRotO == 0.0f) {
+      xRot = (Mth.atan2(y, sqrt(x * x + z * z)) * 180 / PI).toFloat()
+      yRot = (Mth.atan2(x, z) * 180 / PI).toFloat()
+      xRotO = xRot
+      yRotO = yRot
+      moveTo(getX(), getY(), getZ(), yRot, xRot)
     }
   }
 
-  public override fun writeCustomDataToNbt(nbt: NbtCompound) {
+  public override fun addAdditionalSaveData(nbt: CompoundTag) {
     PlayerHelpers.writeProfile(nbt, shooterOwner)
     shooterPos?.let { nbt.put("shooterPos", it.serializeNbt()) }
     nbt.putFloat("potency", potency)
     nbt.putLong("spawn", spawnTime)
   }
 
-  public override fun readCustomDataFromNbt(nbt: NbtCompound) {
+  public override fun readAdditionalSaveData(nbt: CompoundTag) {
     shooter = null
     shooterPlayer = null
     shooterOwner = PlayerHelpers.readProfile(nbt)
@@ -154,56 +154,56 @@ class LaserEntity : Entity, IPlayerOwnable {
   }
 
   override fun tick() {
-    val world = world
-    prevX = x
-    prevY = y
-    prevZ = z
+    val world = level()
+    xo = x
+    yo = y
+    zo = z
 
     super.tick()
 
-    if (!world.isClient) {
+    if (!world.isClientSide) {
       var remaining = 1.0
       var ticks = 5 // Maximum of 5 steps. This limit should never be reached, but you never know.
 
       // Raytrace to the next collision and set our position to there
       while (remaining >= 0.01 && potency > 0 && --ticks >= 0) {
-        val pos = pos
-        val vel = velocity
-        var nextPos = Vec3d(
+        val pos = position()
+        val vel = deltaMovement
+        var nextPos = Vec3(
           pos.x + vel.x * remaining,
           pos.y + vel.y * remaining,
           pos.z + vel.z * remaining
         )
 
-        var collision: HitResult? = world.raycast(RaycastContext(pos, nextPos,
-          RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, this))
+        var collision: HitResult? = world.clip(ClipContext(pos, nextPos,
+          ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
         if (collision != null && collision.type != HitResult.Type.MISS) {
-          nextPos = collision.pos
+          nextPos = collision.location
         }
 
-        val collisions = world.getOtherEntities(this, boundingBox
-          .offset(vel.x * remaining, vel.y * remaining, vel.z * remaining)
-          .expand(1.0))
+        val collisions = world.getEntities(this, boundingBox
+          .move(vel.x * remaining, vel.y * remaining, vel.z * remaining)
+          .inflate(1.0))
         val shooter = getShooter()
 
-        var closestDistance = nextPos.squaredDistanceTo(pos)
+        var closestDistance = nextPos.distanceToSqr(pos)
         var closestEntity: LivingEntity? = null
 
         for (other in collisions) {
           // TODO: isCollidable is false for everything except boats and shulkers - is there something else
           //       that should be used?
-          if (/* other.isCollidable() && */(other != shooter || age >= 5) && other is LivingEntity) {
-            if (other is PlayerEntity && shooter is PlayerEntity && !shooter.shouldDamagePlayer(other)) {
+          if (/* other.isCollidable() && */(other != shooter || tickCount >= 5) && other is LivingEntity) {
+            if (other is Player && shooter is Player && !shooter.canHarmPlayer(other)) {
               continue
             }
 
             val size = 0.3f
-            val singleCollision = other.getBoundingBox().expand(size.toDouble())
-            val optional = singleCollision.raycast(pos, nextPos)
+            val singleCollision = other.getBoundingBox().inflate(size.toDouble())
+            val optional = singleCollision.clip(pos, nextPos)
 
             if (optional.isPresent) {
               val hit = optional.get()
-              val distanceSq = hit.squaredDistanceTo(pos)
+              val distanceSq = hit.distanceToSqr(pos)
               if (distanceSq < closestDistance) {
                 closestEntity = other
                 closestDistance = distanceSq
@@ -217,17 +217,17 @@ class LaserEntity : Entity, IPlayerOwnable {
           collision = EntityHitResult(closestEntity)
         }
 
-        remaining -= pos.distanceTo(nextPos) / sqrt(vel.lengthSquared())
+        remaining -= pos.distanceTo(nextPos) / sqrt(vel.lengthSqr())
 
         // Set position
-        setPosition(nextPos)
+        setPos(nextPos)
         // syncPositions(false) // TODO: Verify this is no longer needed
 
         // Handle collision
         if (collision != null && collision.type != HitResult.Type.MISS) {
-          val blockPos = BlockPos.ofFloored(collision.pos)
-          if (collision.type == HitResult.Type.BLOCK && world.getBlockState(blockPos).isOf(Blocks.NETHER_PORTAL)) {
-            setInNetherPortal(blockPos)
+          val blockPos = BlockPos.containing(collision.location)
+          if (collision.type == HitResult.Type.BLOCK && world.getBlockState(blockPos).`is`(Blocks.NETHER_PORTAL)) {
+            handleInsidePortal(blockPos)
           } else {
             onImpact(collision)
           }
@@ -235,29 +235,29 @@ class LaserEntity : Entity, IPlayerOwnable {
       }
     } else {
       // Set position
-      val vel = velocity
-      val newPos = pos.add(vel)
-      setPosition(newPos)
+      val vel = deltaMovement
+      val newPos = position().add(vel)
+      setPos(newPos)
     }
 
-    if (!world.isClient && (potency <= 0 || age > lifetime)) {
+    if (!world.isClientSide && (potency <= 0 || tickCount > lifetime)) {
       kill()
     }
   }
 
   private fun onImpact(hitResult: HitResult) {
-    if (world.isClient) return
-    val world = world as? ServerWorld ?: return
+    if (level().isClientSide) return
+    val world = level() as? ServerLevel ?: return
 
     if (hitResult.type == HitResult.Type.BLOCK) {
       if (hitResult !is BlockHitResult) return
 
-      val position = BlockPos.ofFloored(hitResult.getPos())
+      val position = BlockPos.containing(hitResult.getLocation())
       val blockState = world.getBlockState(position)
       val block = blockState.block
 
-      if (!blockState.isAir && blockState.block !is FluidBlock) {
-        val hardness = blockState.getHardness(world, position)
+      if (!blockState.isAir && blockState.block !is LiquidBlock) {
+        val hardness = blockState.getDestroySpeed(world, position)
         val player = getShooterPlayer() ?: return
 
         // Ensure the player is set up correctly
@@ -279,43 +279,43 @@ class LaserEntity : Entity, IPlayerOwnable {
           potency -= hardness
 
           // Attempt to light obsidian blocks, creating a portal
-          val offset = position.offset(hitResult.side)
+          val offset = position.relative(hitResult.direction)
           val offsetState = world.getBlockState(offset)
           if (!offsetState.isAir) return
 
           // The obsidian block is checked above, but check the place we're putting the fire too
           if (canBreakBlock(world, offset, false, player)) {
-            world.playSound(null, offset, ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0f,
+            world.playSound(null, offset, FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f,
               rand.nextFloat() * 0.4f + 0.8f)
-            world.setBlockState(offset, Blocks.FIRE.defaultState)
+            world.setBlockAndUpdate(offset, Blocks.FIRE.defaultBlockState())
           }
         } else if (hardness > -1 && hardness <= potency) {
           potency -= hardness
 
           // Mimic the behavior of ServerPlayerInteractionManager.tryBreakBlock.
           // Permission check first: (isSpawnProtected, or ClaimKit)
-          if (canBreakBlock(world, position, false, player) && block !is OperatorBlock) {
+          if (canBreakBlock(world, position, false, player) && block !is GameMasterBlock) {
             // Get the block entity before breaking the block, as we need it in dropStacks before it's removed from the
             // world.
             val blockEntity = world.getBlockEntity(position)
 
             // Don't do the drops in tryBreakBlock, as onBreak might try to do them itself. For the other cases, call
             // dropStacks after.
-            block.onBreak(world, position, blockState, player)
+            block.playerWillDestroy(world, position, blockState, player)
 
             val broken = tryBreakBlock(world, position, false, player)
             if (broken) {
-              block.onBroken(world, position, blockState)
+              block.destroy(world, position, blockState)
 
               // ServerPlayerInteractionManager only calls dropStacks if the user is not in creative mode. This results
               // in interesting behavior, such as shulker boxes calling dropStacks in onBreak for creative mode, and in
               // getDroppedStacks for survival mode. Since that behavior checks `player`, we need to do it here too.
               // Note that this results in most normal blocks not dropping if a creative player fires a laser. Blocks
               // with special behavior in onBreak (shulkers, computers, chest contents) will still drop.
-              if (!player.isCreative && !Registries.BLOCK.getEntry(block).isIn(LASER_DONT_DROP)) {
+              if (!player.isCreative && !BuiltInRegistries.BLOCK.wrapAsHolder(block).`is`(LASER_DONT_DROP)) {
                 // ServerPlayerInteractionManager calls dropStacks via afterBreak, but we don't want to increment
                 // exhaustion, so call dropStacks directly instead.
-                Block.dropStacks(blockState, world, position, blockEntity, player, ItemStack.EMPTY)
+                Block.dropResources(blockState, world, position, blockEntity, player, ItemStack.EMPTY)
               }
             }
           }
@@ -333,16 +333,16 @@ class LaserEntity : Entity, IPlayerOwnable {
 
         val shooter = getShooter()
 
-        if (entity.type.isIn(PlethoraEntityTags.LASERS_PROVIDE_ENERGY)) {
+        if (entity.type.`is`(PlethoraEntityTags.LASERS_PROVIDE_ENERGY)) {
           // When shooting blazes, apply a strength effect and heal them instead.
-          val effect = StatusEffectInstance(StatusEffects.STRENGTH, (20 * potency).toInt())
-          entity.addStatusEffect(effect, shooter)
+          val effect = MobEffectInstance(MobEffects.DAMAGE_BOOST, (20 * potency).toInt())
+          entity.addEffect(effect, shooter)
           entity.heal((potency * config.laser.damage).toFloat())
         } else {
-          val damageType = world.registryManager.get(RegistryKeys.DAMAGE_TYPE).entryOf(ModDamageSources.LASER)
+          val damageType = world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(ModDamageSources.LASER)
           val source = DamageSource(damageType, this, shooter)
-          entity.setFireTicks(5)
-          entity.damage(source, (potency * config.laser.damage).toFloat())
+          entity.setRemainingFireTicks(5)
+          entity.hurt(source, (potency * config.laser.damage).toFloat())
         }
 
         potency = -1f
@@ -353,18 +353,18 @@ class LaserEntity : Entity, IPlayerOwnable {
   private fun getShooter(): Entity? {
     if (shooter != null) return shooter
 
-    val world = world as? ServerWorld ?: return null
+    val world = level() as? ServerLevel ?: return null
     return PlethoraFakePlayer(world, null, shooterOwner)
       .also { shooterPlayer = it; shooter = it }
   }
 
-  private fun getShooterPlayer(): PlayerEntity? {
+  private fun getShooterPlayer(): Player? {
     if (shooterPlayer != null) return shooterPlayer
 
     val shooter = getShooter()
-    if (shooter is PlayerEntity) return shooter.also { shooterPlayer = it }
+    if (shooter is Player) return shooter.also { shooterPlayer = it }
 
-    val world = world as? ServerWorld ?: return null
+    val world = level() as? ServerLevel ?: return null
     return PlethoraFakePlayer(world, shooter, shooterOwner)
       .also { shooterPlayer = it }
   }
@@ -376,19 +376,19 @@ class LaserEntity : Entity, IPlayerOwnable {
     if (shooter != null && shooter !== fakePlayer) {
       syncFromEntity(fakePlayer, shooter)
     } else if (shooterPos != null) {
-      val current = fakePlayer.entityWorld
+      val current = fakePlayer.commandSenderWorld
 
-      if (current == null || current.registryKey != shooterPos!!.worldKey) {
+      if (current == null || current.dimension() != shooterPos!!.worldKey) {
         // Don't load another world unless we have to
-        val replace = if (force) shooterPos!!.getWorld(entityWorld.server) else shooterPos!!.world
+        val replace = if (force) shooterPos!!.getWorld(commandSenderWorld.server) else shooterPos!!.world
 
         if (replace == null) {
           syncFromEntity(fakePlayer, this)
         } else {
-          syncFromPos(fakePlayer, replace, shooterPos!!.pos, yaw, pitch)
+          syncFromPos(fakePlayer, replace, shooterPos!!.pos, yRot, xRot)
         }
       } else {
-        syncFromPos(fakePlayer, current, shooterPos!!.pos, yaw, pitch)
+        syncFromPos(fakePlayer, current, shooterPos!!.pos, yRot, xRot)
       }
     } else {
       syncFromEntity(fakePlayer, this)
@@ -399,14 +399,14 @@ class LaserEntity : Entity, IPlayerOwnable {
     return shooterOwner
   }
 
-  private fun canBreakBlock(world: World, pos: BlockPos, drop: Boolean, player: PlayerEntity): Boolean {
+  private fun canBreakBlock(world: Level, pos: BlockPos, drop: Boolean, player: Player): Boolean {
     // Injection point for ClaimKit
-    return world.canPlayerModifyAt(player, pos)
+    return world.mayInteract(player, pos)
   }
 
-  private fun tryBreakBlock(world: World, pos: BlockPos, drop: Boolean, player: PlayerEntity): Boolean {
+  private fun tryBreakBlock(world: Level, pos: BlockPos, drop: Boolean, player: Player): Boolean {
     // Injection point for ClaimKit
-    return world.breakBlock(pos, drop, player)
+    return world.destroyBlock(pos, drop, player)
   }
 
   private fun canDamageEntity(entity: Entity): Boolean {
@@ -421,23 +421,23 @@ class LaserEntity : Entity, IPlayerOwnable {
     private val trackedLasers = mutableSetOf<LaserEntity>()
     private val laserCleanupInterval = lifetime * 2 // Default 5 * 2 seconds
 
-    private fun syncFromEntity(player: PlayerEntity, from: Entity) {
-      val fromPos = from.pos
-      val fromWorld = from.entityWorld
+    private fun syncFromEntity(player: Player, from: Entity) {
+      val fromPos = from.position()
+      val fromWorld = from.commandSenderWorld
 
-      if (player.world != fromWorld && fromWorld is ServerWorld) {
-        player.moveToWorld(fromWorld)
+      if (player.level() != fromWorld && fromWorld is ServerLevel) {
+        player.changeDimension(fromWorld)
       }
 
-      player.updatePositionAndAngles(fromPos.x, fromPos.y, fromPos.z, from.yaw, from.pitch)
+      player.absMoveTo(fromPos.x, fromPos.y, fromPos.z, from.yRot, from.xRot)
     }
 
-    private fun syncFromPos(player: PlayerEntity, @Nonnull world: World, pos: Vec3d, yaw: Float, pitch: Float) {
-      if (player.world != world && world is ServerWorld) {
-        player.moveToWorld(world)
+    private fun syncFromPos(player: Player, @Nonnull world: Level, pos: Vec3, yaw: Float, pitch: Float) {
+      if (player.level() != world && world is ServerLevel) {
+        player.changeDimension(world)
       }
 
-      player.updatePositionAndAngles(pos.x, pos.y, pos.z, yaw, pitch)
+      player.absMoveTo(pos.x, pos.y, pos.z, yaw, pitch)
     }
 
     @JvmStatic
@@ -458,7 +458,7 @@ class LaserEntity : Entity, IPlayerOwnable {
 
       ServerTickEvents.END_SERVER_TICK.register(ServerTickEvents.EndTick { server ->
         // Check for lasers that should've been removed every 10 seconds
-        val time = server.overworld.time
+        val time = server.overworld().gameTime
         if (time % laserCleanupInterval == 0L) {
           cleanupLasers(time - lifetime)
         }
@@ -477,8 +477,8 @@ class LaserEntity : Entity, IPlayerOwnable {
       }
     }
 
-    private fun findWorstLaserChunk(lasers: List<LaserEntity>): Triple<Identifier, ChunkPos, Int>? {
-      val laserChunks = lasers.groupBy { Pair(it.world.registryKey.value, it.chunkPos) }
+    private fun findWorstLaserChunk(lasers: List<LaserEntity>): Triple<ResourceLocation, ChunkPos, Int>? {
+      val laserChunks = lasers.groupBy { Pair(it.level().dimension().location(), it.chunkPosition()) }
       val worst = laserChunks.maxByOrNull { it.value.size } ?: return null
       return Triple(worst.key.first, worst.key.second, worst.value.size)
     }

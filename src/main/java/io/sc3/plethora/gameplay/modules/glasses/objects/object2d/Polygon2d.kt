@@ -8,11 +8,15 @@ import io.sc3.plethora.util.ByteBufUtils
 import io.sc3.plethora.util.Vec2d
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.render.*
-import net.minecraft.client.util.math.MatrixStack
-import net.minecraft.network.PacketByteBuf
-import net.minecraft.network.PacketByteBuf.getMaxValidator
+import net.minecraft.client.gui.GuiGraphics
+import com.mojang.blaze3d.vertex.BufferUploader
+import com.mojang.blaze3d.vertex.Tesselator
+import net.minecraft.client.renderer.MultiBufferSource
+import com.mojang.blaze3d.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.DefaultVertexFormat
+import com.mojang.blaze3d.vertex.PoseStack
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.network.FriendlyByteBuf.limitValue
 import javax.annotation.Nonnull
 
 open class Polygon2d(
@@ -48,18 +52,18 @@ open class Polygon2d(
     setDirty()
   }
 
-  override fun writeInitial(buf: PacketByteBuf) {
+  override fun writeInitial(buf: FriendlyByteBuf) {
     super.writeInitial(buf)
     buf.writeCollection(points, ByteBufUtils::writeVec2d)
   }
 
-  override fun readInitial(buf: PacketByteBuf) {
+  override fun readInitial(buf: FriendlyByteBuf) {
     super.readInitial(buf)
-    points = buf.readCollection(getMaxValidator({ mutableListOf() }, MAX_SIZE), ByteBufUtils::readVec2d)
+    points = buf.readCollection(limitValue({ mutableListOf() }, MAX_SIZE), ByteBufUtils::readVec2d)
   }
 
   @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: DrawContext, consumers: VertexConsumerProvider?) {
+  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
     if (points.size < 3) return
 
     setupFlat()
@@ -67,20 +71,20 @@ open class Polygon2d(
     val size = points.size
     val a = points[0]
 
-    val matrices = ctx.matrices
-    val buffer = Tessellator.getInstance().buffer
-    val matrix = matrices.peek().positionMatrix
+    val matrices = ctx.pose()
+    val buffer = Tesselator.getInstance().builder
+    val matrix = matrices.last().pose()
 
-    buffer.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR)
+    buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR)
 
     for (i in 1 until size - 1) {
       val b = points[i]
       val c = points[i + 1]
-      buffer.vertex(matrix, a.x.toFloat(), a.y.toFloat(), 0f).color(red, green, blue, alpha).next()
-      buffer.vertex(matrix, b.x.toFloat(), b.y.toFloat(), 0f).color(red, green, blue, alpha).next()
-      buffer.vertex(matrix, c.x.toFloat(), c.y.toFloat(), 0f).color(red, green, blue, alpha).next()
+      buffer.vertex(matrix, a.x.toFloat(), a.y.toFloat(), 0f).color(red, green, blue, alpha).endVertex()
+      buffer.vertex(matrix, b.x.toFloat(), b.y.toFloat(), 0f).color(red, green, blue, alpha).endVertex()
+      buffer.vertex(matrix, c.x.toFloat(), c.y.toFloat(), 0f).color(red, green, blue, alpha).endVertex()
     }
 
-    BufferRenderer.drawWithGlobalProgram(buffer.end())
+    BufferUploader.drawWithShader(buffer.end())
   }
 }

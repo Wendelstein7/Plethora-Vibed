@@ -2,7 +2,7 @@ package io.sc3.plethora.integration.scgoodies
 
 import io.sc3.goodies.itemmagnet.ItemMagnetItem
 import io.sc3.plethora.api.meta.ItemStackMetaProvider
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 class MagnetItemMeta : ItemStackMetaProvider<ItemMagnetItem>(ItemMagnetItem::class.java) {
   override fun getMeta(stack: ItemStack, item: ItemMagnetItem): Map<String, *> {

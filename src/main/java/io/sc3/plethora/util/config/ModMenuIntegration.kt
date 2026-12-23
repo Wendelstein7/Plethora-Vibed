@@ -9,11 +9,11 @@ import me.shedaniel.clothconfig2.api.ConfigBuilder
 import net.fabricmc.api.EnvType
 import net.fabricmc.fabric.api.tag.convention.v1.ConventionalBlockTags.ORES
 import net.fabricmc.loader.api.FabricLoader
-import net.minecraft.block.ExperienceDroppingBlock
-import net.minecraft.block.RedstoneOreBlock
-import net.minecraft.registry.Registries
-import net.minecraft.text.Text.of
-import net.minecraft.text.Text.translatable
+import net.minecraft.world.level.block.DropExperienceBlock
+import net.minecraft.world.level.block.RedStoneOreBlock
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.network.chat.Component.nullToEmpty
+import net.minecraft.network.chat.Component.translatable
 import java.awt.Color
 
 object ModMenuIntegration : ModMenuApi {
@@ -41,11 +41,11 @@ object ModMenuIntegration : ModMenuApi {
 
       val oreColours = builder.entryBuilder().startSubCategory(translatable("$key.scanner.ore_colours"))
       oreColours.addAll(getOreBlocks().map { block ->
-        val id = Registries.BLOCK.getId(block).toString()
+        val id = BuiltInRegistries.BLOCK.getKey(block).toString()
         val currentColor = (cfg.scanner.oreColours[id] ?: "#FFFFFF").color()
         val defaultColor = (PlethoraConfig.Scanner.defaultOreColors[id] ?: "#FFFFFF").color()
         builder.entryBuilder()
-          .startColorField(of(id), currentColor)
+          .startColorField(nullToEmpty(id), currentColor)
           .setDefaultValue(defaultColor)
           .setSaveConsumer { cfg.scanner.oreColours[id] = String.format("#%06X", 0xFFFFFF and it) }
           .build()
@@ -56,8 +56,8 @@ object ModMenuIntegration : ModMenuApi {
     }
   }
 
-  private fun getOreBlocks() = Registries.BLOCK
-    .filter { it is ExperienceDroppingBlock || it is RedstoneOreBlock || it.defaultState.isIn(ORES) }
+  private fun getOreBlocks() = BuiltInRegistries.BLOCK
+    .filter { it is DropExperienceBlock || it is RedStoneOreBlock || it.defaultBlockState().`is`(ORES) }
 
   private fun String.color() = Color.decode(this).rgb and 0xFFFFFF
 }

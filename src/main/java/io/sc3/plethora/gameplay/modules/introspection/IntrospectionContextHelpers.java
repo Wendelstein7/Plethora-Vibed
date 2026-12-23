@@ -1,7 +1,7 @@
 package io.sc3.plethora.gameplay.modules.introspection;
 
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import io.sc3.plethora.api.WorldLocation;
 import io.sc3.plethora.api.method.IContext;

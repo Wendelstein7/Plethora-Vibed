@@ -1,9 +1,9 @@
 package io.sc3.plethora.util;
 
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 public interface VelocityDeterminable {
   void storePrevPos();
 
-  Vec3d getDeltaPos();
+  Vec3 getDeltaPos();
 }

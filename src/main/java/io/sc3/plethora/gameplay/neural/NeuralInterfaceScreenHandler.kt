@@ -8,20 +8,20 @@ import io.sc3.plethora.gameplay.client.gui.NeuralInterfaceScreen.Companion.BORDE
 import io.sc3.plethora.gameplay.neural.NeuralHelpers.INV_SIZE
 import io.sc3.plethora.gameplay.registry.Registration.ModScreens.NEURAL_INTERFACE_HANDLER_TYPE
 import io.sc3.plethora.util.Vec2i
-import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.entity.player.PlayerInventory
-import net.minecraft.inventory.Inventory
-import net.minecraft.inventory.SimpleInventory
-import net.minecraft.item.ItemStack
-import net.minecraft.screen.slot.Slot
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.Container
+import net.minecraft.world.SimpleContainer
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.inventory.Slot
 import java.util.function.Predicate
 
 class NeuralInterfaceScreenHandler private constructor(
   syncId: Int,
-  playerInv: PlayerInventory,
-  private val neuralInv: Inventory,
-  canUse: Predicate<PlayerEntity>,
+  playerInv: Inventory,
+  private val neuralInv: Container,
+  canUse: Predicate<Player>,
   computer: ServerComputer?,
   data: ComputerContainerData?,
 ) : AbstractComputerMenu(
@@ -44,52 +44,52 @@ class NeuralInterfaceScreenHandler private constructor(
       addSlot(Slot(playerInv, x, MAIN_START_X + x * S, START_Y + 54 + 5))
     }
 
-    neuralInv.onOpen(playerInv.player)
+    neuralInv.startOpen(playerInv.player)
   }
 
-  private fun addSlots(inv: Inventory, offset: Int, length: Int): List<Slot> =
+  private fun addSlots(inv: Container, offset: Int, length: Int): List<Slot> =
     (0 until length).map { NeuralSlot(inv, offset + it, 0, 0) }.onEach(::addSlot)
 
-  override fun onClosed(player: PlayerEntity) {
-    super.onClosed(player)
+  override fun removed(player: Player) {
+    super.removed(player)
     // Ensure the inventory is saved
-    neuralInv.onClose(player)
+    neuralInv.stopOpen(player)
   }
 
-  override fun quickMove(player: PlayerEntity, index: Int): ItemStack {
+  override fun quickMoveStack(player: Player, index: Int): ItemStack {
     val slot = slots[index]
-    if (!slot.hasStack()) return ItemStack.EMPTY
+    if (!slot.hasItem()) return ItemStack.EMPTY
 
-    val existing = slot.stack
+    val existing = slot.item
     val result = existing.copy()
 
     if (index < INV_SIZE) {
       // One of our neural slots, insert into the player's inventory
-      if (!insertItem(existing, INV_SIZE, INV_SIZE + 36, true)) return ItemStack.EMPTY
-      slot.onQuickTransfer(existing, result)
+      if (!moveItemStackTo(existing, INV_SIZE, INV_SIZE + 36, true)) return ItemStack.EMPTY
+      slot.onQuickCraft(existing, result)
     } else {
       // One of the player's inventory slots, insert into the neural inventory. Try each slot one at a time, so we don't
       // insert a whole stack (insertItem seems to prefer stacking even with Slot.getMaxItemCount set to 1)
       for (i in 0 until INV_SIZE) {
         val other = slots[i]
-        if (other is NeuralSlot && !other.hasStack() && other.canInsert(existing)) {
+        if (other is NeuralSlot && !other.hasItem() && other.mayPlace(existing)) {
           // Manually insert one item
-          other.stack = existing.split(1)
-          other.markDirty()
+          other.setByPlayer(existing.split(1))
+          other.setChanged()
           break
         }
       }
     }
 
     if (existing.isEmpty) {
-      slot.stack = ItemStack.EMPTY
+      slot.setByPlayer(ItemStack.EMPTY)
     } else {
-      slot.markDirty()
+      slot.setChanged()
     }
 
     if (existing.count == result.count) return ItemStack.EMPTY
 
-    slot.onTakeItem(player, existing)
+    slot.onTake(player, existing)
     return result
   }
 
@@ -117,7 +117,7 @@ class NeuralInterfaceScreenHandler private constructor(
     val swapBtn = Vec2i(NEURAL_START_X + 1 + 2 * S, START_Y + 1 + 2 * S)
 
     @JvmStatic
-    fun of(syncId: Int, playerInv: PlayerInventory, parent: LivingEntity, stack: ItemStack, computer: ServerComputer) =
+    fun of(syncId: Int, playerInv: Inventory, parent: LivingEntity, stack: ItemStack, computer: ServerComputer) =
       NeuralInterfaceScreenHandler(
         syncId, playerInv, NeuralInterfaceInventory(stack),
         { it.isAlive && parent.isAlive && NeuralHelpers.getStack(parent).map { it == stack }.orElse(false) },
@@ -125,7 +125,7 @@ class NeuralInterfaceScreenHandler private constructor(
       )
 
     @JvmStatic
-    fun of(syncId: Int, playerInv: PlayerInventory, data: ComputerContainerData) =
-      NeuralInterfaceScreenHandler(syncId, playerInv, SimpleInventory(NeuralHelpers.INV_SIZE), { true }, null, data)
+    fun of(syncId: Int, playerInv: Inventory, data: ComputerContainerData) =
+      NeuralInterfaceScreenHandler(syncId, playerInv, SimpleContainer(NeuralHelpers.INV_SIZE), { true }, null, data)
   }
 }

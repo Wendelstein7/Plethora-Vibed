@@ -10,17 +10,17 @@ import io.sc3.plethora.gameplay.data.recipes.*
 import io.sc3.plethora.gameplay.registry.Registration.ModItems
 import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients
 import net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags
-import net.minecraft.data.server.recipe.CraftingRecipeJsonBuilder
-import net.minecraft.data.server.recipe.RecipeJsonProvider
-import net.minecraft.data.server.recipe.RecipeProvider
-import net.minecraft.data.server.recipe.ShapedRecipeJsonBuilder
-import net.minecraft.enchantment.Enchantments
-import net.minecraft.entity.effect.StatusEffects
-import net.minecraft.item.Items
-import net.minecraft.potion.Potions
-import net.minecraft.recipe.book.RecipeCategory
-import net.minecraft.registry.Registries.RECIPE_SERIALIZER
-import net.minecraft.registry.Registry.register
+import net.minecraft.data.recipes.RecipeBuilder
+import net.minecraft.data.recipes.FinishedRecipe
+import net.minecraft.data.recipes.RecipeProvider
+import net.minecraft.data.recipes.ShapedRecipeBuilder
+import net.minecraft.world.item.enchantment.Enchantments
+import net.minecraft.world.effect.MobEffects
+import net.minecraft.world.item.Items
+import net.minecraft.world.item.alchemy.Potions
+import net.minecraft.data.recipes.RecipeCategory
+import net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER
+import net.minecraft.core.Registry.register
 import java.util.function.Consumer
 
 object ModuleRecipes : RecipeHandler {
@@ -29,108 +29,108 @@ object ModuleRecipes : RecipeHandler {
     register(RECIPE_SERIALIZER, ModId("sensor_module_upgrade"), SensorModuleUpgradeRecipe.recipeSerializer)
   }
 
-  override fun generateRecipes(exporter: Consumer<RecipeJsonProvider>) {
+  override fun generateRecipes(exporter: Consumer<FinishedRecipe>) {
     // Overlay Glasses
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.GLASSES_MODULE)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.GLASSES_MODULE)
       .pattern("MIM")
       .pattern("GGG")
       .pattern("IAI")
-      .input('A', Items.IRON_HELMET)
-      .input('G', ModRegistry.Items.MONITOR_ADVANCED.get())
-      .input('I', ConventionalItemTags.IRON_INGOTS)
-      .input('M', ModRegistry.Items.WIRELESS_MODEM_NORMAL.get())
+      .define('A', Items.IRON_HELMET)
+      .define('G', ModRegistry.Items.MONITOR_ADVANCED.get())
+      .define('I', ConventionalItemTags.IRON_INGOTS)
+      .define('M', ModRegistry.Items.WIRELESS_MODEM_NORMAL.get())
       .hasModuleHandler()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Introspection Module
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.INTROSPECTION_MODULE)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.INTROSPECTION_MODULE)
       .pattern("GCG")
       .pattern("CHC")
       .pattern("GCG")
-      .input('C', Items.ENDER_CHEST)
-      .input('G', ConventionalItemTags.GOLD_INGOTS)
-      .input('H', Items.DIAMOND_HELMET)
+      .define('C', Items.ENDER_CHEST)
+      .define('G', ConventionalItemTags.GOLD_INGOTS)
+      .define('H', Items.DIAMOND_HELMET)
       .hasModuleHandler()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Keyboard
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.KEYBOARD_MODULE)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.KEYBOARD_MODULE)
       .pattern("  C")
       .pattern("SSI")
       .pattern("SSS")
-      .input('C', ModRegistry.Items.CABLE.get())
-      .input('I', ConventionalItemTags.IRON_INGOTS)
-      .input('S', Items.STONE)
+      .define('C', ModRegistry.Items.CABLE.get())
+      .define('I', ConventionalItemTags.IRON_INGOTS)
+      .define('S', Items.STONE)
       .hasModuleHandler()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Block Scanner
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.SCANNER_MODULE)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.SCANNER_MODULE)
       .pattern("EDE")
       .pattern("IOI")
       .pattern("III")
-      .input('D', Items.DIRT)
-      .input('E', Items.ENDER_EYE)
-      .input('I', ConventionalItemTags.IRON_INGOTS)
-      .input('O', Items.OBSERVER)
+      .define('D', Items.DIRT)
+      .define('E', Items.ENDER_EYE)
+      .define('I', ConventionalItemTags.IRON_INGOTS)
+      .define('O', Items.OBSERVER)
       .hasModuleHandler()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Entity Sensor
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.SENSOR_MODULE)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.SENSOR_MODULE)
       .pattern("ERE")
       .pattern("IOI")
       .pattern("III")
-      .input('E', Items.ENDER_EYE)
-      .input('I', ConventionalItemTags.IRON_INGOTS)
-      .input('O', Items.OBSERVER)
-      .input('R', Items.ROTTEN_FLESH)
+      .define('E', Items.ENDER_EYE)
+      .define('I', ConventionalItemTags.IRON_INGOTS)
+      .define('O', Items.OBSERVER)
+      .define('R', Items.ROTTEN_FLESH)
       .hasModuleHandler()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Kinetic Augment
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.KINETIC_MODULE)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.KINETIC_MODULE)
       .pattern("RGR")
       .pattern("PBP")
       .pattern("RGR")
-      .input('R', ConventionalItemTags.REDSTONE_DUSTS)
-      .input('G', ConventionalItemTags.GOLD_INGOTS)
-      .input('P', Items.PISTON)
-      .input('B', IngredientBrew(StatusEffects.JUMP_BOOST, Potions.LEAPING).toVanilla())
+      .define('R', ConventionalItemTags.REDSTONE_DUSTS)
+      .define('G', ConventionalItemTags.GOLD_INGOTS)
+      .define('P', Items.PISTON)
+      .define('B', IngredientBrew(MobEffects.JUMP, Potions.LEAPING).toVanilla())
       .hasModuleHandler()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Frickin' Laser Beam
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.LASER_MODULE)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.LASER_MODULE)
       .pattern("III")
       .pattern("GDF")
       .pattern("  I")
-      .input('I', ConventionalItemTags.IRON_INGOTS)
-      .input('G', ConventionalItemTags.GLASS_BLOCKS)
-      .input('D', ConventionalItemTags.DIAMONDS)
-      .input(
+      .define('I', ConventionalItemTags.IRON_INGOTS)
+      .define('G', ConventionalItemTags.GLASS_BLOCKS)
+      .define('D', ConventionalItemTags.DIAMONDS)
+      .define(
         'F', DefaultCustomIngredients.any(
-          IngredientEnchanted(Enchantments.FLAME, 1).toVanilla(),
+          IngredientEnchanted(Enchantments.FLAMING_ARROWS, 1).toVanilla(),
           IngredientEnchanted(Enchantments.FIRE_ASPECT, 1).toVanilla()
         )
       )
       .hasModuleHandler()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Module Upgrades
     BetterComplexRecipeJsonBuilder(ModItems.SCANNER_MODULE, ScannerModuleUpgradeRecipe.recipeSerializer)
-      .criterion("has_scanner", RecipeProvider.conditionsFromItem(ModItems.SCANNER_MODULE))
+      .criterion("has_scanner", RecipeProvider.has(ModItems.SCANNER_MODULE))
       .offerTo(exporter, ModId("scanner_module_upgrade"))
 
     BetterComplexRecipeJsonBuilder(ModItems.SENSOR_MODULE, SensorModuleUpgradeRecipe.recipeSerializer)
-      .criterion("has_sensor", RecipeProvider.conditionsFromItem(ModItems.SENSOR_MODULE))
+      .criterion("has_sensor", RecipeProvider.has(ModItems.SENSOR_MODULE))
       .offerTo(exporter, ModId("sensor_module_upgrade"))
   }
 
@@ -140,8 +140,8 @@ object ModuleRecipes : RecipeHandler {
     "has_neural_interface"   to inventoryChange(ModItems.NEURAL_INTERFACE)
   )
 
-  private fun CraftingRecipeJsonBuilder.hasModuleHandler() = apply {
-    moduleHandlerCriteria.forEach { criterion(it.key, it.value) }
+  private fun RecipeBuilder.hasModuleHandler() = apply {
+    moduleHandlerCriteria.forEach { unlockedBy(it.key, it.value) }
   }
 
   private fun BetterComplexRecipeJsonBuilder<*>.hasModuleHandler() = apply {

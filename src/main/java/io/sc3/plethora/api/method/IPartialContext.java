@@ -1,6 +1,6 @@
 package io.sc3.plethora.api.method;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import io.sc3.plethora.api.meta.TypedMeta;
 import io.sc3.plethora.api.module.IModuleContainer;
 
@@ -62,7 +62,7 @@ public interface IPartialContext<T> {
      * @return The context object or {@code null} if it doesn't exist.
      * @see #hasContext(Class)
      */
-    default <V> V getContext(@Nonnull Identifier contextKey, @Nonnull Class<V> klass) {
+    default <V> V getContext(@Nonnull ResourceLocation contextKey, @Nonnull Class<V> klass) {
         return getContext(contextKey.toString(), klass);
     }
 
@@ -88,7 +88,7 @@ public interface IPartialContext<T> {
      * @return If this context exists. It is more performant to check if {@link #getContext(Class)} returns null.
      * @see #getContext(Class)
      */
-    default <V> boolean hasContext(@Nonnull Identifier contextKey, @Nonnull Class<V> klass) {
+    default <V> boolean hasContext(@Nonnull ResourceLocation contextKey, @Nonnull Class<V> klass) {
         return hasContext(contextKey.toString(), klass);
     }
 

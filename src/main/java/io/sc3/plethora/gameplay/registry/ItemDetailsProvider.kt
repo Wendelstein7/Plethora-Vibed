@@ -4,7 +4,7 @@ import dan200.computercraft.api.detail.DetailProvider
 import io.sc3.plethora.Plethora.log
 import io.sc3.plethora.api.reference.Reference
 import io.sc3.plethora.core.ContextFactory
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 object ItemDetailsProvider : DetailProvider<ItemStack> {
   // These keys are handled by calling ItemDetails.fill in BasicItemMeta, but continue to ignore them to prevent

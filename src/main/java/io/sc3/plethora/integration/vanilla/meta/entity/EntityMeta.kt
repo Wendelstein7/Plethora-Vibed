@@ -7,8 +7,8 @@ import io.sc3.plethora.api.method.IPartialContext
 import io.sc3.plethora.util.EntityHelpers
 import io.sc3.plethora.util.Helpers
 import io.sc3.plethora.util.VelocityDeterminable
-import net.minecraft.entity.Entity
-import net.minecraft.util.math.Direction
+import net.minecraft.world.entity.Entity
+import net.minecraft.core.Direction
 import java.util.*
 
 object EntityMeta : BaseMetaProvider<Entity>(
@@ -22,7 +22,7 @@ object EntityMeta : BaseMetaProvider<Entity>(
 
     val result = getBasicProperties(entity, location)
 
-    val pos = entity.eyePos.subtract(entity.eyePos.floorAlongAxes(allAxes))
+    val pos = entity.eyePosition.subtract(entity.eyePosition.align(allAxes))
     result["withinBlock"] = mapOf(
       "x" to pos.x,
       "y" to pos.y,
@@ -34,7 +34,7 @@ object EntityMeta : BaseMetaProvider<Entity>(
 
   @JvmStatic
   fun getBasicProperties(entity: Entity, location: IWorldLocation?): MutableMap<String, Any> {
-    val motion = entity.velocity
+    val motion = entity.deltaMovement
     val deltaPos = (entity as VelocityDeterminable).deltaPos
 
     val result = mutableMapOf<String, Any>(
@@ -59,12 +59,12 @@ object EntityMeta : BaseMetaProvider<Entity>(
       "deltaPosY" to deltaPos.y,
       "deltaPosZ" to deltaPos.z,
 
-      "pitch" to Helpers.normaliseAngle(entity.pitch.toDouble()),
-      "yaw"   to Helpers.normaliseAngle(entity.yaw.toDouble())
+      "pitch" to Helpers.normaliseAngle(entity.xRot.toDouble()),
+      "yaw"   to Helpers.normaliseAngle(entity.yRot.toDouble())
     )
 
-    if (location != null && location.world === entity.entityWorld) {
-      val pos = entity.eyePos.subtract(location.loc)
+    if (location != null && location.world === entity.commandSenderWorld) {
+      val pos = entity.eyePosition.subtract(location.loc)
       result["x"] = pos.x
       result["y"] = pos.y
       result["z"] = pos.z

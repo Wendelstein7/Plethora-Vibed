@@ -10,21 +10,21 @@ import io.sc3.plethora.gameplay.neural.NeuralComputerHandler.HEIGHT
 import io.sc3.plethora.gameplay.neural.NeuralComputerHandler.WIDTH
 import io.sc3.plethora.gameplay.neural.NeuralHelpers.INV_SIZE
 import io.sc3.plethora.util.Helpers
-import net.minecraft.entity.LivingEntity
-import net.minecraft.inventory.Inventories
-import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.Identifier
-import net.minecraft.util.collection.DefaultedList
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.ContainerHelper
+import net.minecraft.world.item.ItemStack
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.core.NonNullList
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.Vec3
 import java.lang.ref.WeakReference
 import javax.annotation.Nonnull
 
 class NeuralComputer(
-  world: ServerWorld,
-  pos: Vec3d,
+  world: ServerLevel,
+  pos: Vec3,
   computerId: Int,
   label: String?
 ) : ServerComputer(
@@ -35,25 +35,25 @@ class NeuralComputer(
   var entity: WeakReference<LivingEntity>? = null
     private set
 
-  private val stacks = DefaultedList.ofSize(INV_SIZE, ItemStack.EMPTY)
+  private val stacks = NonNullList.withSize(INV_SIZE, ItemStack.EMPTY)
   var moduleHash = 0
     private set
 
-  private val moduleData: MutableMap<Identifier, NbtCompound> = HashMap()
+  private val moduleData: MutableMap<ResourceLocation, CompoundTag> = HashMap()
   private var moduleDataDirty = false
 
   val executor = TaskRunner()
   private val access: NeuralPocketAccess = NeuralPocketAccess(this, pos)
 
-  fun readModuleData(nbt: NbtCompound) {
-    for (key in nbt.keys) {
-      moduleData[Identifier(key)] = nbt.getCompound(key)
+  fun readModuleData(nbt: CompoundTag) {
+    for (key in nbt.allKeys) {
+      moduleData[ResourceLocation(key)] = nbt.getCompound(key)
     }
   }
 
-  fun getModuleData(id: Identifier): NbtCompound? {
+  fun getModuleData(id: ResourceLocation): CompoundTag? {
     var nbt = moduleData[id]
-    if (nbt == null) moduleData[id] = NbtCompound().also { nbt = it }
+    if (nbt == null) moduleData[id] = CompoundTag().also { nbt = it }
     return nbt
   }
 
@@ -75,13 +75,13 @@ class NeuralComputer(
       entity = if (owner.isAlive) WeakReference(owner) else null
     }
 
-    setPosition(owner.entityWorld as ServerWorld, owner.blockPos)
-    access.updatePosition(owner.pos)
+    setPosition(owner.commandSenderWorld as ServerLevel, owner.blockPosition())
+    access.updatePosition(owner.position())
 
     // Sync changed slots
     if (dirty != 0) {
       stacks.clear()
-      Inventories.readNbt(neuralStack.orCreateNbt, stacks)
+      ContainerHelper.loadAllItems(neuralStack.orCreateTag, stacks)
       moduleHash = Helpers.hashStacks(stacks.subList(NeuralHelpers.PERIPHERAL_SIZE, INV_SIZE))
     }
 
@@ -124,12 +124,12 @@ class NeuralComputer(
     if (moduleDataDirty) {
       moduleDataDirty = false
 
-      val nbt = NbtCompound()
+      val nbt = CompoundTag()
       for ((key, value) in moduleData) {
         nbt.put(key.toString(), value)
       }
 
-      neuralStack.orCreateNbt.put(NeuralComputerHandler.MODULE_DATA, nbt)
+      neuralStack.orCreateTag.put(NeuralComputerHandler.MODULE_DATA, nbt)
       return true
     }
 

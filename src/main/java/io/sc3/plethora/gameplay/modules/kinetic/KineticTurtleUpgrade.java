@@ -1,12 +1,12 @@
 package io.sc3.plethora.gameplay.modules.kinetic;
 
 import dan200.computercraft.api.turtle.*;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Pair;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Direction;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.core.Direction;
 import io.sc3.plethora.api.IPlayerOwnable;
 import io.sc3.plethora.api.module.IModuleHandler;
 import io.sc3.plethora.core.TurtleUpgradeModule;
@@ -44,12 +44,12 @@ public class KineticTurtleUpgrade extends TurtleUpgradeModule {
 
             if (verb == TurtleVerb.DIG && baseHit.getType() == HitResult.Type.BLOCK) {
                 BlockHitResult hit = (BlockHitResult) baseHit;
-                Pair<Boolean, String> previous = null;
+                Tuple<Boolean, String> previous = null;
 
                 // We dig multiple times to make up for the delay that turtle.dig results in
                 for (int i = 0; i < 4; i++) {
-                    Pair<Boolean, String> result = fakePlayer.dig(hit.getBlockPos(), hit.getSide());
-                    if (result.getLeft()) {
+                    Tuple<Boolean, String> result = fakePlayer.dig(hit.getBlockPos(), hit.getDirection());
+                    if (result.getA()) {
                         previous = result;
                     } else {
                         return previous != null ? toResult(previous) : toResult(result);
@@ -64,16 +64,16 @@ public class KineticTurtleUpgrade extends TurtleUpgradeModule {
                 return TurtleCommandResult.failure("Nothing to do here");
             }
         } finally {
-            fakePlayer.clearActiveItem();
+            fakePlayer.stopUsingItem();
 
             TurtleFakePlayerProvider.unload(fakePlayer, turtle);
             fakePlayer.updateCooldown();
         }
     }
 
-    private static TurtleCommandResult toResult(Pair<Boolean, String> result) {
-        return result.getLeft()
-            ? TurtleCommandResult.success(new Object[]{ result.getRight() })
-            : TurtleCommandResult.failure(result.getRight());
+    private static TurtleCommandResult toResult(Tuple<Boolean, String> result) {
+        return result.getA()
+            ? TurtleCommandResult.success(new Object[]{ result.getB() })
+            : TurtleCommandResult.failure(result.getB());
     }
 }

@@ -7,13 +7,13 @@ import io.sc3.plethora.api.method.FutureMethodResult
 import io.sc3.plethora.api.method.IUnbakedContext
 import io.sc3.plethora.api.method.toResult
 import io.sc3.plethora.core.ContextHelpers.safeFromTarget
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.phys.Vec3
 
 /**
  * An object which can be positioned in 3D.
  */
 interface Positionable3d {
-  var position: Vec3d
+  var position: Vec3
 
   companion object {
     val GET_POSITION = BasicMethod.of(

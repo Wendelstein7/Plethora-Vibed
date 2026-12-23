@@ -7,9 +7,9 @@ import io.sc3.plethora.gameplay.modules.glasses.objects.BaseObject
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.read
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.write
 import net.fabricmc.fabric.api.networking.v1.PacketSender
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.network.ClientPlayNetworkHandler
-import net.minecraft.network.PacketByteBuf
+import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.ClientPacketListener
+import net.minecraft.network.FriendlyByteBuf
 
 data class CanvasUpdatePacket(
   var canvasId: Int = 0,
@@ -18,10 +18,10 @@ data class CanvasUpdatePacket(
 ): ScLibraryPacket() {
   override val id = CanvasUpdatePacket.id
 
-  override fun toBytes(buf: PacketByteBuf) {
+  override fun toBytes(buf: FriendlyByteBuf) {
     buf.writeInt(canvasId)
     buf.writeCollection(changed, ::write)
-    buf.writeIntArray(removed)
+    buf.writeVarIntArray(removed)
   }
 
   companion object {
@@ -29,10 +29,10 @@ data class CanvasUpdatePacket(
     val id = ModId("canvas_update")
 
     @JvmStatic
-    fun fromBytes(buf: PacketByteBuf): CanvasUpdatePacket {
+    fun fromBytes(buf: FriendlyByteBuf): CanvasUpdatePacket {
       val canvasId = buf.readInt()
       val changed = buf.readCollection({ mutableListOf<BaseObject>() }, ::read)
-      val removed = buf.readIntArray()
+      val removed = buf.readVarIntArray()
 
       changed.sortWith(BaseObject.SORTING_ORDER) // Sort by ID to guarantee parents are loaded before their children
 
@@ -40,7 +40,7 @@ data class CanvasUpdatePacket(
     }
   }
 
-  override fun onClientReceive(client: MinecraftClient, handler: ClientPlayNetworkHandler,
+  override fun onClientReceive(client: Minecraft, handler: ClientPacketListener,
                                responseSender: PacketSender) {
     val canvas = getClient(canvasId) ?: return
     synchronized(canvas) {

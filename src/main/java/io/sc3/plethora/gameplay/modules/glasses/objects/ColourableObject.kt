@@ -1,6 +1,6 @@
 package io.sc3.plethora.gameplay.modules.glasses.objects
 
-import net.minecraft.network.PacketByteBuf
+import net.minecraft.network.FriendlyByteBuf
 import io.sc3.plethora.util.DirtyingProperty
 
 abstract class ColourableObject(id: Int, parent: Int, type: Byte) : BaseObject(id, parent, type), Colourable {
@@ -15,11 +15,11 @@ abstract class ColourableObject(id: Int, parent: Int, type: Byte) : BaseObject(i
   val alpha: Int
     get() = colour and 0xFF
 
-  override fun writeInitial(buf: PacketByteBuf) {
+  override fun writeInitial(buf: FriendlyByteBuf) {
     buf.writeInt(colour)
   }
 
-  override fun readInitial(buf: PacketByteBuf) {
+  override fun readInitial(buf: FriendlyByteBuf) {
     colour = buf.readInt()
   }
 }

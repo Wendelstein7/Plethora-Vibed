@@ -1,86 +1,86 @@
 package io.sc3.plethora.util
 
 import io.sc3.plethora.api.reference.IReference
-import net.minecraft.entity.EquipmentSlot
-import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.mob.MobEntity
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.inventory.Inventory
-import net.minecraft.item.ItemStack
-import net.minecraft.item.ItemStack.EMPTY
-import net.minecraft.item.ItemStack.canCombine
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.Mob
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.Container
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStack.EMPTY
+import net.minecraft.world.item.ItemStack.isSameItemSameTags
 
 class EquipmentInventoryWrapper(
   private val entityReference: IReference<LivingEntity>
-) : Inventory {
+) : Container {
   private val entity: LivingEntity
     get() = entityReference.get()
 
-  override fun size() = SLOTS
+  override fun getContainerSize() = SLOTS
   override fun isEmpty() = false
-  override fun getMaxCountPerStack() = 64
-  override fun canPlayerUse(player: PlayerEntity) = true
+  override fun getMaxStackSize() = 64
+  override fun stillValid(player: Player) = true
 
-  override fun getStack(slot: Int): ItemStack {
+  override fun getItem(slot: Int): ItemStack {
     validateSlotIndex(slot)
-    return entity.getEquippedStack(VALUES[slot])
+    return entity.getItemBySlot(VALUES[slot])
   }
 
-  override fun removeStack(slot: Int, amount: Int): ItemStack {
+  override fun removeItem(slot: Int, amount: Int): ItemStack {
     if (amount == 0) return EMPTY
 
     validateSlotIndex(slot)
-    val existing = getStack(slot)
+    val existing = getItem(slot)
     if (existing.isEmpty) return EMPTY
 
-    val toExtract = amount.coerceAtMost(existing.maxCount)
+    val toExtract = amount.coerceAtMost(existing.maxStackSize)
     return if (existing.count <= toExtract) {
-      setStack(slot, EMPTY)
+      setItem(slot, EMPTY)
       onContentsChanged(slot)
       existing
     } else {
-      setStack(slot, existing.copyWithCount(existing.count - toExtract))
+      setItem(slot, existing.copyWithCount(existing.count - toExtract))
       onContentsChanged(slot)
       existing.copyWithCount(toExtract)
     }
   }
 
-  override fun removeStack(slot: Int): ItemStack {
+  override fun removeItemNoUpdate(slot: Int): ItemStack {
     validateSlotIndex(slot)
-    val existing = getStack(slot)
-    return if (existing.isEmpty) EMPTY else removeStack(slot, existing.count)
+    val existing = getItem(slot)
+    return if (existing.isEmpty) EMPTY else removeItem(slot, existing.count)
   }
 
-  override fun setStack(slot: Int, stack: ItemStack) {
+  override fun setItem(slot: Int, stack: ItemStack) {
     validateSlotIndex(slot)
-    entity.equipStack(VALUES[slot], stack)
+    entity.setItemSlot(VALUES[slot], stack)
   }
 
-  override fun isValid(slot: Int, stack: ItemStack): Boolean {
+  override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
     validateSlotIndex(slot)
     val slotType = VALUES[slot]
 
     // Verify the specified item stack is valid for the armor slot
     if (!stack.isEmpty && slotType.type == EquipmentSlot.Type.ARMOR) {
-      val preferredSlot = LivingEntity.getPreferredEquipmentSlot(stack)
+      val preferredSlot = LivingEntity.getEquipmentSlotForItem(stack)
       return slotType == preferredSlot
-        && (entity.getEquippedStack(preferredSlot).isEmpty || canCombine(entity.getEquippedStack(slotType), stack))
+        && (entity.getItemBySlot(preferredSlot).isEmpty || isSameItemSameTags(entity.getItemBySlot(slotType), stack))
     }
 
     return true
   }
 
-  override fun markDirty() {
-    (entity as? PlayerEntity)?.inventory?.markDirty()
+  override fun setChanged() {
+    (entity as? Player)?.inventory?.setChanged()
   }
 
-  override fun clear() {
+  override fun clearContent() {
     throw UnsupportedOperationException()
   }
 
   private fun onContentsChanged(slot: Int) {
-    (entity as? MobEntity)?.setEquipmentDropChance(VALUES[slot], 1.1f)
-      ?: (entity as? PlayerEntity)?.inventory?.markDirty()
+    (entity as? Mob)?.setDropChance(VALUES[slot], 1.1f)
+      ?: (entity as? Player)?.inventory?.setChanged()
   }
 
   companion object {

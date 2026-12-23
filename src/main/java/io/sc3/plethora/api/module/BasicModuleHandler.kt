@@ -1,21 +1,21 @@
 package io.sc3.plethora.api.module
 
 import dan200.computercraft.api.client.TransformedModel
-import net.minecraft.item.Item
-import net.minecraft.util.Identifier
-import net.minecraft.util.math.AffineTransformation
+import net.minecraft.world.item.Item
+import net.minecraft.resources.ResourceLocation
+import com.mojang.math.Transformation
 
 /**
  * A basic module handler.
  */
 open class BasicModuleHandler(
-  private val id: Identifier,
+  private val id: ResourceLocation,
   private val item: Item
 ) : AbstractModuleHandler() {
   override fun getModule() = id
-  override fun getModel(): TransformedModel = TransformedModel.of(item.defaultStack, transform)
+  override fun getModel(): TransformedModel = TransformedModel.of(item.defaultInstance, transform)
 
   companion object {
-    val transform = AffineTransformation(null, null, null, null)
+    val transform = Transformation(null, null, null, null)
   }
 }

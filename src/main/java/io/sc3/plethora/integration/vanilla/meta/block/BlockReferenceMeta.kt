@@ -13,12 +13,12 @@ object BlockReferenceMeta : BasicMetaProvider<BlockReference>(
     val world = target.location.world
     val pos = target.location.pos
 
-    out["hardness"] = state.getHardness(world, pos)
+    out["hardness"] = state.getDestroySpeed(world, pos)
 
     val mapCol = state.getMapColor(world, pos)
     if (mapCol != null) {
-      out["color"] = mapCol.color
-      out["colour"] = mapCol.color
+      out["color"] = mapCol.col
+      out["colour"] = mapCol.col
     }
 
     return out

@@ -1,8 +1,8 @@
 package io.sc3.plethora.mixin;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.PathfinderMob;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -13,9 +13,9 @@ import io.sc3.plethora.gameplay.PlethoraFakePlayer;
 
 @Mixin(MeleeAttackGoal.class)
 public class MeleeAttackGoalMixin {
-    @Shadow @Final protected PathAwareEntity mob;
+    @Shadow @Final protected PathfinderMob mob;
 
-    @Inject(method = "shouldContinue()Z", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "canContinueToUse()Z", at = @At("HEAD"), cancellable = true)
     public void shouldContinue(CallbackInfoReturnable<Boolean> cir) {
         // Prevent mobs from targeting our fake player
         LivingEntity entity = mob.getTarget();

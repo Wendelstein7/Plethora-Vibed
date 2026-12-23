@@ -14,9 +14,9 @@ import io.sc3.plethora.api.module.SubtargetedModuleMethod
 import io.sc3.plethora.gameplay.registry.PlethoraModules
 import io.sc3.plethora.util.Helpers
 import io.sc3.plethora.util.PlayerHelpers
-import net.minecraft.block.entity.BlockEntity
-import net.minecraft.entity.Entity
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.phys.Vec3
 import java.lang.Math.PI
 import java.util.concurrent.Callable
 import kotlin.math.cos
@@ -62,37 +62,37 @@ object LaserMethods {
         // Also offset to be just above/below the manipulator, depending on the pitch.
 
         val offset = if (pitch < -60) {
-          Vec3d(0.0, 0.5 + vOff, 0.0)
+          Vec3(0.0, 0.5 + vOff, 0.0)
         } else if (pitch > 60) {
-          Vec3d(0.0, -0.5 - vOff, 0.0)
+          Vec3(0.0, -0.5 - vOff, 0.0)
         } else {
           // The laser is 0.25 wide, the offset from the centre is 0.5.
           val hOff = 0.9
           val length = sqrt(motionX * motionX + motionZ * motionZ)
-          Vec3d(motionX / length * hOff, 0.0, motionZ / length * hOff)
+          Vec3(motionX / length * hOff, 0.0, motionZ / length * hOff)
         }
 
-        laser.setPosition(pos.add(offset))
+        laser.setPos(pos.add(offset))
       } else if (ctx.hasContext(Entity::class.java)) {
         val entity = ctx.getContext(Entity::class.java)
-        val vector = entity.pos
-        val offset = entity.width + 0.2
+        val vector = entity.position()
+        val offset = entity.bbWidth + 0.2
         val length = sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ)
 
         // Offset positions to be around the edge of the entity. Avoids damaging the entity.
-        laser.setPosition(vector.add(
+        laser.setPos(vector.add(
           motionX / length * offset,
-          entity.standingEyeHeight + motionY / length * offset,
+          entity.eyeHeight + motionY / length * offset,
           motionZ / length * offset
         ))
       } else {
-        laser.setPosition(pos)
+        laser.setPos(pos)
       }
 
       laser.potency = potency
       laser.shoot(motionX, motionY, motionZ, 1.5f, 0.0f)
 
-      location.world.spawnEntity(laser)
+      location.world.addFreshEntity(laser)
 
       FutureMethodResult.empty()
     }))

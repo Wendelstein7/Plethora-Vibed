@@ -4,7 +4,7 @@ import dan200.computercraft.api.turtle.TurtleUpgradeDataProvider
 import dan200.computercraft.api.turtle.TurtleUpgradeSerialiser
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput
 import net.minecraft.data.DataGenerator
-import net.minecraft.item.Item
+import net.minecraft.world.item.Item
 import io.sc3.plethora.api.module.IModuleHandler
 import io.sc3.plethora.gameplay.registry.Registration.ModItems
 import io.sc3.plethora.gameplay.registry.Registration.ModTurtleUpgradeSerialisers

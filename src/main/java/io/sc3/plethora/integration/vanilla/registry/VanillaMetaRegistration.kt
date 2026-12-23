@@ -9,7 +9,7 @@ import io.sc3.plethora.integration.vanilla.meta.blockentity.BeehiveBlockEntityMe
 import io.sc3.plethora.integration.vanilla.meta.blockentity.SignBlockEntityMeta
 import io.sc3.plethora.integration.vanilla.meta.entity.*
 import io.sc3.plethora.integration.vanilla.meta.item.*
-import net.minecraft.util.Identifier.DEFAULT_NAMESPACE
+import net.minecraft.resources.ResourceLocation.DEFAULT_NAMESPACE
 
 object VanillaMetaRegistration {
   @JvmStatic

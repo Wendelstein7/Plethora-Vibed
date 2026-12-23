@@ -5,7 +5,7 @@ import dan200.computercraft.api.detail.VanillaDetailRegistries
 import io.sc3.plethora.api.meta.BaseMetaProvider
 import io.sc3.plethora.api.method.IPartialContext
 import io.sc3.plethora.api.reference.ConstantReference
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 /** Wraps an object so that `getMetadata` returns details from a [DetailRegistry]. */
 class DetailsMetaWrapper<T : Any>(

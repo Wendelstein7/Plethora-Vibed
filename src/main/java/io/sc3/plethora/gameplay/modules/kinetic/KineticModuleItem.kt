@@ -3,35 +3,35 @@ package io.sc3.plethora.gameplay.modules.kinetic
 import io.sc3.plethora.Plethora.config
 import io.sc3.plethora.gameplay.modules.ModuleItem
 import io.sc3.plethora.gameplay.registry.PlethoraModules
-import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.item.ItemStack
-import net.minecraft.util.Hand
-import net.minecraft.util.Identifier
-import net.minecraft.util.TypedActionResult
-import net.minecraft.util.UseAction
-import net.minecraft.world.World
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.InteractionHand
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.item.UseAnim
+import net.minecraft.world.level.Level
 
 private const val MAX_TICKS = 72000
 private const val USE_TICKS = 30
 
-class KineticModuleItem(settings: Settings) : ModuleItem("kinetic", settings) {
-  override fun getModule(): Identifier = PlethoraModules.KINETIC_M
+class KineticModuleItem(settings: Properties) : ModuleItem("kinetic", settings) {
+  override fun getModule(): ResourceLocation = PlethoraModules.KINETIC_M
 
-  override fun getUseAction(stack: ItemStack) = UseAction.BOW
-  override fun getMaxUseTime(stack: ItemStack) = MAX_TICKS
+  override fun getUseAnimation(stack: ItemStack) = UseAnim.BOW
+  override fun getUseDuration(stack: ItemStack) = MAX_TICKS
 
-  override fun use(world: World, player: PlayerEntity, hand: Hand): TypedActionResult<ItemStack> {
-    val stack = player.getStackInHand(hand)
+  override fun use(world: Level, player: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    val stack = player.getItemInHand(hand)
 
     // TODO: Check module blacklist here
 
-    player.setCurrentHand(hand)
-    return TypedActionResult.success(stack)
+    player.startUsingItem(hand)
+    return InteractionResultHolder.success(stack)
   }
 
-  override fun onStoppedUsing(stack: ItemStack, world: World, player: LivingEntity, remainingUseTicks: Int) {
-    if (world.isClient) return
+  override fun releaseUsing(stack: ItemStack, world: Level, player: LivingEntity, remainingUseTicks: Int) {
+    if (world.isClientSide) return
     // TODO: Check module blacklist here
 
     var ticks = (MAX_TICKS - remainingUseTicks).toFloat()
@@ -39,7 +39,7 @@ class KineticModuleItem(settings: Settings) : ModuleItem("kinetic", settings) {
     if (ticks < 0) ticks = 0f
 
     KineticMethods.launch(
-      player, player.yaw, player.pitch,
+      player, player.yRot, player.xRot,
       (ticks / USE_TICKS * config.kinetic.launchMax).toFloat()
     )
   }

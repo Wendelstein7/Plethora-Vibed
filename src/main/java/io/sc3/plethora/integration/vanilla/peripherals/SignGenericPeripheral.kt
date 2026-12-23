@@ -7,14 +7,14 @@ import dan200.computercraft.api.lua.MethodResult
 import dan200.computercraft.api.peripheral.GenericPeripheral
 import io.sc3.plethora.integration.vanilla.meta.blockentity.lines
 import io.sc3.plethora.integration.vanilla.meta.blockentity.withMessages
-import net.minecraft.block.Block
-import net.minecraft.block.entity.SignBlockEntity
-import net.minecraft.text.Text
-import net.minecraft.util.Identifier
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.entity.SignBlockEntity
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 import java.nio.charset.StandardCharsets
 
 object SignGenericPeripheral : GenericPeripheral {
-  override fun id() = Identifier("sign").toString()
+  override fun id() = ResourceLocation("sign").toString()
 
   @LuaFunction(mainThread = true)
   @JvmStatic
@@ -31,7 +31,7 @@ object SignGenericPeripheral : GenericPeripheral {
         throw LuaException("Expected length <= 384 for argument (${it + 1}), got ${line.length}")
       }
 
-      Text.of(line)
+      Component.nullToEmpty(line)
     }
 
     val front = sign.frontText.withMessages(lines.subList(0, 4))
@@ -39,10 +39,10 @@ object SignGenericPeripheral : GenericPeripheral {
     sign.setText(front, true) // calls updateListeners and markDirty twice
     sign.setText(back, false)
 
-    val world = sign.world ?: return
-    val pos = sign.pos
+    val world = sign.level ?: return
+    val pos = sign.blockPos
     val state = world.getBlockState(pos)
-    world.updateListeners(pos, state, state, Block.NOTIFY_ALL)
+    world.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL)
   }
 
   private fun IArguments.optUtf8String(index: Int): String? {

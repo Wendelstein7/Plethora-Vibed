@@ -12,13 +12,13 @@ import io.sc3.plethora.util.DirtyingProperty
 import io.sc3.plethora.util.Vec2d
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.render.VertexConsumerProvider
-import net.minecraft.item.ItemStack
-import net.minecraft.item.Items
-import net.minecraft.network.PacketByteBuf
-import net.minecraft.registry.Registries
-import net.minecraft.util.Identifier
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.resources.ResourceLocation
 
 class Item2d(
   id: Int,
@@ -31,24 +31,24 @@ class Item2d(
   override var item by DirtyingProperty(Items.STONE!!) { _, _, _ -> stack = null }
   // TODO: Damage?
 
-  override fun writeInitial(buf: PacketByteBuf) {
+  override fun writeInitial(buf: FriendlyByteBuf) {
     ByteBufUtils.writeVec2d(buf, position)
     buf.writeFloat(scale)
-    buf.writeString(Registries.ITEM.getId(item).toString())
+    buf.writeUtf(BuiltInRegistries.ITEM.getKey(item).toString())
   }
 
-  override fun readInitial(buf: PacketByteBuf) {
+  override fun readInitial(buf: FriendlyByteBuf) {
     position = ByteBufUtils.readVec2d(buf)
     scale = buf.readFloat()
 
-    val name = Identifier(buf.readString())
-    item = Registries.ITEM[name]
+    val name = ResourceLocation(buf.readUtf())
+    item = BuiltInRegistries.ITEM[name]
   }
 
   @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: DrawContext, consumers: VertexConsumerProvider?) {
-    val matrices = ctx.matrices
-    matrices.push()
+  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
+    val matrices = ctx.pose()
+    matrices.pushPose()
 
     matrices.translate(position.x(), position.y(), 0.0)
     matrices.scale(scale, scale, 1f)
@@ -59,28 +59,28 @@ class Item2d(
     RenderSystem.enableDepthTest()
     RenderSystem.enableBlend()
     RenderSystem.blendFuncSeparate(
-      GlStateManager.SrcFactor.SRC_ALPHA,
-      GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA,
-      GlStateManager.SrcFactor.ONE,
-      GlStateManager.DstFactor.ZERO
+      GlStateManager.SourceFactor.SRC_ALPHA,
+      GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+      GlStateManager.SourceFactor.ONE,
+      GlStateManager.DestFactor.ZERO
     )
 
     if (stack == null) stack = ItemStack(item)
 
     val renderStack = RenderSystem.getModelViewStack()
-    renderStack.push()
+    renderStack.pushPose()
     // renderStack.loadIdentity();
-    renderStack.multiplyPositionMatrix(matrices.peek().positionMatrix)
+    renderStack.mulPoseMatrix(matrices.last().pose())
     RenderSystem.applyModelViewMatrix()
 
-    matrices.push()
-    ctx.drawItem(stack, 0, 0)
-    matrices.pop()
+    matrices.pushPose()
+    ctx.renderItem(stack, 0, 0)
+    matrices.popPose()
 
-    renderStack.pop()
+    renderStack.popPose()
     RenderSystem.applyModelViewMatrix()
     RenderSystem.enableBlend()
 
-    matrices.pop()
+    matrices.popPose()
   }
 }

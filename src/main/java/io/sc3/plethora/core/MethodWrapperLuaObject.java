@@ -4,7 +4,7 @@ import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.ILuaContext;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.MethodResult;
-import net.minecraft.util.Pair;
+import net.minecraft.util.Tuple;
 import org.apache.commons.lang3.ObjectUtils;
 import io.sc3.plethora.api.method.FutureMethodResult;
 import io.sc3.plethora.api.method.IUnbakedContext;
@@ -21,8 +21,8 @@ public class MethodWrapperLuaObject<T> extends MethodWrapper implements TypedLua
 		super(methods, contexts);
 	}
 
-	public MethodWrapperLuaObject(Pair<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> contexts) {
-		super(contexts.getLeft(), contexts.getRight());
+	public MethodWrapperLuaObject(Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> contexts) {
+		super(contexts.getA(), contexts.getB());
 	}
 
 	@Override

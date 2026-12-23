@@ -1,6 +1,6 @@
 package io.sc3.plethora.api.module;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import io.sc3.plethora.api.reference.IReference;
 import io.sc3.plethora.api.reference.Reference;
 
@@ -16,21 +16,21 @@ public class BasicModuleContainer implements IModuleContainer {
 	public static final IModuleContainer EMPTY = new BasicModuleContainer(Collections.emptySet());
 	public static final IReference<IModuleContainer> EMPTY_REF = Reference.id(EMPTY);
 
-	private final Set<Identifier> modules;
+	private final Set<ResourceLocation> modules;
 
-	public BasicModuleContainer(@Nonnull Set<Identifier> modules) {
+	public BasicModuleContainer(@Nonnull Set<ResourceLocation> modules) {
 		Objects.requireNonNull(modules, "modules cannot be null");
 		this.modules = Collections.unmodifiableSet(modules);
 	}
 
 	@Override
-	public boolean hasModule(@Nonnull Identifier module) {
+	public boolean hasModule(@Nonnull ResourceLocation module) {
 		return modules.contains(module);
 	}
 
 	@Nonnull
 	@Override
-	public Set<Identifier> getModules() {
+	public Set<ResourceLocation> getModules() {
 		return modules;
 	}
 

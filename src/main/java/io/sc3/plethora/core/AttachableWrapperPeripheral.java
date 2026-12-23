@@ -1,7 +1,7 @@
 package io.sc3.plethora.core;
 
 import dan200.computercraft.api.peripheral.IComputerAccess;
-import net.minecraft.util.Pair;
+import net.minecraft.util.Tuple;
 import io.sc3.plethora.api.method.IAttachable;
 import io.sc3.plethora.core.executor.TaskRunner;
 
@@ -18,7 +18,7 @@ public class AttachableWrapperPeripheral extends MethodWrapperPeripheral {
     private final AtomicInteger count = new AtomicInteger(0);
 
     public AttachableWrapperPeripheral(
-        String name, Object owner, Pair<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> methods,
+        String name, Object owner, Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> methods,
         TaskRunner runner, Collection<IAttachable> attachments
     ) {
         super(name, owner, methods, runner);

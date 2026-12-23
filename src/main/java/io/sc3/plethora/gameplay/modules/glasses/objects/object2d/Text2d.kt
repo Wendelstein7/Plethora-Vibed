@@ -11,13 +11,13 @@ import io.sc3.plethora.util.DirtyingProperty
 import io.sc3.plethora.util.Vec2d
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.font.TextRenderer.TextLayerType
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.render.LightmapTextureManager
-import net.minecraft.client.render.Tessellator
-import net.minecraft.client.render.VertexConsumerProvider
-import net.minecraft.network.PacketByteBuf
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font.DisplayMode
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.LightTexture
+import com.mojang.blaze3d.vertex.Tesselator
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.network.FriendlyByteBuf
 
 class Text2d(
   id: Int,
@@ -32,27 +32,27 @@ class Text2d(
 
   private var lines = EMPTY_LINES
 
-  override fun writeInitial(buf: PacketByteBuf) {
+  override fun writeInitial(buf: FriendlyByteBuf) {
     super.writeInitial(buf)
     ByteBufUtils.writeVec2d(buf, position)
     buf.writeFloat(scale)
     buf.writeBoolean(dropShadow)
     buf.writeShort(lineHeight.toInt())
-    buf.writeString(text.take(MAX_LENGTH))
+    buf.writeUtf(text.take(MAX_LENGTH))
   }
 
-  override fun readInitial(buf: PacketByteBuf) {
+  override fun readInitial(buf: FriendlyByteBuf) {
     super.readInitial(buf)
     position = ByteBufUtils.readVec2d(buf)
     scale = buf.readFloat()
     dropShadow = buf.readBoolean()
     lineHeight = buf.readShort()
-    text = buf.readString()
+    text = buf.readUtf()
     lines = splitText(text)
   }
 
   @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: DrawContext, consumers: VertexConsumerProvider?) {
+  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
     // If the alpha channel doesn't match a 0xFC, then the font renderer
     // will make it opaque. We also early exit here if we're transparent.
     val alpha = colour and 0xFF
@@ -61,25 +61,25 @@ class Text2d(
 
     setupFlat()
 
-    val textRenderer = MinecraftClient.getInstance().textRenderer
+    val textRenderer = Minecraft.getInstance().font
 
-    val matrices = ctx.matrices
-    matrices.push()
+    val matrices = ctx.pose()
+    matrices.pushPose()
     matrices.translate(position.x, position.y, 0.0)
     matrices.scale(scale, scale, 1f)
 
-    val buffer = Tessellator.getInstance().buffer
-    val immediate = VertexConsumerProvider.immediate(buffer)
-    val matrix = matrices.peek().positionMatrix
+    val buffer = Tesselator.getInstance().builder
+    val immediate = MultiBufferSource.immediate(buffer)
+    val matrix = matrices.last().pose()
 
     var y = 0
     for (fullLine in lines) {
       var x = 0
       for (tabSection in fullLine) {
         // We use 0xRRGGBBAA, but the font renderer expects 0xAARRGGBB, so we rotate the bits
-        x = textRenderer.draw(
+        x = textRenderer.drawInBatch(
           tabSection, x.toFloat(), y.toFloat(), Integer.rotateRight(colour, 8), dropShadow, matrix, immediate,
-          TextLayerType.NORMAL, 0, LightmapTextureManager.MAX_LIGHT_COORDINATE
+          DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT
         )
 
         // Round the X coordinate to the next tab stop.
@@ -89,11 +89,11 @@ class Text2d(
       y += lineHeight.toInt()
     }
 
-    immediate.draw()
+    immediate.endBatch()
 
     RenderSystem.enableBlend()
 
-    matrices.pop()
+    matrices.popPose()
   }
 
   companion object {

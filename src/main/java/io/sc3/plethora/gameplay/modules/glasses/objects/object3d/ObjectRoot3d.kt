@@ -13,23 +13,23 @@ import io.sc3.plethora.gameplay.modules.glasses.objects.BaseObject
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectGroup.Group3d
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.ORIGIN_3D
 import io.sc3.plethora.util.ByteBufUtils
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.render.VertexConsumerProvider
-import net.minecraft.network.PacketByteBuf
-import net.minecraft.util.Identifier
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.World
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.level.Level
 
 class ObjectRoot3d(
   id: Int,
   parent: Int
 ) : BaseObject(id, parent, ORIGIN_3D), Group3d {
-  private var origin: Vec3d = Vec3d.ZERO
-  private var worldKey = Identifier("minecraft", "overworld")
+  private var origin: Vec3 = Vec3.ZERO
+  private var worldKey = ResourceLocation("minecraft", "overworld")
 
-  fun recenter(world: World, origin: Vec3d) {
-    val worldKey = world.registryKey.value
+  fun recenter(world: Level, origin: Vec3) {
+    val worldKey = world.dimension().location()
 
     if (origin != this.origin || worldKey != this.worldKey) {
       this.origin = origin
@@ -38,37 +38,37 @@ class ObjectRoot3d(
     }
   }
 
-  override fun readInitial(buf: PacketByteBuf) {
+  override fun readInitial(buf: FriendlyByteBuf) {
     origin = ByteBufUtils.readVec3d(buf)
-    worldKey = buf.readIdentifier()
+    worldKey = buf.readResourceLocation()
   }
 
-  override fun writeInitial(buf: PacketByteBuf) {
+  override fun writeInitial(buf: FriendlyByteBuf) {
     ByteBufUtils.writeVec3d(buf, origin)
-    buf.writeIdentifier(worldKey)
+    buf.writeResourceLocation(worldKey)
   }
 
-  override fun draw(canvas: CanvasClient, ctx: DrawContext, consumers: VertexConsumerProvider?) {
+  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
     val children = canvas.getChildren(id) ?: return
 
-    val matrices = ctx.matrices
-    val mc = MinecraftClient.getInstance()
+    val matrices = ctx.pose()
+    val mc = Minecraft.getInstance()
     val entity = mc.cameraEntity ?: return
-    if (entity.world?.registryKey?.value != worldKey) return
+    if (entity.level()?.dimension()?.location() != worldKey) return
 
     // TODO: Determine a better way of handling this.
-    val view = mc.gameRenderer.camera.pos
-    val distance = mc.gameRenderer.viewDistance
-    if (origin.squaredDistanceTo(view.x, view.y, view.z) > distance * distance) return
+    val view = mc.gameRenderer.mainCamera.position
+    val distance = mc.gameRenderer.renderDistance
+    if (origin.distanceToSqr(view.x, view.y, view.z) > distance * distance) return
 
-    matrices.push()
+    matrices.pushPose()
 
     // TODO: View bobbing
     matrices.translate(-view.x + origin.x, -view.y + origin.y, -view.z + origin.z)
 
     canvas.drawChildren(children.iterator(), ctx, consumers)
 
-    matrices.pop()
+    matrices.popPose()
   }
 
   companion object {
@@ -79,7 +79,7 @@ class ObjectRoot3d(
     private fun recenter(unbaked: IUnbakedContext<ObjectRoot3d>, args: IArguments): FutureMethodResult {
       val ctx = unbaked.bake()
       val location: IWorldLocation = ctx.getContext(ORIGIN, IWorldLocation::class.java)
-      val offset = args.getVec3dNullable(0) ?: Vec3d.ZERO
+      val offset = args.getVec3dNullable(0) ?: Vec3.ZERO
       val target = ContextHelpers.safeFromTarget(unbaked)
       target.recenter(location.world, location.loc.add(offset))
       return FutureMethodResult.empty()

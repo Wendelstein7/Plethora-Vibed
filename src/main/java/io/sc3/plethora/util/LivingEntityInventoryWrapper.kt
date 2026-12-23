@@ -3,13 +3,13 @@ package io.sc3.plethora.util
 import dan200.computercraft.api.lua.LuaException
 import io.sc3.plethora.Plethora
 import io.sc3.plethora.api.reference.IReference
-import net.minecraft.entity.LivingEntity
-import net.minecraft.inventory.Inventory
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.Container
 
 abstract class LivingEntityInventoryWrapper<T : LivingEntity>(
   private val entityReference: IReference<T>
 ) {
-  val safeInv: Inventory?
+  val safeInv: Container?
     get() {
       val inv = try {
         val entity = entityReference.get()
@@ -25,8 +25,8 @@ abstract class LivingEntityInventoryWrapper<T : LivingEntity>(
       return inv
     }
 
-  val inv: Inventory
+  val inv: Container
     get() = safeInv ?: throw IllegalStateException("The inventory could not be provided")
 
-  abstract fun provideInventory(entity: T): Inventory?
+  abstract fun provideInventory(entity: T): Container?
 }

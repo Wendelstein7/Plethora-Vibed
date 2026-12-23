@@ -3,8 +3,8 @@ package io.sc3.plethora.api.module;
 import dan200.computercraft.api.client.TransformedModel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.ResourceLocation;
 import io.sc3.plethora.api.method.IContextBuilder;
 
 import javax.annotation.Nonnull;
@@ -19,7 +19,7 @@ public interface IModuleHandler {
      * @return The module.
      */
     @Nonnull
-    Identifier getModule();
+    ResourceLocation getModule();
 
     /**
      * Used to get additional context from a stack

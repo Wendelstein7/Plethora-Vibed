@@ -1,7 +1,7 @@
 package io.sc3.plethora.api.reference;
 
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.entity.Entity;
 import io.sc3.plethora.api.IWorldLocation;
 
 import javax.annotation.Nonnull;

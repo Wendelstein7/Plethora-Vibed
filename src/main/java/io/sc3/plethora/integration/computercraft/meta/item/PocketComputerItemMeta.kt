@@ -3,7 +3,7 @@ package io.sc3.plethora.integration.computercraft.meta.item
 import dan200.computercraft.api.pocket.IPocketUpgrade
 import dan200.computercraft.shared.pocket.items.PocketComputerItem
 import io.sc3.plethora.api.meta.ItemStackMetaProvider
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 class PocketComputerItemMeta : ItemStackMetaProvider<PocketComputerItem>(PocketComputerItem::class.java, "pocket") {
   override fun getMeta(stack: ItemStack, item: PocketComputerItem): Map<String, *> {

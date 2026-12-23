@@ -14,9 +14,13 @@ import io.sc3.plethora.util.DirtyingProperty
 import io.sc3.plethora.util.Vec2d
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.render.*
-import net.minecraft.network.PacketByteBuf
+import net.minecraft.client.gui.GuiGraphics
+import com.mojang.blaze3d.vertex.BufferUploader
+import com.mojang.blaze3d.vertex.Tesselator
+import net.minecraft.client.renderer.MultiBufferSource
+import com.mojang.blaze3d.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.DefaultVertexFormat
+import net.minecraft.network.FriendlyByteBuf
 
 class Rectangle2d(
   id: Int,
@@ -37,14 +41,14 @@ class Rectangle2d(
       }
     }
 
-  override fun writeInitial(buf: PacketByteBuf) {
+  override fun writeInitial(buf: FriendlyByteBuf) {
     super.writeInitial(buf)
     ByteBufUtils.writeVec2d(buf, position)
     buf.writeDouble(width)
     buf.writeDouble(height)
   }
 
-  override fun readInitial(buf: PacketByteBuf) {
+  override fun readInitial(buf: FriendlyByteBuf) {
     super.readInitial(buf)
     position = ByteBufUtils.readVec2d(buf)
     width = buf.readDouble()
@@ -52,22 +56,22 @@ class Rectangle2d(
   }
 
   @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: DrawContext, consumers: VertexConsumerProvider?) {
+  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
     setupFlat()
 
     val minX = position.x().toFloat(); val minY = position.y().toFloat()
     val maxX = (minX + width).toFloat(); val maxY = (minY + height).toFloat()
 
-    val matrices = ctx.matrices
-    val buffer = Tessellator.getInstance().buffer
-    val matrix = matrices.peek().positionMatrix
+    val matrices = ctx.pose()
+    val buffer = Tesselator.getInstance().builder
+    val matrix = matrices.last().pose()
 
-    buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR)
-    buffer.vertex(matrix, minX, minY, 0.0f).color(red, green, blue, alpha).next()
-    buffer.vertex(matrix, minX, maxY, 0.0f).color(red, green, blue, alpha).next()
-    buffer.vertex(matrix, maxX, maxY, 0.0f).color(red, green, blue, alpha).next()
-    buffer.vertex(matrix, maxX, minY, 0.0f).color(red, green, blue, alpha).next()
-    BufferRenderer.drawWithGlobalProgram(buffer.end())
+    buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR)
+    buffer.vertex(matrix, minX, minY, 0.0f).color(red, green, blue, alpha).endVertex()
+    buffer.vertex(matrix, minX, maxY, 0.0f).color(red, green, blue, alpha).endVertex()
+    buffer.vertex(matrix, maxX, maxY, 0.0f).color(red, green, blue, alpha).endVertex()
+    buffer.vertex(matrix, maxX, minY, 0.0f).color(red, green, blue, alpha).endVertex()
+    BufferUploader.drawWithShader(buffer.end())
   }
 
   companion object {

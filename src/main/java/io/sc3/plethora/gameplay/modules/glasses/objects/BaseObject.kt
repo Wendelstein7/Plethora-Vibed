@@ -8,10 +8,10 @@ import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasServer
 import io.sc3.plethora.util.Dirtyable
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.render.GameRenderer
-import net.minecraft.client.render.VertexConsumerProvider
-import net.minecraft.network.PacketByteBuf
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.GameRenderer
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.network.FriendlyByteBuf
 
 abstract class BaseObject(
   val id: Int,
@@ -35,14 +35,14 @@ abstract class BaseObject(
    *
    * @param buf The buffer to read from.
    */
-  abstract fun readInitial(buf: PacketByteBuf)
+  abstract fun readInitial(buf: FriendlyByteBuf)
 
   /**
    * Write the initial buffer for this object.
    *
    * @param buf The buffer to write to.
    */
-  abstract fun writeInitial(buf: PacketByteBuf)
+  abstract fun writeInitial(buf: FriendlyByteBuf)
 
   /**
    * Draw this object
@@ -52,7 +52,7 @@ abstract class BaseObject(
    * @param consumers
    */
   @Environment(EnvType.CLIENT)
-  abstract fun draw(canvas: CanvasClient, ctx: DrawContext, consumers: VertexConsumerProvider?)
+  abstract fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?)
 
   class BaseObjectReference<T : BaseObject>(
     private val canvas: CanvasServer,
@@ -85,7 +85,7 @@ abstract class BaseObject(
     protected fun setupFlat() {
       RenderSystem.disableCull()
       RenderSystem.enableBlend()
-      RenderSystem.setShader { GameRenderer.getPositionColorProgram() }
+      RenderSystem.setShader { GameRenderer.getPositionColorShader() }
     }
   }
 }

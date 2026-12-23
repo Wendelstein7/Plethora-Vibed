@@ -1,10 +1,10 @@
 package io.sc3.plethora.api;
 
 import dan200.computercraft.api.turtle.ITurtleAccess;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import io.sc3.plethora.api.reference.ConstantReference;
 
@@ -24,7 +24,7 @@ public class TurtleWorldLocation implements ConstantReference<IWorldLocation>, I
 
 	@Nonnull
 	@Override
-	public World getWorld() {
+	public Level getWorld() {
 		return turtle.getLevel();
 	}
 
@@ -36,16 +36,16 @@ public class TurtleWorldLocation implements ConstantReference<IWorldLocation>, I
 
 	@Nonnull
 	@Override
-	public Vec3d getLoc() {
+	public Vec3 getLoc() {
 		BlockPos pos = turtle.getPosition();
-		return new Vec3d(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+		return new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
 	}
 
 	@Nonnull
 	@Override
-	public Box getBounds() {
+	public AABB getBounds() {
 		BlockPos pos = turtle.getPosition();
-		return new Box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
+		return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
 	}
 
 	@Nonnull

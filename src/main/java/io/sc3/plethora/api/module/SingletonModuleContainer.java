@@ -1,6 +1,6 @@
 package io.sc3.plethora.api.module;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
@@ -11,23 +11,23 @@ import java.util.Set;
  * A module container which only contains one item.
  */
 public class SingletonModuleContainer implements IModuleContainer {
-	private final Identifier thisModule;
-	private final Set<Identifier> modules;
+	private final ResourceLocation thisModule;
+	private final Set<ResourceLocation> modules;
 
-	public SingletonModuleContainer(@Nonnull Identifier module) {
+	public SingletonModuleContainer(@Nonnull ResourceLocation module) {
 		Objects.requireNonNull(module, "module cannot be null");
 		thisModule = module;
 		modules = Collections.singleton(module);
 	}
 
 	@Override
-	public boolean hasModule(@Nonnull Identifier module) {
+	public boolean hasModule(@Nonnull ResourceLocation module) {
 		return thisModule.equals(module);
 	}
 
 	@Nonnull
 	@Override
-	public Set<Identifier> getModules() {
+	public Set<ResourceLocation> getModules() {
 		return modules;
 	}
 

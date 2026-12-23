@@ -14,10 +14,10 @@ import io.sc3.plethora.gameplay.registry.PlethoraModules.KINETIC_M
 import io.sc3.plethora.integration.PlayerInteractionHelpers
 import io.sc3.plethora.integration.computercraft.TurtleFakePlayerProvider
 import io.sc3.plethora.util.PlayerHelpers
-import net.minecraft.util.Hand
-import net.minecraft.util.hit.BlockHitResult
-import net.minecraft.util.hit.EntityHitResult
-import net.minecraft.util.hit.HitResult
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.EntityHitResult
+import net.minecraft.world.phys.HitResult
 
 object TurtleKineticMethods {
   val USE = SubtargetedModuleMethod.of(
@@ -37,7 +37,7 @@ object TurtleKineticMethods {
 
     return try {
       val hit = PlayerHelpers.raycast(fakePlayer, 1.5f)
-      PlayerInteractionHelpers.use(fakePlayer, hit, Hand.MAIN_HAND, duration)
+      PlayerInteractionHelpers.use(fakePlayer, hit, InteractionHand.MAIN_HAND, duration)
     } finally {
       TurtleFakePlayerProvider.unload(fakePlayer, turtle)
       fakePlayer.updateCooldown()
@@ -61,13 +61,13 @@ object TurtleKineticMethods {
         HitResult.Type.ENTITY -> {
           val hit = baseHit as EntityHitResult
           val result = PlayerInteractionHelpers.attack(fakePlayer, hit.entity, hit)
-          FutureMethodResult.result(result.left, result.right)
+          FutureMethodResult.result(result.a, result.b)
         }
 
         HitResult.Type.BLOCK -> {
           val hit = baseHit as BlockHitResult
-          val result = fakePlayer.dig(hit.blockPos, hit.side)
-          FutureMethodResult.result(result.left, result.right)
+          val result = fakePlayer.dig(hit.blockPos, hit.direction)
+          FutureMethodResult.result(result.a, result.b)
         }
 
         else -> {
@@ -75,7 +75,7 @@ object TurtleKineticMethods {
         }
       }
     } finally {
-      fakePlayer.clearActiveItem()
+      fakePlayer.stopUsingItem()
       TurtleFakePlayerProvider.unload(fakePlayer, turtle)
       fakePlayer.updateCooldown()
     }

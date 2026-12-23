@@ -3,8 +3,8 @@ package io.sc3.plethora.core;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.MultimapBuilder;
-import net.minecraft.util.Pair;
-import net.minecraft.util.math.Direction;
+import net.minecraft.util.Tuple;
+import net.minecraft.core.Direction;
 import io.sc3.plethora.Plethora;
 import io.sc3.plethora.api.converter.IConverterExcludeMethod;
 import io.sc3.plethora.api.method.*;
@@ -87,7 +87,7 @@ public final class MethodRegistry implements IMethodRegistry {
 		return DefaultCostHandler.get(object);
 	}
 
-	public Pair<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> getMethodsPaired(Context<?> builder) {
+	public Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> getMethodsPaired(Context<?> builder) {
 		ArrayList<RegisteredMethod<?>> methods = Lists.newArrayList();
 		ArrayList<UnbakedContext<?>> contexts = Lists.newArrayList();
 		HashMap<String, Integer> methodLookup = new HashMap<>();
@@ -142,6 +142,6 @@ public final class MethodRegistry implements IMethodRegistry {
 			}
 		}
 
-		return new Pair<>(methods, contexts);
+		return new Tuple<>(methods, contexts);
 	}
 }

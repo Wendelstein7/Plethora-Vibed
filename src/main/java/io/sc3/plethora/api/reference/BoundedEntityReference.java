@@ -1,8 +1,8 @@
 package io.sc3.plethora.api.reference;
 
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import io.sc3.plethora.api.IWorldLocation;
 
 import javax.annotation.Nonnull;
@@ -26,9 +26,9 @@ public class BoundedEntityReference<T extends Entity> extends EntityReference<T>
 	public T get() throws LuaException {
 		T entity = super.get();
 
-		if (entity.getEntityWorld() != location.getWorld()) throw new LuaException("The entity has gone");
+		if (entity.getCommandSenderWorld() != location.getWorld()) throw new LuaException("The entity has gone");
 
-		Vec3d pos = entity.getPos().subtract(location.getLoc());
+		Vec3 pos = entity.position().subtract(location.getLoc());
 		if (
 			pos.x < -radius || pos.x > radius ||
 				pos.y < -radius || pos.y > radius ||

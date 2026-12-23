@@ -5,11 +5,11 @@ import dan200.computercraft.shared.turtle.TurtleUtil
 import dan200.computercraft.shared.util.DirectionUtil
 import io.sc3.plethora.api.IPlayerOwnable
 import io.sc3.plethora.gameplay.PlethoraFakePlayer
-import net.minecraft.entity.EquipmentSlot
-import net.minecraft.item.ItemStack
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.Hand
-import net.minecraft.util.math.Direction
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.InteractionHand
+import net.minecraft.core.Direction
 import java.util.*
 
 object TurtleFakePlayerProvider {
@@ -18,76 +18,76 @@ object TurtleFakePlayerProvider {
   @JvmStatic
   fun getPlayer(entity: ITurtleAccess, ownable: IPlayerOwnable?): PlethoraFakePlayer =
     registeredPlayers.computeIfAbsent(entity) {
-      PlethoraFakePlayer(entity.level as ServerWorld, null, ownable?.owningProfile)
+      PlethoraFakePlayer(entity.level as ServerLevel, null, ownable?.owningProfile)
     }
 
   @JvmStatic
   fun load(player: PlethoraFakePlayer, turtle: ITurtleAccess, dir: Direction) {
-    player.serverWorld = turtle.level as ServerWorld
+    player.setServerLevel(turtle.level as ServerLevel)
 
     val pos = turtle.position
-    player.updatePositionAndAngles(
-      pos.x + 0.5 + 0.51 * dir.offsetX,
-      pos.y + 0.5 + 0.51 * dir.offsetY,
-      pos.z + 0.5 + 0.51 * dir.offsetZ,
-      (if (dir.axis !== Direction.Axis.Y) dir else turtle.direction).asRotation(),
+    player.absMoveTo(
+      pos.x + 0.5 + 0.51 * dir.stepX,
+      pos.y + 0.5 + 0.51 * dir.stepY,
+      pos.z + 0.5 + 0.51 * dir.stepZ,
+      (if (dir.axis !== Direction.Axis.Y) dir else turtle.direction).toYRot(),
       if (dir.axis !== Direction.Axis.Y) 0f else DirectionUtil.toPitchAngle(dir)
     )
-    player.setHeadYaw(player.yaw)
+    player.setYHeadRot(player.yRot)
 
-    player.isSneaking = false
+    player.isShiftKeyDown = false
 
     val playerInv = player.inventory
-    playerInv.selectedSlot = 0
+    playerInv.selected = 0
 
     // Copy primary items into player inventory and empty the rest
     val turtleInv = turtle.inventory
-    val size = turtleInv.size()
-    val largerSize = playerInv.size()
-    playerInv.selectedSlot = turtle.selectedSlot
+    val size = turtleInv.getContainerSize()
+    val largerSize = playerInv.getContainerSize()
+    playerInv.selected = turtle.selectedSlot
     for (i in 0 until size) {
-      playerInv.setStack(i, turtleInv.getStack(i))
+      playerInv.setItem(i, turtleInv.getItem(i))
     }
     for (i in size until largerSize) {
-      playerInv.setStack(i, ItemStack.EMPTY)
+      playerInv.setItem(i, ItemStack.EMPTY)
     }
 
-    playerInv.markDirty()
+    playerInv.setChanged()
 
     // Add properties
-    val activeStack = player.getStackInHand(Hand.MAIN_HAND)
+    val activeStack = player.getItemInHand(InteractionHand.MAIN_HAND)
     if (!activeStack.isEmpty) {
-      player.attributes.addTemporaryModifiers(activeStack.getAttributeModifiers(EquipmentSlot.MAINHAND))
+      player.attributes.addTransientAttributeModifiers(activeStack.getAttributeModifiers(EquipmentSlot.MAINHAND))
     }
   }
 
   @JvmStatic
   fun unload(player: PlethoraFakePlayer, turtle: ITurtleAccess) {
     val playerInv = player.inventory
-    playerInv.selectedSlot = 0
+    playerInv.selected = 0
 
     // Remove properties
-    val activeStack = player.getStackInHand(Hand.MAIN_HAND)
+    val activeStack = player.getItemInHand(InteractionHand.MAIN_HAND)
     if (!activeStack.isEmpty) {
-      player.attributes.removeModifiers(activeStack.getAttributeModifiers(EquipmentSlot.MAINHAND))
+      player.attributes.removeAttributeModifiers(activeStack.getAttributeModifiers(EquipmentSlot.MAINHAND))
     }
 
     // Copy primary items into turtle playerInv and then insert/drop the rest
     val turtleInv = turtle.inventory
-    val size = turtleInv.size()
-    val largerSize = playerInv.size()
-    playerInv.selectedSlot = turtle.selectedSlot
+    val size = turtleInv.getContainerSize()
+    val largerSize = playerInv.getContainerSize()
+    playerInv.selected = turtle.selectedSlot
     for (i in 0 until size) {
-      turtleInv.setStack(i, playerInv.getStack(i))
-      playerInv.setStack(i, ItemStack.EMPTY)
+      turtleInv.setItem(i, playerInv.getItem(i))
+      playerInv.setItem(i, ItemStack.EMPTY)
     }
 
     for (i in size until largerSize) {
-      TurtleUtil.storeItemOrDrop(turtle, playerInv.getStack(i))
-      playerInv.setStack(i, ItemStack.EMPTY)
+      TurtleUtil.storeItemOrDrop(turtle, playerInv.getItem(i))
+      playerInv.setItem(i, ItemStack.EMPTY)
     }
 
-    playerInv.markDirty()
-    turtleInv.markDirty()
+    playerInv.setChanged()
+    turtleInv.setChanged()
   }
 }

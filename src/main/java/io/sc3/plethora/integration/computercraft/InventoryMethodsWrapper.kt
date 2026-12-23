@@ -10,22 +10,22 @@ import io.sc3.plethora.api.method.IContext
 import io.sc3.plethora.api.method.IUnbakedContext
 import io.sc3.plethora.core.ContextHelpers
 import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage
-import net.minecraft.inventory.Inventory
+import net.minecraft.world.Container
 
 object InventoryMethodsWrapper {
   private val inventory = InventoryMethods()
 
   val GET_SIZE = BasicMethod.of("size", "function():number -- Get the size of this inventory.", ::size)
-  private fun size(unbaked: IUnbakedContext<Inventory>, args: IArguments): FutureMethodResult {
+  private fun size(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
     val inv = unbaked.getInventory()
-    return result(inv.size())
+    return result(inv.getContainerSize())
   }
 
   val LIST = BasicMethod.of(
     "list", "function():table -- List all items in this inventory. This returns a table, with an entry for each slot.",
     ::list
   )
-  private fun list(unbaked: IUnbakedContext<Inventory>, args: IArguments): FutureMethodResult {
+  private fun list(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
     val inv = unbaked.getInventoryStorage()
     return result(inventory.list(inv))
   }
@@ -33,7 +33,7 @@ object InventoryMethodsWrapper {
   val GET_ITEM_DETAIL = BasicMethod.of(
     "getItemDetail", "function(slot:number):table -- Get detailed information about an item.", ::getItemDetail
   )
-  private fun getItemDetail(unbaked: IUnbakedContext<Inventory>, args: IArguments): FutureMethodResult {
+  private fun getItemDetail(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
     val slot = args.getInt(0)
     val inv = unbaked.getInventoryStorage()
     return result(inventory.getItemDetail(inv, slot))
@@ -43,7 +43,7 @@ object InventoryMethodsWrapper {
     "getItemLimit", "function(slot:number):number -- Get the maximum number of items which can be stored in this slot.",
     ::getItemLimit
   )
-  private fun getItemLimit(unbaked: IUnbakedContext<Inventory>, args: IArguments): FutureMethodResult {
+  private fun getItemLimit(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
     val slot = args.getInt(0)
     val inv = unbaked.getInventoryStorage()
     return result(inventory.getItemLimit(inv, slot))
@@ -54,7 +54,7 @@ object InventoryMethodsWrapper {
         "-- Push items from one inventory to another connected one.",
     ::pushItems
   )
-  private fun pushItems(unbaked: IUnbakedContext<Inventory>, args: IArguments): FutureMethodResult {
+  private fun pushItems(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
     val toName = args.getString(0)
     val fromSlot = args.getInt(1)
     val limit = args.optInt(2)
@@ -68,7 +68,7 @@ object InventoryMethodsWrapper {
         "-- Pull items from a connected inventory into this one.",
     ::pullItems
   )
-  private fun pullItems(unbaked: IUnbakedContext<Inventory>, args: IArguments): FutureMethodResult {
+  private fun pullItems(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
     val fromName = args.getString(0)
     val fromSlot = args.getInt(1)
     val limit = args.optInt(2)
@@ -80,20 +80,20 @@ object InventoryMethodsWrapper {
   private fun InventoryStorage.wrapped(): InventoryMethods.StorageWrapper =
     InventoryMethods.StorageWrapper(this)
 
-  private fun IUnbakedContext<Inventory>.getInventory(): Inventory =
+  private fun IUnbakedContext<Container>.getInventory(): Container =
     bake().target
 
-  private fun IUnbakedContext<Inventory>.getInventoryStorage(): InventoryMethods.StorageWrapper =
+  private fun IUnbakedContext<Container>.getInventoryStorage(): InventoryMethods.StorageWrapper =
     InventoryStorage.of(getInventory(), null).wrapped()
 
-  private fun getContext(unbaked: IUnbakedContext<Inventory>): Context {
+  private fun getContext(unbaked: IUnbakedContext<Container>): Context {
     val ctx = unbaked.bake()
     val access = ContextHelpers.fromContext(ctx, IComputerAccess::class.java)
     return Context(ctx, InventoryStorage.of(ctx.target, null).wrapped(), access)
   }
 
   private data class Context(
-    val context: IContext<Inventory>,
+    val context: IContext<Container>,
     val inv: InventoryMethods.StorageWrapper,
     val access: IComputerAccess?
   )

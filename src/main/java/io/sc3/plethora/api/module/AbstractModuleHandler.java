@@ -1,6 +1,6 @@
 package io.sc3.plethora.api.module;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import io.sc3.plethora.api.method.IContextBuilder;
 
 import javax.annotation.Nonnull;

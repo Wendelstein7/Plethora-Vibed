@@ -3,7 +3,7 @@ package io.sc3.plethora.api.method;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.ILuaContext;
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import io.sc3.plethora.api.module.ModuleContainerMethod;
 import io.sc3.plethora.api.module.SubtargetedModuleMethod;
 
@@ -106,15 +106,15 @@ public interface IMethod<T> {
 	 * @return The modules that this method requires
 	 */
 	@Nonnull
-	default Collection<Identifier> getModules() {
+	default Collection<ResourceLocation> getModules() {
 		return Collections.emptySet();
 	}
 
 	/**
 	 * Get the sub-target for this method.
 	 *
-	 * For instance objects which reference particular {@link net.minecraft.item.Item} classes
-	 * will target {@link net.minecraft.item.ItemStack} instead.
+	 * For instance objects which reference particular {@link net.minecraft.world.item.Item} classes
+	 * will target {@link net.minecraft.world.item.ItemStack} instead.
 	 *
 	 * This does not have any actual functionality (use {@link SubtargetedModuleMethod}) for that, it only exists for
 	 * documentation purposes.

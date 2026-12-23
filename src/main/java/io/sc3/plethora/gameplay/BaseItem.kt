@@ -1,18 +1,18 @@
 package io.sc3.plethora.gameplay
 
-import net.minecraft.client.item.TooltipContext
-import net.minecraft.item.Item
-import net.minecraft.item.ItemStack
-import net.minecraft.text.Text
-import net.minecraft.world.World
+import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.network.chat.Component
+import net.minecraft.world.level.Level
 import io.sc3.library.Tooltips.addDescLines
 import io.sc3.plethora.Plethora.modId
 
-abstract class BaseItem(protected val itemName: String, settings: Settings) : Item(settings) {
-  override fun getTranslationKey() = "item.$modId.$itemName"
+abstract class BaseItem(protected val itemName: String, settings: Properties) : Item(settings) {
+  override fun getDescriptionId() = "item.$modId.$itemName"
 
-  override fun appendTooltip(stack: ItemStack, world: World?, tooltip: MutableList<Text>, context: TooltipContext) {
-    super.appendTooltip(stack, world, tooltip, context)
-    addDescLines(tooltip, getTranslationKey(stack))
+  override fun appendHoverText(stack: ItemStack, world: Level?, tooltip: MutableList<Component>, context: TooltipFlag) {
+    super.appendHoverText(stack, world, tooltip, context)
+    addDescLines(tooltip, getDescriptionId(stack))
   }
 }

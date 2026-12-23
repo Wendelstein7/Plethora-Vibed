@@ -15,32 +15,32 @@ import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.S
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.START_Y
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.slotPositions
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.swapBtn
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.gui.tooltip.Tooltip
-import net.minecraft.entity.player.PlayerInventory
-import net.minecraft.screen.slot.Slot
-import net.minecraft.text.Text
-import net.minecraft.text.Text.translatable
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.Tooltip
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.inventory.Slot
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Component.translatable
 
 class NeuralInterfaceScreen(
   private val container: NeuralInterfaceScreenHandler,
-  playerInv: PlayerInventory,
-  title: Text,
+  playerInv: Inventory,
+  title: Component,
 ) : AbstractComputerScreen<NeuralInterfaceScreenHandler>(
   container, playerInv, translatable("gui.plethora.neuralInterface.title"), BORDER
 ) {
   private var peripherals = true
 
   override fun init() {
-    backgroundWidth = TEX_WIDTH + AbstractComputerMenu.SIDEBAR_WIDTH
-    backgroundHeight = TEX_HEIGHT
+    imageWidth = TEX_WIDTH + AbstractComputerMenu.SIDEBAR_WIDTH
+    imageHeight = TEX_HEIGHT
     super.init()
   }
 
   fun initNeural() {
     // Draw the button to swap between peripherals/modules view
-    addDrawableChild(DynamicImageButton(
-      x + swapBtn.x(), y + swapBtn.y(), 16, 16,
+    addRenderableWidget(DynamicImageButton(
+      leftPos + swapBtn.x(), topPos + swapBtn.y(), 16, 16,
       { if (peripherals) 0 else 16 },  // Show the appropriate icon based on the current view
       ICON_Y, 0, tex, TEX_SIZE, TEX_SIZE,
       { // Swap view on click
@@ -57,23 +57,23 @@ class NeuralInterfaceScreen(
 
   override fun createTerminal() = TerminalWidget(
     terminalData, computerInput, computerActions,
-    x + BORDER + AbstractComputerMenu.SIDEBAR_WIDTH,
-    y + BORDER
+    leftPos + BORDER + AbstractComputerMenu.SIDEBAR_WIDTH,
+    topPos + BORDER
   )
 
-  override fun drawBackground(ctx: DrawContext, delta: Float, mouseX: Int, mouseY: Int) {
-    ctx.drawTexture(tex, x + AbstractComputerMenu.SIDEBAR_WIDTH, y, 0, 0, TEX_WIDTH, TEX_HEIGHT)
+  override fun renderBg(ctx: GuiGraphics, delta: Float, mouseX: Int, mouseY: Int) {
+    ctx.blit(tex, leftPos + AbstractComputerMenu.SIDEBAR_WIDTH, topPos, 0, 0, TEX_WIDTH, TEX_HEIGHT)
 
     // Peripheral direction overlay
     if (peripherals) {
-      ctx.drawTexture(tex, x + NEURAL_START_X + 1 + S, y + START_Y + 1, 32, ICON_Y, 16, 16); // Top
-      ctx.drawTexture(tex, x + NEURAL_START_X + 1, y + START_Y + 1 + S, 50, ICON_Y, 16 * 3, 16); // Middle 3
-      ctx.drawTexture(tex, x + NEURAL_START_X + 1 + S, y + START_Y + 1 + 2 * S, 104, ICON_Y, 16, 16); // Bottom
+      ctx.blit(tex, leftPos + NEURAL_START_X + 1 + S, topPos + START_Y + 1, 32, ICON_Y, 16, 16); // Top
+      ctx.blit(tex, leftPos + NEURAL_START_X + 1, topPos + START_Y + 1 + S, 50, ICON_Y, 16 * 3, 16); // Middle 3
+      ctx.blit(tex, leftPos + NEURAL_START_X + 1 + S, topPos + START_Y + 1 + 2 * S, 104, ICON_Y, 16, 16); // Bottom
     }
 
     val spriteRenderer = SpriteRenderer.createForGui(ctx, RenderTypes.GUI_SPRITES)
-    ComputerSidebar.renderBackground(spriteRenderer, computerTextures, x, y + sidebarYOffset)
-    ctx.draw()
+    ComputerSidebar.renderBackground(spriteRenderer, computerTextures, leftPos, topPos + sidebarYOffset)
+    ctx.flush()
   }
 
   private fun updateVisible() {
@@ -92,10 +92,10 @@ class NeuralInterfaceScreen(
     private const val TEX_HEIGHT = 217
 
     private val modulesText = translatable("gui.plethora.neuralInterface.modules")
-    private val TOOLTIP_MODULES = DynamicImageButton.HintedMessage(modulesText, Tooltip.of(modulesText))
+    private val TOOLTIP_MODULES = DynamicImageButton.HintedMessage(modulesText, Tooltip.create(modulesText))
 
     private val peripheralsText = translatable("gui.plethora.neuralInterface.peripherals")
-    private val TOOLTIP_PERIPHERALS = DynamicImageButton.HintedMessage(peripheralsText, Tooltip.of(peripheralsText))
+    private val TOOLTIP_PERIPHERALS = DynamicImageButton.HintedMessage(peripheralsText, Tooltip.create(peripheralsText))
 
     const val BORDER = 8
 

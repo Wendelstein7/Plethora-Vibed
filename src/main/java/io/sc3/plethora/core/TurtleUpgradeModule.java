@@ -5,12 +5,12 @@ import dan200.computercraft.api.client.TransformedModel;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.turtle.*;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
-import net.minecraft.util.math.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Tuple;
+import net.minecraft.core.Direction;
 import io.sc3.plethora.api.IPlayerOwnable;
 import io.sc3.plethora.api.IWorldLocation;
 import io.sc3.plethora.api.TurtleWorldLocation;
@@ -50,7 +50,7 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
 
   @Nonnull
 	@Override
-	public Identifier getUpgradeID() {
+	public ResourceLocation getUpgradeID() {
 		return handler.getModule();
 	}
 
@@ -112,8 +112,8 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
 
 		handler.getAdditionalContext(stack, access, factory);
 
-		Pair<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> paired = registry.getMethodsPaired(factory.getBaked());
-		if (paired.getLeft().isEmpty()) return null;
+		Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> paired = registry.getMethodsPaired(factory.getBaked());
+		if (paired.getA().isEmpty()) return null;
 
 		AttachableWrapperPeripheral peripheral = new AttachableWrapperPeripheral(handler.getModule().toString(), this, paired, new TaskRunner(), factory.getAttachments());
 		access.wrapper = peripheral;
@@ -169,7 +169,7 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
 
 		@Nonnull
 		@Override
-		public NbtCompound getData() {
+		public CompoundTag getData() {
 			return access.getUpgradeNBTData(side);
 		}
 

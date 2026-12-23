@@ -4,13 +4,13 @@ import dan200.computercraft.api.peripheral.IComputerAccess
 import dan200.computercraft.impl.BundledRedstone
 import io.sc3.plethora.Plethora.log
 import io.sc3.plethora.gameplay.BaseBlockEntity
-import net.minecraft.block.BlockState
-import net.minecraft.block.Blocks
-import net.minecraft.block.RedstoneWireBlock
-import net.minecraft.block.entity.BlockEntityType
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Direction
-import net.minecraft.world.World
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.RedStoneWireBlock
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.world.level.Level
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import javax.annotation.Nonnull
@@ -33,12 +33,12 @@ class RedstoneIntegratorBlockEntity(
   val peripheral = RedstoneIntegratorPeripheral(this)
 
   fun updateInput() {
-    val world = world ?: return
-    if (world.isClient || isRemoved || !world.isChunkLoaded(pos)) return
+    val world = level ?: return
+    if (world.isClientSide || isRemoved || !world.hasChunkAt(worldPosition)) return
 
     var changed = false
     Direction.entries.forEach { dir ->
-      val offset = pos.offset(dir)
+      val offset = worldPosition.relative(dir)
       val offsetSide = dir.opposite
       val dirIdx = dir.ordinal
 
@@ -59,12 +59,12 @@ class RedstoneIntegratorBlockEntity(
   }
 
   fun updateOnce() {
-    val world = world ?: return
-    if (world.isClient || isRemoved || !world.isChunkLoaded(pos)) return
+    val world = level ?: return
+    if (world.isClientSide || isRemoved || !world.hasChunkAt(worldPosition)) return
 
     if (outputDirty) {
       for (dir in Direction.entries) {
-        propagateRedstoneOutput(world, pos, dir)
+        propagateRedstoneOutput(world, worldPosition, dir)
       }
       outputDirty = false
     }
@@ -121,15 +121,15 @@ class RedstoneIntegratorBlockEntity(
      * @param pos   The position of the neighbour
      * @param side  The side we are reading from
      * @return The effective redstone power
-     * @see net.minecraft.block.AbstractRedstoneGateBlock.getInputLevel
+     * @see net.minecraft.world.level.block.DiodeBlock.getInputLevel
      */
-    private fun getRedstoneInput(world: World, pos: BlockPos, side: Direction): Int {
-      val power = world.getEmittedRedstonePower(pos, side)
+    private fun getRedstoneInput(world: Level, pos: BlockPos, side: Direction): Int {
+      val power = world.getSignal(pos, side)
       if (power >= 15) return power
 
       val neighbour = world.getBlockState(pos)
       return if (neighbour.block === Blocks.REDSTONE_WIRE) {
-        max(power, neighbour.get(RedstoneWireBlock.POWER))
+        max(power, neighbour.getValue(RedStoneWireBlock.POWER))
       } else {
         power
       }
@@ -141,13 +141,13 @@ class RedstoneIntegratorBlockEntity(
      * @param world The world we exist in
      * @param pos   Our position
      * @param side  The side to propagate to
-     * @see net.minecraft.block.AbstractRedstoneGateBlock.updateTarget
+     * @see net.minecraft.world.level.block.DiodeBlock.updateTarget
      */
-    private fun propagateRedstoneOutput(world: World, pos: BlockPos, side: Direction) {
+    private fun propagateRedstoneOutput(world: Level, pos: BlockPos, side: Direction) {
       val block = world.getBlockState(pos)
-      val neighbourPos = pos.offset(side)
-      world.updateNeighbor(neighbourPos, block.block, pos)
-      world.updateNeighborsExcept(neighbourPos, block.block, side.opposite)
+      val neighbourPos = pos.relative(side)
+      world.neighborChanged(neighbourPos, block.block, pos)
+      world.updateNeighborsAtExceptFromFacing(neighbourPos, block.block, side.opposite)
     }
   }
 }

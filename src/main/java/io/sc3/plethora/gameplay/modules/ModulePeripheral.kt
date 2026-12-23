@@ -5,12 +5,12 @@ import io.sc3.plethora.core.AttachableWrapperPeripheral
 import io.sc3.plethora.core.RegisteredMethod
 import io.sc3.plethora.core.UnbakedContext
 import io.sc3.plethora.core.executor.TaskRunner
-import net.minecraft.util.Pair
+import net.minecraft.util.Tuple
 
 class ModulePeripheral(
   name: String,
   owner: Any?,
-  methods: Pair<List<RegisteredMethod<*>>, List<UnbakedContext<*>>>,
+  methods: Tuple<List<RegisteredMethod<*>>, List<UnbakedContext<*>>>,
   runner: TaskRunner,
   attachments: Collection<IAttachable>,
   private val stackHash: Int

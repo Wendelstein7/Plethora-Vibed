@@ -1,11 +1,11 @@
 package io.sc3.plethora.gameplay.client.gui
 
 import com.mojang.blaze3d.systems.RenderSystem
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.gui.tooltip.Tooltip
-import net.minecraft.client.gui.widget.ButtonWidget
-import net.minecraft.text.Text
-import net.minecraft.util.Identifier
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.Tooltip
+import net.minecraft.client.gui.components.Button
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 import java.util.function.IntSupplier
 import java.util.function.Supplier
 
@@ -14,25 +14,25 @@ class DynamicImageButton(
   private val xTexStart: IntSupplier,
   private val yTexStart: Int,
   private val yDiffTex: Int,
-  private val texture: Identifier,
+  private val texture: ResourceLocation,
   private val textureWidth: Int,
   private val textureHeight: Int,
-  onPress: PressAction,
+  onPress: OnPress,
   private val messageSupplier: Supplier<HintedMessage>
-) : ButtonWidget(x, y, width, height, Text.empty(), onPress, DEFAULT_NARRATION_SUPPLIER) {
-  public override fun renderButton(ctx: DrawContext, mouseX: Int, mouseY: Int, partialTicks: Float) {
+) : Button(x, y, width, height, Component.empty(), onPress, DEFAULT_NARRATION) {
+  public override fun renderWidget(ctx: GuiGraphics, mouseX: Int, mouseY: Int, partialTicks: Float) {
     RenderSystem.enableBlend()
     RenderSystem.enableDepthTest()
 
     var yTex = yTexStart
-    if (isSelected) yTex += yDiffTex
+    if (isHoveredOrFocused) yTex += yDiffTex
 
-    ctx.drawTexture(
+    ctx.blit(
       texture, x, y, xTexStart.asInt.toFloat(), yTex.toFloat(), width, height, textureWidth, textureHeight
     )
   }
 
-  override fun render(ctx: DrawContext, mouseX: Int, mouseY: Int, partialTicks: Float) {
+  override fun render(ctx: GuiGraphics, mouseX: Int, mouseY: Int, partialTicks: Float) {
     val (newMessage, newTooltip) = messageSupplier.get()
     message = newMessage
     tooltip = newTooltip
@@ -40,6 +40,6 @@ class DynamicImageButton(
   }
 
   @JvmRecord
-  data class HintedMessage(val message: Text?, val tooltip: Tooltip) {
+  data class HintedMessage(val message: Component?, val tooltip: Tooltip) {
   }
 }

@@ -8,15 +8,15 @@ import dan200.computercraft.shared.recipe.ShapedRecipeSpec
 import io.sc3.plethora.gameplay.neural.NeuralComputerHandler
 import io.sc3.plethora.gameplay.neural.NeuralHelpers
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceInventory
-import net.minecraft.inventory.Inventories
-import net.minecraft.item.ItemStack
-import net.minecraft.network.PacketByteBuf
-import net.minecraft.recipe.RecipeSerializer
-import net.minecraft.text.Text
-import net.minecraft.util.Identifier
+import net.minecraft.world.ContainerHelper
+import net.minecraft.world.item.ItemStack
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.world.item.crafting.RecipeSerializer
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 
 class NeuralInterfaceRecipe(
-  id: Identifier,
+  id: ResourceLocation,
   recipe: ShapedRecipeSpec
 ) : ComputerConvertRecipe(id, recipe) {
   private val output = recipe.result.item
@@ -27,8 +27,8 @@ class NeuralInterfaceRecipe(
     val label = item.getLabel(old)
 
     // Copy across key properties
-    val nbt = result.orCreateNbt
-    if (!label.isNullOrEmpty()) result.setCustomName(Text.of(label))
+    val nbt = result.orCreateTag
+    if (!label.isNullOrEmpty()) result.setHoverName(Component.nullToEmpty(label))
     if (id >= 0) nbt.putInt(NeuralComputerHandler.COMPUTER_ID, id)
 
     // Forge/1.12.2 Plethora does not check if the source pocket computer has an upgrade, but I feel like it would kinda
@@ -39,10 +39,10 @@ class NeuralInterfaceRecipe(
       val upgradeStack = upgrade.craftingItem
       if (NeuralHelpers.isItemValid(NeuralHelpers.BACK, upgradeStack)) {
         val neuralInv = NeuralInterfaceInventory(result)
-        neuralInv.setStack(NeuralHelpers.BACK, upgradeStack)
+        neuralInv.setItem(NeuralHelpers.BACK, upgradeStack)
 
         // Write the new inventory to our output's NBT
-        Inventories.writeNbt(nbt, neuralInv.ownStacks)
+        ContainerHelper.saveAllItems(nbt, neuralInv.ownStacks)
       }
     }
 
@@ -52,9 +52,9 @@ class NeuralInterfaceRecipe(
   override fun getSerializer() = Serializer
 
   object Serializer : RecipeSerializer<NeuralInterfaceRecipe> {
-    private fun make(id: Identifier, spec: ShapedRecipeSpec) = NeuralInterfaceRecipe(id, spec)
-    override fun read(id: Identifier, json: JsonObject) = make(id, ShapedRecipeSpec.fromJson(json))
-    override fun read(id: Identifier, buf: PacketByteBuf) = make(id, ShapedRecipeSpec.fromNetwork(buf))
-    override fun write(buf: PacketByteBuf, recipe: NeuralInterfaceRecipe) = recipe.toSpec().toNetwork(buf)
+    private fun make(id: ResourceLocation, spec: ShapedRecipeSpec) = NeuralInterfaceRecipe(id, spec)
+    override fun fromJson(id: ResourceLocation, json: JsonObject) = make(id, ShapedRecipeSpec.fromJson(json))
+    override fun fromNetwork(id: ResourceLocation, buf: FriendlyByteBuf) = make(id, ShapedRecipeSpec.fromNetwork(buf))
+    override fun toNetwork(buf: FriendlyByteBuf, recipe: NeuralInterfaceRecipe) = recipe.toSpec().toNetwork(buf)
   }
 }

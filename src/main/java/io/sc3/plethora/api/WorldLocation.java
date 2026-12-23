@@ -1,10 +1,10 @@
 package io.sc3.plethora.api;
 
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import io.sc3.plethora.api.reference.ConstantReference;
@@ -13,31 +13,31 @@ import javax.annotation.Nonnull;
 import java.util.Objects;
 
 public final class WorldLocation implements ConstantReference<IWorldLocation>, IWorldLocation {
-    private final World world;
+    private final Level world;
     private final BlockPos pos;
-    private final Vec3d loc;
+    private final Vec3 loc;
 
-    public WorldLocation(@Nonnull World world, @Nonnull BlockPos pos) {
+    public WorldLocation(@Nonnull Level world, @Nonnull BlockPos pos) {
         Objects.requireNonNull(world, "world cannot be null");
         Objects.requireNonNull(pos, "pos cannot be null");
 
         this.world = world;
-        this.pos = pos.toImmutable();
-        loc = new Vec3d(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        this.pos = pos.immutable();
+        loc = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
-    public WorldLocation(@Nonnull World world, @Nonnull Vec3d pos) {
+    public WorldLocation(@Nonnull Level world, @Nonnull Vec3 pos) {
         Objects.requireNonNull(world, "world cannot be null");
         Objects.requireNonNull(pos, "pos cannot be null");
 
         this.world = world;
-        this.pos = BlockPos.ofFloored(pos.x, pos.y + 0.5, pos.z);
+        this.pos = BlockPos.containing(pos.x, pos.y + 0.5, pos.z);
         loc = pos;
     }
 
     @Nonnull
     @Override
-    public World getWorld() {
+    public Level getWorld() {
         return world;
     }
 
@@ -49,13 +49,13 @@ public final class WorldLocation implements ConstantReference<IWorldLocation>, I
 
     @Nonnull
     @Override
-    public Vec3d getLoc() {
+    public Vec3 getLoc() {
         return loc;
     }
 
     @Nonnull
     @Override
-    public Box getBounds() {
+    public AABB getBounds() {
         throw new NotImplementedException("Not implemented");
     }
 

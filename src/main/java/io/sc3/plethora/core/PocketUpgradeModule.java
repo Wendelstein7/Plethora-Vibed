@@ -5,16 +5,16 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.IPocketAccess;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Tuple;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import io.sc3.plethora.api.EntityWorldLocation;
 import io.sc3.plethora.api.IPlayerOwnable;
@@ -51,7 +51,7 @@ public class PocketUpgradeModule implements IPocketUpgrade {
 
 	@Nonnull
 	@Override
-	public Identifier getUpgradeID() {
+	public ResourceLocation getUpgradeID() {
 		return handler.getModule();
 	}
 
@@ -69,7 +69,7 @@ public class PocketUpgradeModule implements IPocketUpgrade {
 
 	@Override
 	public IPeripheral createPeripheral(@Nonnull final IPocketAccess pocket) {
-		final Identifier thisModule = handler.getModule();
+		final ResourceLocation thisModule = handler.getModule();
 
 		String moduleName = thisModule.toString();
 		// TODO: Check module blacklist
@@ -128,8 +128,8 @@ public class PocketUpgradeModule implements IPocketUpgrade {
 
 		handler.getAdditionalContext(stack, access, factory);
 
-		Pair<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> paired = registry.getMethodsPaired(factory.getBaked());
-		return paired.getLeft().isEmpty() ? null : new PocketPeripheral(this, access, paired, factory.getAttachments());
+		Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> paired = registry.getMethodsPaired(factory.getBaked());
+		return paired.getA().isEmpty() ? null : new PocketPeripheral(this, access, paired, factory.getAttachments());
 	}
 
 	@Override
@@ -146,7 +146,7 @@ public class PocketUpgradeModule implements IPocketUpgrade {
 	}
 
 	@Override
-	public boolean onRightClick(@Nonnull World world, @Nonnull IPocketAccess access, IPeripheral peripheral) {
+	public boolean onRightClick(@Nonnull Level world, @Nonnull IPocketAccess access, IPeripheral peripheral) {
 		return false;
 	}
 
@@ -155,7 +155,7 @@ public class PocketUpgradeModule implements IPocketUpgrade {
 
 		public PocketPeripheral(
 			PocketUpgradeModule owner, PocketModuleAccess access,
-			Pair<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> methods,
+			Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> methods,
 			List<IAttachable> attachments
 		) {
 			super(owner.getUpgradeID().toString(), owner, methods, new TaskRunner(), attachments);
@@ -208,7 +208,7 @@ public class PocketUpgradeModule implements IPocketUpgrade {
 
 		@Nonnull
 		@Override
-		public NbtCompound getData() {
+		public CompoundTag getData() {
 			return access.getUpgradeNBTData();
 		}
 
@@ -266,25 +266,25 @@ public class PocketUpgradeModule implements IPocketUpgrade {
 
 		@Nonnull
 		@Override
-		public World getWorld() {
-			return lastEntity.getEntityWorld();
+		public Level getWorld() {
+			return lastEntity.getCommandSenderWorld();
 		}
 
 		@Nonnull
 		@Override
 		public BlockPos getPos() {
-			return lastEntity.getBlockPos();
+			return lastEntity.blockPosition();
 		}
 
 		@Nonnull
 		@Override
-		public Vec3d getLoc() {
-			return lastEntity.getPos();
+		public Vec3 getLoc() {
+			return lastEntity.position();
 		}
 
 		@Nonnull
 		@Override
-		public Box getBounds() {
+		public AABB getBounds() {
 			return lastEntity.getBoundingBox(); // TODO: Can collision bounding box be used here? Is it even needed?
 		}
 

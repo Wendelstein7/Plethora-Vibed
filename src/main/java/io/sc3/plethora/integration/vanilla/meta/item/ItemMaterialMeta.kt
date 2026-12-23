@@ -1,16 +1,16 @@
 package io.sc3.plethora.integration.vanilla.meta.item
 
 import io.sc3.plethora.api.meta.BasicMetaProvider
-import net.minecraft.item.ArmorItem
-import net.minecraft.item.ItemStack
-import net.minecraft.item.ToolItem
-import net.minecraft.item.ToolMaterials.*
+import net.minecraft.world.item.ArmorItem
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TieredItem
+import net.minecraft.world.item.Tiers.*
 
 object ItemMaterialMeta : BasicMetaProvider<ItemStack>() {
   override fun getMeta(target: ItemStack): Map<String, *> {
     val item = target.item
-    val name = if (item is ToolItem) {
-      when (item.material) {
+    val name = if (item is TieredItem) {
+      when (item.tier) {
         WOOD      -> "wood"
         STONE     -> "stone"
         IRON      -> "iron"

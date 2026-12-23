@@ -19,7 +19,7 @@ import io.sc3.plethora.gameplay.modules.sensor.SensorHelpers.findEntityByUuid
 import io.sc3.plethora.gameplay.modules.sensor.SensorHelpers.getBox
 import io.sc3.plethora.gameplay.registry.PlethoraModules.SENSOR_M
 import io.sc3.plethora.integration.vanilla.meta.entity.EntityMeta.getBasicProperties
-import net.minecraft.entity.Entity
+import net.minecraft.world.entity.Entity
 import java.util.*
 
 object SensorMethods {
@@ -34,7 +34,7 @@ object SensorMethods {
     val pos = ctx.loc.pos
 
     return ctx.context.costHandler.await(ctx.range.bulkCost.toDouble()) {
-      val entities = world.getEntitiesByClass(
+      val entities = world.getEntitiesOfClass(
         Entity::class.java,
         getBox(pos, ctx.range.range.toDouble()),
         defaultPredicate

@@ -1,20 +1,20 @@
 package io.sc3.plethora.gameplay;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import io.sc3.plethora.gameplay.registry.Registration;
 
 import javax.annotation.Nonnull;
@@ -42,9 +42,9 @@ public abstract class BaseBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void markRemoved() {
+    public void setRemoved() {
         unload();
-        super.markRemoved();
+        super.setRemoved();
     }
 
     /**
@@ -52,42 +52,42 @@ public abstract class BaseBlockEntity extends BlockEntity {
      *
      * @param nbt The data to send
      */
-    protected void writeDescription(NbtCompound nbt) {}
+    protected void writeDescription(CompoundTag nbt) {}
 
     /**
      * Read data from the canvas
      *
      * @param nbt The data to read
      */
-    protected void readDescription(NbtCompound nbt) {}
+    protected void readDescription(CompoundTag nbt) {}
 
     @Nullable
     @Override
-    public Packet<ClientPlayPacketListener> toUpdatePacket() {
-        return BlockEntityUpdateS2CPacket.create(this);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        NbtCompound nbt = new NbtCompound();
+    public CompoundTag getUpdateTag() {
+        CompoundTag nbt = new CompoundTag();
         writeDescription(nbt);
         return nbt;
     }
 
     @Nonnull
-    public ActionResult onUse(PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return ActionResult.PASS;
+    public InteractionResult onUse(Player player, InteractionHand hand, BlockHitResult hit) {
+        return InteractionResult.PASS;
     }
 
     /**
      * Improvement over {@link #markDirty()}
      */
     public void markForUpdate() {
-        markDirty();
-        World world = Objects.requireNonNull(getWorld());
-        BlockPos pos = getPos();
+        setChanged();
+        Level world = Objects.requireNonNull(getLevel());
+        BlockPos pos = getBlockPos();
         BlockState state = world.getBlockState(pos);
-        world.updateListeners(getPos(), state, state, Block.NOTIFY_ALL);
-        world.updateNeighborsAlways(pos, state.getBlock());
+        world.sendBlockUpdated(getBlockPos(), state, state, Block.UPDATE_ALL);
+        world.updateNeighborsAt(pos, state.getBlock());
     }
 }

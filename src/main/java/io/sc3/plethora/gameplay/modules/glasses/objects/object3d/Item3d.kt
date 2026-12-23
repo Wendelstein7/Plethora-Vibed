@@ -8,26 +8,26 @@ import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.ITEM_3D
 import io.sc3.plethora.gameplay.modules.glasses.objects.Scalable
 import io.sc3.plethora.util.ByteBufUtils
 import io.sc3.plethora.util.DirtyingProperty
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE
-import net.minecraft.client.render.OverlayTexture.DEFAULT_UV
-import net.minecraft.client.render.Tessellator
-import net.minecraft.client.render.VertexConsumerProvider
-import net.minecraft.client.render.model.json.ModelTransformationMode
-import net.minecraft.item.ItemStack
-import net.minecraft.item.Items
-import net.minecraft.network.PacketByteBuf
-import net.minecraft.registry.Registries
-import net.minecraft.util.Identifier
-import net.minecraft.util.math.Vec3d
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.LightTexture.FULL_BRIGHT
+import net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY
+import com.mojang.blaze3d.vertex.Tesselator
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.world.item.ItemDisplayContext
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.phys.Vec3
 
 class Item3d(
   id: Int,
   parent: Int
 ) : BaseObject(id, parent, ITEM_3D), Scalable, Positionable3d, DepthTestable, ItemObject, Rotatable3d {
-  override var position by DirtyingProperty(Vec3d.ZERO!!)
-  override var rotation: Vec3d? by DirtyingProperty(Vec3d.ZERO)
+  override var position by DirtyingProperty(Vec3.ZERO!!)
+  override var rotation: Vec3? by DirtyingProperty(Vec3.ZERO)
   override var hasDepthTest by DirtyingProperty(true)
   override var scale by DirtyingProperty(1f)
 
@@ -35,38 +35,38 @@ class Item3d(
   override var item by DirtyingProperty(Items.STONE!!) { _, _, _ -> stack = null }
   // TODO: Damage?
 
-  override fun readInitial(buf: PacketByteBuf) {
+  override fun readInitial(buf: FriendlyByteBuf) {
     position = ByteBufUtils.readVec3d(buf)
     rotation = ByteBufUtils.readOptVec3d(buf)
     scale = buf.readFloat()
 
-    val name = Identifier(buf.readString())
-    item = Registries.ITEM[name]
+    val name = ResourceLocation(buf.readUtf())
+    item = BuiltInRegistries.ITEM[name]
 
     hasDepthTest = buf.readBoolean()
   }
 
-  override fun writeInitial(buf: PacketByteBuf) {
+  override fun writeInitial(buf: FriendlyByteBuf) {
     ByteBufUtils.writeVec3d(buf, position)
     ByteBufUtils.writeOptVec3d(buf, rotation)
     buf.writeFloat(scale)
-    buf.writeString(Registries.ITEM.getId(item).toString())
+    buf.writeUtf(BuiltInRegistries.ITEM.getKey(item).toString())
     buf.writeBoolean(hasDepthTest)
   }
 
-  override fun draw(canvas: CanvasClient, ctx: DrawContext, consumers: VertexConsumerProvider?) {
-    val mc = MinecraftClient.getInstance()
+  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
+    val mc = Minecraft.getInstance()
     val itemRenderer = mc.itemRenderer
 
-    val matrices = ctx.matrices
-    matrices.push()
+    val matrices = ctx.pose()
+    matrices.pushPose()
 
     matrices.translate(position.x, position.y, position.z)
     matrices.scale(scale, scale, scale)
     applyRotation(ctx, true)
 
-    val buffer = Tessellator.getInstance().buffer
-    val immediate = VertexConsumerProvider.immediate(buffer)
+    val buffer = Tesselator.getInstance().builder
+    val immediate = MultiBufferSource.immediate(buffer)
 
     if (hasDepthTest) {
       RenderSystem.enableDepthTest()
@@ -75,11 +75,11 @@ class Item3d(
     }
 
     val stack = stack ?: ItemStack(item).also { stack = it }
-    itemRenderer.renderItem(stack, ModelTransformationMode.NONE, MAX_LIGHT_COORDINATE, DEFAULT_UV, matrices,
-      immediate, mc.world, 0)
+    itemRenderer.renderStatic(stack, ItemDisplayContext.NONE, FULL_BRIGHT, NO_OVERLAY, matrices,
+      immediate, mc.level, 0)
 
-    immediate.draw()
+    immediate.endBatch()
 
-    matrices.pop()
+    matrices.popPose()
   }
 }

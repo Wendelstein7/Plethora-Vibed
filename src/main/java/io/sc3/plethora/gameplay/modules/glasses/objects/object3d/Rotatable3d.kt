@@ -7,27 +7,27 @@ import io.sc3.plethora.api.method.FutureMethodResult
 import io.sc3.plethora.api.method.IUnbakedContext
 import io.sc3.plethora.api.method.toResult
 import io.sc3.plethora.core.ContextHelpers.safeFromTarget
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.util.math.RotationAxis
-import net.minecraft.util.math.Vec3d
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import com.mojang.math.Axis
+import net.minecraft.world.phys.Vec3
 
 interface Rotatable3d {
-  var rotation: Vec3d?
+  var rotation: Vec3?
 
-  fun applyRotation(ctx: DrawContext, flipPitch: Boolean) {
-    val mc = MinecraftClient.getInstance()
-    val matrices = ctx.matrices
+  fun applyRotation(ctx: GuiGraphics, flipPitch: Boolean) {
+    val mc = Minecraft.getInstance()
+    val matrices = ctx.pose()
 
     val rot = rotation
     if (rot == null) {
-      val cam = mc.gameRenderer.camera
-      matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - cam.yaw))
-      matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(if (flipPitch) -cam.pitch else cam.pitch))
+      val cam = mc.gameRenderer.mainCamera
+      matrices.mulPose(Axis.YP.rotationDegrees(180 - cam.yRot))
+      matrices.mulPose(Axis.XP.rotationDegrees(if (flipPitch) -cam.xRot else cam.xRot))
     } else {
-      matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(rot.x.toFloat()))
-      matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(rot.y.toFloat()))
-      matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(rot.z.toFloat()))
+      matrices.mulPose(Axis.XP.rotationDegrees(rot.x.toFloat()))
+      matrices.mulPose(Axis.YP.rotationDegrees(rot.y.toFloat()))
+      matrices.mulPose(Axis.ZP.rotationDegrees(rot.z.toFloat()))
     }
   }
 

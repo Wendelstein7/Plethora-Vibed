@@ -5,8 +5,8 @@ import dan200.computercraft.api.lua.LuaException
 import io.sc3.plethora.api.IPlayerOwnable
 import io.sc3.plethora.api.reference.ConstantReference
 import io.sc3.plethora.util.EntityHelpers
-import net.minecraft.entity.Entity
-import net.minecraft.entity.LivingEntity
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.server.MinecraftServer
 import java.util.*
 
@@ -36,7 +36,7 @@ open class EntityIdentifier private constructor(
     override fun getOwningProfile() = profile
 
     fun getPlayer(server: MinecraftServer) =
-      server.playerManager.getPlayer(profile.id)
+      server.playerList.getPlayer(profile.id)
         ?: throw LuaException("Player is not online")
   }
 }

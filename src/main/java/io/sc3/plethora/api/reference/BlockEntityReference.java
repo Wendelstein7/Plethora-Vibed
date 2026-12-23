@@ -1,9 +1,9 @@
 package io.sc3.plethora.api.reference;
 
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 
 import javax.annotation.Nonnull;
 import java.lang.ref.WeakReference;
@@ -14,13 +14,13 @@ import java.lang.ref.WeakReference;
 public class BlockEntityReference<T extends BlockEntity> implements ConstantReference<T> {
 	private final WeakReference<T> blockEntity;
 	private final BlockPos pos;
-	private final World world;
+	private final Level world;
 	private boolean removed = true;
 
 	BlockEntityReference(@Nonnull T blockEntity) {
 		this.blockEntity = new WeakReference<>(blockEntity);
-		pos = blockEntity.getPos();
-		world = blockEntity.getWorld();
+		pos = blockEntity.getBlockPos();
+		world = blockEntity.getLevel();
 	}
 
 	@Nonnull

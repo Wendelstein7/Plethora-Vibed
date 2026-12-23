@@ -1,11 +1,11 @@
 package io.sc3.plethora.api;
 
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import io.sc3.plethora.api.reference.ConstantReference;
 
@@ -22,26 +22,26 @@ public class EntityWorldLocation implements ConstantReference<IWorldLocation>, I
 
     @Nonnull
     @Override
-    public World getWorld() {
-        return entity.getEntityWorld();
+    public Level getWorld() {
+        return entity.getCommandSenderWorld();
     }
 
     @Nonnull
     @Override
     public BlockPos getPos() {
-        Vec3d eyePos = entity.getEyePos();
-        return BlockPos.ofFloored(eyePos.x, eyePos.y, eyePos.z);
+        Vec3 eyePos = entity.getEyePosition();
+        return BlockPos.containing(eyePos.x, eyePos.y, eyePos.z);
     }
 
     @Nonnull
     @Override
-    public Vec3d getLoc() {
-        return entity.getEyePos();
+    public Vec3 getLoc() {
+        return entity.getEyePosition();
     }
 
     @Nonnull
     @Override
-    public Box getBounds() {
+    public AABB getBounds() {
         // TODO: Necessary to include the collision one here? This is only used for .suck() as far as I can tell
         return entity.getBoundingBox();
     }

@@ -7,18 +7,18 @@ import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasServer
 import io.sc3.plethora.gameplay.registry.PlethoraModules.GLASSES_M
 import io.sc3.plethora.gameplay.registry.PlethoraModules.GLASSES_S
 import net.fabricmc.fabric.api.entity.FakePlayer
-import net.minecraft.item.ItemStack
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.Identifier
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.resources.ResourceLocation
 
-class GlassesModuleItem(settings: Settings) : ModuleItem("glasses", settings) {
-  override fun getModule(): Identifier = GLASSES_M
+class GlassesModuleItem(settings: Properties) : ModuleItem("glasses", settings) {
+  override fun getModule(): ResourceLocation = GLASSES_M
 
   override fun getAdditionalContext(stack: ItemStack, access: IModuleAccess, builder: IContextBuilder) {
     super.getAdditionalContext(stack, access, builder)
 
     val owner = access.owner
-    if (owner is ServerPlayerEntity && owner !is FakePlayer) {
+    if (owner is ServerPlayer && owner !is FakePlayer) {
       val glasses = CanvasServer(access, owner)
       builder.addContext(GLASSES_S, glasses).addAttachable(glasses)
     }

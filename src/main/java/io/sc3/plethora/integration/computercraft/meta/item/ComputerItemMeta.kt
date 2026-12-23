@@ -4,7 +4,7 @@ import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.computer.items.IComputerItem
 import io.sc3.plethora.api.meta.ItemStackMetaProvider
 import io.sc3.plethora.gameplay.registry.Registration.ModItems
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 class ComputerItemMeta : ItemStackMetaProvider<IComputerItem>(IComputerItem::class.java, "computer") {
   override fun getMeta(stack: ItemStack, item: IComputerItem): Map<String, *> {

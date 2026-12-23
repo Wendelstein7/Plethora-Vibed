@@ -27,7 +27,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.gui.screens.MenuScreens;
 
 import static io.sc3.library.networking.ScLibraryPacketKt.registerClientReceiver;
 import static io.sc3.plethora.Plethora.log;
@@ -48,8 +48,8 @@ public class PlethoraClient implements ClientModInitializer {
 
         // These generics are required even if IDEA says they're not
         //noinspection RedundantTypeArguments
-        HandledScreens.<NeuralInterfaceScreenHandler, NeuralInterfaceScreen>register(ModScreens.NEURAL_INTERFACE_HANDLER_TYPE, NeuralInterfaceScreen::new);
-        HandledScreens.<AbstractComputerMenu, KeyboardComputerScreen<AbstractComputerMenu>>register(ModScreens.KEYBOARD_HANDLER_TYPE, KeyboardComputerScreen::new);
+        MenuScreens.<NeuralInterfaceScreenHandler, NeuralInterfaceScreen>register(ModScreens.NEURAL_INTERFACE_HANDLER_TYPE, NeuralInterfaceScreen::new);
+        MenuScreens.<AbstractComputerMenu, KeyboardComputerScreen<AbstractComputerMenu>>register(ModScreens.KEYBOARD_HANDLER_TYPE, KeyboardComputerScreen::new);
 
         // Custom packets
         registerClientReceiver(CanvasAddPacket.id, CanvasAddPacket::fromBytes);

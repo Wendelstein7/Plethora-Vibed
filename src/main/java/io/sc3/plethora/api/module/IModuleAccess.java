@@ -1,6 +1,6 @@
 package io.sc3.plethora.api.module;
 
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import io.sc3.plethora.api.IWorldLocation;
 
@@ -12,8 +12,8 @@ import javax.annotation.Nullable;
  */
 public interface IModuleAccess {
     /**
-     * The owner of this module container. This is probably a {@link net.minecraft.block.entity.BlockEntity} or
-     * {@link net.minecraft.entity.LivingEntity}.
+     * The owner of this module container. This is probably a {@link net.minecraft.world.level.block.entity.BlockEntity} or
+     * {@link net.minecraft.world.entity.LivingEntity}.
      *
      * @return The module's owner. This is constant for the lifetime of the module access.
      */
@@ -48,7 +48,7 @@ public interface IModuleAccess {
      * @see #markDataDirty()
      */
     @Nonnull
-    NbtCompound getData();
+    CompoundTag getData();
 
     /**
      * Get the Minecraft canvas instance

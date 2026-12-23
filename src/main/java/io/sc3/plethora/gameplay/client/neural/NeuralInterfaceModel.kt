@@ -1,41 +1,41 @@
 package io.sc3.plethora.gameplay.client.neural
 
-import net.minecraft.client.model.Dilation
-import net.minecraft.client.model.ModelPartBuilder.create
-import net.minecraft.client.model.ModelTransform.pivot
-import net.minecraft.client.model.TexturedModelData
-import net.minecraft.client.render.RenderLayer
-import net.minecraft.client.render.entity.model.BipedEntityModel
-import net.minecraft.client.render.entity.model.EntityModelPartNames.HEAD
-import net.minecraft.entity.LivingEntity
-import net.minecraft.util.Identifier
+import net.minecraft.client.model.geom.builders.CubeDeformation
+import net.minecraft.client.model.geom.builders.CubeListBuilder.create
+import net.minecraft.client.model.geom.PartPose.offset
+import net.minecraft.client.model.geom.builders.LayerDefinition
+import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.model.HumanoidModel
+import net.minecraft.client.model.geom.PartNames.HEAD
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.resources.ResourceLocation
 
 class NeuralInterfaceModel(
-  renderLayerFactory: (Identifier) -> RenderLayer = RenderLayer::getEntityCutout,
-) : BipedEntityModel<LivingEntity>(createModelData().createModel(), renderLayerFactory) {
+  renderLayerFactory: (ResourceLocation) -> RenderType = RenderType::entityCutout,
+) : HumanoidModel<LivingEntity>(createModelData().bakeRoot(), renderLayerFactory) {
   init {
-    setVisible(false)
+    setAllVisible(false)
     head.visible = true
   }
 
   companion object {
-    private fun createModelData(): TexturedModelData {
-      val modelData = getModelData(Dilation.NONE, 0.0f)
+    private fun createModelData(): LayerDefinition {
+      val modelData = createMesh(CubeDeformation.NONE, 0.0f)
       val root = modelData.root
 
-      val main = root.addChild(
+      val main = root.addOrReplaceChild(
         HEAD,
-        create().uv(0, 0).cuboid(-0.1f, -5.0f, -5.1f, 5.0f, 3.0f, 1.0f),
-        pivot(0.0f, 0.0f, 0.0f)
+        create().texOffs(0, 0).addBox(-0.1f, -5.0f, -5.1f, 5.0f, 3.0f, 1.0f),
+        offset(0.0f, 0.0f, 0.0f)
       )
 
-      main.addChild(
+      main.addOrReplaceChild(
         "neural_normal_side",
-        create().uv(5, 0).cuboid(3.9f, -5.0f, -4.1f, 1.0f, 2.0f, 7.0f),
-        pivot(0.0f, 0.0f, 0.0f)
+        create().texOffs(5, 0).addBox(3.9f, -5.0f, -4.1f, 1.0f, 2.0f, 7.0f),
+        offset(0.0f, 0.0f, 0.0f)
       )
 
-      return TexturedModelData.of(modelData, 22, 9)
+      return LayerDefinition.create(modelData, 22, 9)
     }
   }
 }

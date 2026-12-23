@@ -9,22 +9,22 @@ import io.sc3.plethora.gameplay.manipulator.ManipulatorBlock.Companion.BOX_EXPAN
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlock.Companion.OFFSET
 import io.sc3.plethora.util.Helpers
 import io.sc3.plethora.util.PlayerHelpers
-import net.minecraft.block.Block
-import net.minecraft.block.BlockState
-import net.minecraft.block.entity.BlockEntityType
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.nbt.NbtElement
-import net.minecraft.util.ActionResult
-import net.minecraft.util.Hand
-import net.minecraft.util.Identifier
-import net.minecraft.util.ItemScatterer
-import net.minecraft.util.hit.BlockHitResult
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Direction
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.World
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.InteractionHand
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.Containers
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.level.Level
 
 class ManipulatorBlockEntity(
   type: BlockEntityType<*>,
@@ -38,7 +38,7 @@ class ManipulatorBlockEntity(
       field = value
     }
 
-  private val moduleData = mutableMapOf<Identifier, NbtCompound>()
+  private val moduleData = mutableMapOf<ResourceLocation, CompoundTag>()
   private var stacks = manipulatorType.defaultStacks()
   var stackHash = 0
     private set
@@ -53,9 +53,9 @@ class ManipulatorBlockEntity(
 
   val facing: Direction
     get() {
-      val state = world!!.getBlockState(getPos())
+      val state = level!!.getBlockState(getBlockPos())
       return if (state.block is ManipulatorBlock) {
-        state.get(ManipulatorBlock.FACING)
+        state.getValue(ManipulatorBlock.FACING)
       } else {
         Direction.DOWN
       }
@@ -63,28 +63,28 @@ class ManipulatorBlockEntity(
 
   fun getStack(slot: Int) = stacks[slot]
 
-  fun getModuleData(id: Identifier): NbtCompound = moduleData[id]
-    ?: NbtCompound().also { moduleData[id] = it }
+  fun getModuleData(id: ResourceLocation): CompoundTag = moduleData[id]
+    ?: CompoundTag().also { moduleData[id] = it }
 
   fun markModuleDataDirty() {
-    markDirty()
-    val world = world ?: return
-    val pos = getPos()
+    setChanged()
+    val world = level ?: return
+    val pos = getBlockPos()
     val state = world.getBlockState(pos)
-    world.updateListeners(pos, state, state, Block.NOTIFY_ALL)
+    world.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL)
   }
 
-  override fun readNbt(nbt: NbtCompound) {
-    super.readNbt(nbt)
+  override fun load(nbt: CompoundTag) {
+    super.load(nbt)
     readDescription(nbt)
   }
 
-  override fun writeNbt(nbt: NbtCompound) {
-    super.writeNbt(nbt)
+  override fun saveAdditional(nbt: CompoundTag) {
+    super.saveAdditional(nbt)
     writeDescription(nbt)
   }
 
-  override fun writeDescription(nbt: NbtCompound) {
+  override fun writeDescription(nbt: CompoundTag) {
     super.writeDescription(nbt)
 
     // Manipulator type (Mark I, Mark II)
@@ -97,7 +97,7 @@ class ManipulatorBlockEntity(
     for (i in stacks.indices) {
       val stack = stacks[i]
       if (!stack.isEmpty) {
-        nbt.put("stack$i", stack.writeNbt(NbtCompound()))
+        nbt.put("stack$i", stack.save(CompoundTag()))
       } else {
         nbt.remove("stack$i")
       }
@@ -107,17 +107,17 @@ class ManipulatorBlockEntity(
     if (moduleData.isEmpty()) {
       nbt.remove("data")
     } else {
-      val data = NbtCompound()
+      val data = CompoundTag()
       for ((key, value) in moduleData) {
         data.put(key.toString(), value)
       }
     }
   }
 
-  override fun readDescription(nbt: NbtCompound) {
+  override fun readDescription(nbt: CompoundTag) {
     super.readDescription(nbt)
 
-    if (nbt.contains("type", NbtElement.INT_TYPE.toInt())) {
+    if (nbt.contains("type", Tag.TAG_INT.toInt())) {
       val meta = nbt.getInt("type")
       manipulatorType = ManipulatorType.entries[meta and 1]
     }
@@ -125,7 +125,7 @@ class ManipulatorBlockEntity(
     profile = PlayerHelpers.readProfile(nbt)
     for (i in stacks.indices) {
       stacks[i] = if (nbt.contains("stack$i")) {
-        ItemStack.fromNbt(nbt.getCompound("stack$i"))
+        ItemStack.of(nbt.getCompound("stack$i"))
       } else {
         ItemStack.EMPTY
       }
@@ -134,39 +134,39 @@ class ManipulatorBlockEntity(
     stackHash = Helpers.hashStacks(stacks)
 
     val data = nbt.getCompound("data")
-    for (key in data.keys) {
-      moduleData[Identifier(key)] = data.getCompound(key)
+    for (key in data.allKeys) {
+      moduleData[ResourceLocation(key)] = data.getCompound(key)
     }
   }
 
-  override fun onUse(player: PlayerEntity, hand: Hand, hit: BlockHitResult): ActionResult {
-    if (!player.canModifyBlocks()) return ActionResult.PASS
-    if (player.entityWorld.isClient) return ActionResult.SUCCESS
+  override fun onUse(player: Player, hand: InteractionHand, hit: BlockHitResult): InteractionResult {
+    if (!player.mayBuild()) return InteractionResult.PASS
+    if (player.commandSenderWorld.isClientSide) return InteractionResult.SUCCESS
     
-    val world = world ?: return ActionResult.SUCCESS
-    val blockPos = getPos()
-    val hitPos = hit.pos.subtract(Vec3d.of(blockPos))
+    val world = level ?: return InteractionResult.SUCCESS
+    val blockPos = getBlockPos()
+    val hitPos = hit.location.subtract(Vec3.atLowerCornerOf(blockPos))
     
-    val heldStack = player.getStackInHand(hand)
+    val heldStack = player.getItemInHand(hand)
     val boxes = manipulatorType.boxesFor(facing.opposite)
 
     boxes.forEachIndexed { i, box ->
-      if (box.expand(BOX_EXPAND).contains(hitPos)) {
+      if (box.inflate(BOX_EXPAND).contains(hitPos)) {
         val stack = stacks[i]
 
         if (heldStack.isEmpty && !stack.isEmpty) {
           // Remove a module from the manipulator
           if (!player.isCreative) {
-            val offset = Vec3d.of(pos)
-              .add(Vec3d(facing.opposite.unitVector).multiply(OFFSET))
-            ItemScatterer.spawn(world, offset.x, offset.y, offset.z, stack)
+            val offset = Vec3.atLowerCornerOf(worldPosition)
+              .add(Vec3(facing.opposite.step()).scale(OFFSET))
+            Containers.dropItemStack(world, offset.x, offset.y, offset.z, stack)
           }
           
           stacks[i] = ItemStack.EMPTY
           stackHash = Helpers.hashStacks(stacks)
           markForUpdate()
           
-          return ActionResult.SUCCESS
+          return InteractionResult.SUCCESS
         } else if (stack.isEmpty && !heldStack.isEmpty && heldStack.item is IModuleHandler) {
           // Insert a module into the manipulator
           stacks[i] = heldStack.copy()
@@ -174,18 +174,18 @@ class ManipulatorBlockEntity(
           stackHash = Helpers.hashStacks(stacks)
           
           if (!player.isCreative) {
-            heldStack.decrement(1)
+            heldStack.shrink(1)
             // TODO: Sufficient to just decrement without setting the inventory stack to empty? Should be.
           }
           
           markForUpdate()
           
-          return ActionResult.SUCCESS
+          return InteractionResult.SUCCESS
         }
       }
     }
     
-    return ActionResult.PASS
+    return InteractionResult.PASS
   }
 
   override fun unload() {
@@ -195,7 +195,7 @@ class ManipulatorBlockEntity(
 
   override fun broken() {
     super.broken()
-    ItemScatterer.spawn(world, pos, stacks) // Will already filter out empty ItemStacks in spawn check
+    Containers.dropContents(level, worldPosition, stacks) // Will already filter out empty ItemStacks in spawn check
     stacks.clear()
     stackHash = 0
   }
@@ -213,7 +213,7 @@ class ManipulatorBlockEntity(
   }
 
   companion object {
-    fun tick(world: World, pos: BlockPos, state: BlockState, be: ManipulatorBlockEntity) {
+    fun tick(world: Level, pos: BlockPos, state: BlockState, be: ManipulatorBlockEntity) {
       be.runner.update()
     }
   }

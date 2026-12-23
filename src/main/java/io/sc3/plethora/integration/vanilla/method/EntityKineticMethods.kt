@@ -11,17 +11,17 @@ import io.sc3.plethora.gameplay.registry.PlethoraModules.KINETIC_M
 import io.sc3.plethora.integration.PlayerInteractionHelpers
 import io.sc3.plethora.util.Helpers.normaliseAngle
 import io.sc3.plethora.util.PlayerHelpers
-import net.minecraft.entity.LivingEntity
-import net.minecraft.network.packet.s2c.play.PositionFlag
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.hit.BlockHitResult
-import net.minecraft.util.hit.EntityHitResult
-import net.minecraft.util.hit.HitResult
-import net.minecraft.util.math.MathHelper
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.RelativeMovement
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.EntityHitResult
+import net.minecraft.world.phys.HitResult
+import net.minecraft.util.Mth
 import java.util.*
 
 object EntityKineticMethods {
-  private val LOOK_FLAGS = EnumSet.of(PositionFlag.X, PositionFlag.Y, PositionFlag.Z)
+  private val LOOK_FLAGS = EnumSet.of(RelativeMovement.X, RelativeMovement.Y, RelativeMovement.Z)
 
   val LOOK = SubtargetedModuleMethod.of(
     "look", KINETIC_M, LivingEntity::class.java,
@@ -31,16 +31,16 @@ object EntityKineticMethods {
     val entity = KineticMethods.getContext(unbaked).entity
 
     val yaw = normaliseAngle(args.getFiniteDouble(0)).toFloat()
-    val pitch = MathHelper.clamp(normaliseAngle(args.getFiniteDouble(1)), -90.0, 90.0).toFloat()
+    val pitch = Mth.clamp(normaliseAngle(args.getFiniteDouble(1)), -90.0, 90.0).toFloat()
 
-    if (entity is ServerPlayerEntity) {
-      val pos = entity.getPos()
-      entity.networkHandler.requestTeleport(pos.getX(), pos.getY(), pos.getZ(), yaw, pitch, LOOK_FLAGS)
+    if (entity is ServerPlayer) {
+      val pos = entity.position()
+      entity.connection.teleport(pos.x(), pos.y(), pos.z(), yaw, pitch, LOOK_FLAGS)
     } else {
-      entity.yaw = yaw
-      entity.setBodyYaw(yaw)
-      entity.setHeadYaw(yaw)
-      entity.pitch = pitch
+      entity.yRot = yaw
+      entity.setYBodyRot(yaw)
+      entity.setYHeadRot(yaw)
+      entity.xRot = pitch
     }
 
     return FutureMethodResult.empty()
@@ -65,7 +65,7 @@ object EntityKineticMethods {
       val hit = PlayerHelpers.raycast(player)
       PlayerInteractionHelpers.use(player, hit, hand, duration)
     } finally {
-      player.clearActiveItem()
+      player.stopUsingItem()
       fakePlayer?.updateCooldown()
     }
   }
@@ -86,13 +86,13 @@ object EntityKineticMethods {
         HitResult.Type.ENTITY -> {
           val hit = baseHit as EntityHitResult
           val result = PlayerInteractionHelpers.attack(player, hit.entity, hit)
-          FutureMethodResult.result(result.left, result.right)
+          FutureMethodResult.result(result.a, result.b)
         }
         HitResult.Type.BLOCK -> {
           val hit = baseHit as BlockHitResult
           if (fakePlayer != null) {
-            val result = fakePlayer.dig(hit.blockPos, hit.side)
-            FutureMethodResult.result(result.left, result.right)
+            val result = fakePlayer.dig(hit.blockPos, hit.direction)
+            FutureMethodResult.result(result.a, result.b)
           } else {
             FutureMethodResult.result(false, "Nothing to do here")
           }
@@ -100,7 +100,7 @@ object EntityKineticMethods {
         else -> FutureMethodResult.result(false, "Nothing to do here")
       }
     } finally {
-      player.clearActiveItem()
+      player.stopUsingItem()
       fakePlayer?.updateCooldown()
     }
   }

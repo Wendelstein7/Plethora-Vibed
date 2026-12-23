@@ -11,51 +11,51 @@ import io.sc3.library.Tooltips.addDescLines
 import io.sc3.plethora.Plethora.modId
 import io.sc3.plethora.gameplay.neural.NeuralComputerHandler.COMPUTER_ID
 import io.sc3.plethora.gameplay.neural.NeuralComputerHandler.DIRTY
-import net.minecraft.client.item.TooltipContext
-import net.minecraft.entity.LivingEntity
-import net.minecraft.item.Item
-import net.minecraft.item.ItemStack
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.text.Text
-import net.minecraft.text.Text.translatable
-import net.minecraft.util.Formatting.GRAY
-import net.minecraft.world.World
+import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Component.translatable
+import net.minecraft.ChatFormatting.GRAY
+import net.minecraft.world.level.Level
 import javax.annotation.Nonnull
 
-class NeuralInterfaceItem(settings: Settings?) : TrinketItem(settings), IComputerItem, IMedia {
-  override fun getTranslationKey() = "item.$modId.neuralInterface"
+class NeuralInterfaceItem(settings: Properties?) : TrinketItem(settings), IComputerItem, IMedia {
+  override fun getDescriptionId() = "item.$modId.neuralInterface"
 
-  override fun appendTooltip(stack: ItemStack, world: World?, tooltip: MutableList<Text>, context: TooltipContext) {
-    super.appendTooltip(stack, world, tooltip, context)
-    addDescLines(tooltip, getTranslationKey(stack))
+  override fun appendHoverText(stack: ItemStack, world: Level?, tooltip: MutableList<Component>, context: TooltipFlag) {
+    super.appendHoverText(stack, world, tooltip, context)
+    addDescLines(tooltip, getDescriptionId(stack))
 
     if (context.isAdvanced) {
-      val nbt = stack.nbt
+      val nbt = stack.tag
       if (nbt != null && nbt.contains(COMPUTER_ID)) {
         tooltip.add(translatable("gui.plethora.tooltip.computer_id", getComputerID(stack))
-          .formatted(GRAY))
+          .withStyle(GRAY))
       }
     }
   }
 
   override fun getComputerID(@Nonnull stack: ItemStack): Int {
-    val nbt = stack.nbt
+    val nbt = stack.tag
     return if (nbt != null && nbt.contains(COMPUTER_ID)) nbt.getInt(COMPUTER_ID) else -1
   }
 
   override fun getLabel(@Nonnull stack: ItemStack): String? =
-    if (stack.hasCustomName()) stack.name.string else null
+    if (stack.hasCustomHoverName()) stack.hoverName.string else null
 
   override fun setLabel(@Nonnull stack: ItemStack, label: String?): Boolean {
     if (label == null) {
-      stack.removeCustomName()
+      stack.resetHoverName()
     } else {
-      stack.setCustomName(Text.of(label))
+      stack.setHoverName(Component.nullToEmpty(label))
     }
     return true
   }
 
-  override fun createDataMount(@Nonnull stack: ItemStack, @Nonnull world: ServerWorld): Mount? {
+  override fun createDataMount(@Nonnull stack: ItemStack, @Nonnull world: ServerLevel): Mount? {
     val id = getComputerID(stack)
     return if (id < 0) {
       null
@@ -73,8 +73,8 @@ class NeuralInterfaceItem(settings: Settings?) : TrinketItem(settings), ICompute
 
   companion object {
     private fun onUpdate(stack: ItemStack, slot: SlotReference?, player: LivingEntity, forceActive: Boolean) {
-      if (!player.entityWorld.isClient) {
-        val nbt = stack.orCreateNbt
+      if (!player.commandSenderWorld.isClientSide) {
+        val nbt = stack.orCreateTag
 
         // Fetch computer
         val neural = if (forceActive) {
@@ -94,12 +94,12 @@ class NeuralInterfaceItem(settings: Settings?) : TrinketItem(settings), ICompute
 
         // Sync Label
         val newLabel = neural.label
-        val label = if (stack.hasCustomName()) stack.name.string else null
+        val label = if (stack.hasCustomHoverName()) stack.hoverName.string else null
         if (newLabel != label) {
           if (newLabel == null || newLabel.isEmpty()) {
-            stack.removeCustomName()
+            stack.resetHoverName()
           } else {
-            stack.setCustomName(Text.of(newLabel))
+            stack.setHoverName(Component.nullToEmpty(newLabel))
           }
           dirty = true
         }
@@ -116,7 +116,7 @@ class NeuralInterfaceItem(settings: Settings?) : TrinketItem(settings), ICompute
         }
 
         if (dirty && slot != null) {
-          slot.inventory().markDirty()
+          slot.inventory().setChanged()
         }
       }
     }

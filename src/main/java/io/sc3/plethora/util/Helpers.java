@@ -1,6 +1,6 @@
 package io.sc3.plethora.util;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nonnull;
 import java.util.Objects;
@@ -10,7 +10,7 @@ public final class Helpers {
     public static final Random RANDOM = new Random();
 
     public static int hashStack(@Nonnull ItemStack stack) {
-        return Objects.hash(stack.getItem(), stack.getNbt());
+        return Objects.hash(stack.getItem(), stack.getTag());
     }
 
     public static int hashStacks(Iterable<ItemStack> stacks) {

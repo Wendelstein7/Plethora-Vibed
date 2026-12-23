@@ -1,8 +1,8 @@
 package io.sc3.plethora.gameplay.modules
 
 import dan200.computercraft.api.client.TransformedModel
-import net.minecraft.item.ItemStack
-import net.minecraft.util.math.AffineTransformation
+import net.minecraft.world.item.ItemStack
+import com.mojang.math.Transformation
 import io.sc3.plethora.Plethora.modId
 import io.sc3.plethora.api.method.IContextBuilder
 import io.sc3.plethora.api.module.IModuleAccess
@@ -13,13 +13,13 @@ import io.sc3.plethora.integration.EntityIdentifier.Player
 
 abstract class ModuleItem(
   itemName: String,
-  settings: Settings
+  settings: Properties
 ) : BaseItem(itemName, settings), IModuleHandler {
-  override fun getTranslationKey() = "item.$modId.module.module_$itemName"
+  override fun getDescriptionId() = "item.$modId.module.module_$itemName"
 
   // TODO: isBlacklisted
   override fun getModel(): TransformedModel =
-    TransformedModel.of(defaultStack, transform)
+    TransformedModel.of(defaultInstance, transform)
 
   override fun getAdditionalContext(stack: ItemStack, access: IModuleAccess, builder: IContextBuilder) {
     val moduleKey = module.toString()
@@ -33,6 +33,6 @@ abstract class ModuleItem(
   }
 
   companion object {
-    private val transform = AffineTransformation(null, null, null, null)
+    private val transform = Transformation(null, null, null, null)
   }
 }

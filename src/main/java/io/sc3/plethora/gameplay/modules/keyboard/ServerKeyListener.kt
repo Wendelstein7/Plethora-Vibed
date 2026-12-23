@@ -4,13 +4,13 @@ import io.sc3.plethora.Plethora
 import io.sc3.plethora.api.module.IModuleAccess
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
-import net.minecraft.server.network.ServerPlayerEntity
+import net.minecraft.server.level.ServerPlayer
 import java.util.*
 
 object ServerKeyListener {
-  private val listeners = WeakHashMap<ServerPlayerEntity, MutableSet<IModuleAccess>>()
+  private val listeners = WeakHashMap<ServerPlayer, MutableSet<IModuleAccess>>()
 
-  fun add(player: ServerPlayerEntity, access: IModuleAccess) {
+  fun add(player: ServerPlayer, access: IModuleAccess) {
     synchronized(listeners) {
       val accesses = listeners.computeIfAbsent(player) { HashSet(1) }
 
@@ -23,7 +23,7 @@ object ServerKeyListener {
     }
   }
 
-  fun remove(player: ServerPlayerEntity, access: IModuleAccess) {
+  fun remove(player: ServerPlayer, access: IModuleAccess) {
     synchronized(listeners) {
       val accesses = listeners[player] ?: return
 
@@ -38,7 +38,7 @@ object ServerKeyListener {
     synchronized(listeners) { listeners.clear() }
   }
 
-  fun process(player: ServerPlayerEntity, presses: List<KeyPressEvent>, chars: List<CharEvent>, releases: List<Int>) {
+  fun process(player: ServerPlayer, presses: List<KeyPressEvent>, chars: List<CharEvent>, releases: List<Int>) {
     try {
       synchronized(listeners) {
         val accesses = listeners[player] ?: return

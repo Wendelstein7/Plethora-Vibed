@@ -11,12 +11,12 @@ import io.sc3.plethora.api.module.IModuleContainer;
 import io.sc3.plethora.api.module.SubtargetedModuleMethod;
 import io.sc3.plethora.gameplay.PlethoraFakePlayer;
 import io.sc3.plethora.mixin.ServerPlayNetworkHandlerAdapter;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -51,20 +51,20 @@ public class KineticMethods {
     }
 
     public static void launch(Entity entity, float yaw, float pitch, float power) {
-        float motionX = -MathHelper.sin(yaw / 180.0f * (float) Math.PI) * MathHelper.cos(pitch / 180.0f * (float) Math.PI);
-        float motionZ = MathHelper.cos(yaw / 180.0f * (float) Math.PI) * MathHelper.cos(pitch / 180.0f * (float) Math.PI);
-        float motionY = -MathHelper.sin(pitch / 180.0f * (float) Math.PI);
+        float motionX = -Mth.sin(yaw / 180.0f * (float) Math.PI) * Mth.cos(pitch / 180.0f * (float) Math.PI);
+        float motionZ = Mth.cos(yaw / 180.0f * (float) Math.PI) * Mth.cos(pitch / 180.0f * (float) Math.PI);
+        float motionY = -Mth.sin(pitch / 180.0f * (float) Math.PI);
 
-        power /= MathHelper.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ);
+        power /= Mth.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ);
         if (entity instanceof LivingEntity living && living.isFallFlying()) {
             power *= config.kinetic.launchElytraScale;
         }
 
-        entity.addVelocity(motionX * power, motionY * power * config.kinetic.launchYScale, motionZ * power);
-        entity.velocityModified = true; // Equivalent to velocityChanged, sends an EntityVelocityUpdateS2CPacket
+        entity.push(motionX * power, motionY * power * config.kinetic.launchYScale, motionZ * power);
+        entity.hurtMarked = true; // Equivalent to velocityChanged, sends an EntityVelocityUpdateS2CPacket
 
         if (config.kinetic.launchFallReset && motionY > 0) {
-            double entityVelY = entity.getVelocity().y;
+            double entityVelY = entity.getDeltaMovement().y;
             if (entityVelY > 0) {
                 entity.fallDistance = 0;
             } else if (entityVelY > TERMINAL_VELOCITY) {
@@ -72,8 +72,8 @@ public class KineticMethods {
             }
         }
 
-        if (config.kinetic.launchFloatReset && entity instanceof ServerPlayerEntity spe) {
-            ((ServerPlayNetworkHandlerAdapter) spe.networkHandler).setFloatingTicks(0);
+        if (config.kinetic.launchFloatReset && entity instanceof ServerPlayer spe) {
+            ((ServerPlayNetworkHandlerAdapter) spe.connection).setFloatingTicks(0);
         }
     }
 
@@ -86,21 +86,21 @@ public class KineticMethods {
         return new KineticMethodContext(ctx, entity, ownable);
     }
 
-    public record KineticMethodPlayer(ServerWorld world, ServerPlayerEntity player, PlethoraFakePlayer fakePlayer) {}
+    public record KineticMethodPlayer(ServerLevel world, ServerPlayer player, PlethoraFakePlayer fakePlayer) {}
     public static KineticMethodPlayer getPlayer(@Nonnull KineticMethodContext ctx) throws LuaException {
         LivingEntity entity = ctx.entity();
         IPlayerOwnable ownable = ctx.ownable();
 
-        if (!(entity.getEntityWorld() instanceof ServerWorld world)) {
+        if (!(entity.getCommandSenderWorld() instanceof ServerLevel world)) {
             throw new LuaException("Cannot run on client");
         }
 
-        ServerPlayerEntity player;
+        ServerPlayer player;
         PlethoraFakePlayer fakePlayer;
-        if (entity instanceof ServerPlayerEntity spe) {
+        if (entity instanceof ServerPlayer spe) {
             player = spe;
             fakePlayer = null;
-        } else if (entity instanceof PlayerEntity) {
+        } else if (entity instanceof Player) {
             throw new LuaException("An unexpected player was used");
         } else {
             if (ownable == null) throw new LuaException("Could not determine owner");

@@ -8,9 +8,9 @@ import io.sc3.plethora.gameplay.modules.glasses.objects.BaseObject
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.read
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.write
 import net.fabricmc.fabric.api.networking.v1.PacketSender
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.network.ClientPlayNetworkHandler
-import net.minecraft.network.PacketByteBuf
+import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.ClientPacketListener
+import net.minecraft.network.FriendlyByteBuf
 
 data class CanvasAddPacket(
   var canvasId: Int = 0,
@@ -18,12 +18,12 @@ data class CanvasAddPacket(
 ): ScLibraryPacket() {
   override val id = CanvasAddPacket.id
 
-  override fun toBytes(buf: PacketByteBuf) {
+  override fun toBytes(buf: FriendlyByteBuf) {
     buf.writeInt(canvasId)
     buf.writeCollection(objects, ::write)
   }
 
-  override fun onClientReceive(client: MinecraftClient, handler: ClientPlayNetworkHandler,
+  override fun onClientReceive(client: Minecraft, handler: ClientPacketListener,
                                responseSender: PacketSender) {
     val canvas = CanvasClient(canvasId)
     objects.onEach(canvas::updateObject)
@@ -35,7 +35,7 @@ data class CanvasAddPacket(
     val id = ModId("canvas_add")
 
     @JvmStatic
-    fun fromBytes(buf: PacketByteBuf): CanvasAddPacket {
+    fun fromBytes(buf: FriendlyByteBuf): CanvasAddPacket {
       val canvasId = buf.readInt()
       val objects = buf.readCollection({ mutableListOf<BaseObject>() }, ::read)
 

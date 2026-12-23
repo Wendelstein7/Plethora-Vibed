@@ -1,17 +1,17 @@
 package io.sc3.plethora.gameplay.data.recipes
 
-import net.minecraft.recipe.SpecialRecipeSerializer
-import net.minecraft.recipe.book.CraftingRecipeCategory
-import net.minecraft.util.Identifier
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer
+import net.minecraft.world.item.crafting.CraftingBookCategory
+import net.minecraft.resources.ResourceLocation
 import io.sc3.plethora.gameplay.registry.Registration.ModItems.SCANNER_MODULE
 
 class ScannerModuleUpgradeRecipe(
-  id: Identifier,
-  category: CraftingRecipeCategory = CraftingRecipeCategory.MISC
+  id: ResourceLocation,
+  category: CraftingBookCategory = CraftingBookCategory.MISC
 ) : LevelableModuleRecipe(id, category, SCANNER_MODULE) {
   override fun getSerializer() = recipeSerializer
 
   companion object {
-    val recipeSerializer = SpecialRecipeSerializer(::ScannerModuleUpgradeRecipe)
+    val recipeSerializer = SimpleCraftingRecipeSerializer(::ScannerModuleUpgradeRecipe)
   }
 }

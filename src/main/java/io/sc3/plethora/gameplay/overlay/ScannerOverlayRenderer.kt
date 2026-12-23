@@ -3,15 +3,15 @@ package io.sc3.plethora.gameplay.overlay
 import io.sc3.plethora.Plethora
 import io.sc3.plethora.gameplay.PlethoraBlockTags.BLOCK_SCANNER_ORES
 import io.sc3.plethora.gameplay.modules.LevelableModuleItem
-import net.minecraft.block.Block
-import net.minecraft.block.BlockState
-import net.minecraft.client.network.ClientPlayerEntity
-import net.minecraft.client.render.Camera
-import net.minecraft.client.util.math.MatrixStack
-import net.minecraft.item.ItemStack
-import net.minecraft.registry.Registries
-import net.minecraft.util.math.BlockPos
-import net.minecraft.world.World
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.client.player.LocalPlayer
+import net.minecraft.client.Camera
+import com.mojang.blaze3d.vertex.PoseStack
+import net.minecraft.world.item.ItemStack
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.BlockPos
+import net.minecraft.world.level.Level
 
 object ScannerOverlayRenderer : FlareOverlayRenderer() {
   private val cfg
@@ -23,9 +23,9 @@ object ScannerOverlayRenderer : FlareOverlayRenderer() {
   private var scanTimer = 0f
 
   fun render(
-    player: ClientPlayerEntity,
+    player: LocalPlayer,
     stack: ItemStack,
-    matrices: MatrixStack,
+    matrices: PoseStack,
     tickDelta: Float,
     ticks: Float,
     camera: Camera
@@ -34,7 +34,7 @@ object ScannerOverlayRenderer : FlareOverlayRenderer() {
 
     scanTimer += tickDelta
     if (scanTimer >= 10) {
-      scanBlocks(player.world, player.blockPos, stack)
+      scanBlocks(player.level(), player.blockPosition(), stack)
       scanTimer = 0f
     }
 
@@ -45,7 +45,7 @@ object ScannerOverlayRenderer : FlareOverlayRenderer() {
     uninitFlareRenderer(matrices)
   }
 
-  private fun scanBlocks(world: World, pos: BlockPos, stack: ItemStack) {
+  private fun scanBlocks(world: Level, pos: BlockPos, stack: ItemStack) {
     // TODO: Move this to a scanning module class
     val x = pos.x; val y = pos.y; val z = pos.z
     val range = LevelableModuleItem.getEffectiveRange(stack)
@@ -68,11 +68,11 @@ object ScannerOverlayRenderer : FlareOverlayRenderer() {
 
   private fun isBlockOre(state: BlockState?, block: Block?): Boolean {
     if (state == null || block == null || state.isAir) return false
-    return state.isIn(BLOCK_SCANNER_ORES)
+    return state.`is`(BLOCK_SCANNER_ORES)
   }
 
   private fun getFlareColorByBlock(block: Block) = blockColorCache.computeIfAbsent(block) {
-    val id = Registries.BLOCK.getId(block)
+    val id = BuiltInRegistries.BLOCK.getKey(block)
     getFlareColorById(cfg.oreColours, id)
   }
 

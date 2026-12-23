@@ -1,7 +1,7 @@
 package io.sc3.plethora.api.reference;
 
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import io.sc3.plethora.util.EntityHelpers;
 
@@ -19,7 +19,7 @@ public class EntityReference<T extends Entity> implements ConstantReference<T> {
 
 	EntityReference(T entity) {
 		server = entity.getServer();
-		id = entity.getUuid();
+		id = entity.getUUID();
 		this.entity = new WeakReference<>(entity);
 	}
 
@@ -29,7 +29,7 @@ public class EntityReference<T extends Entity> implements ConstantReference<T> {
 	public T get() throws LuaException {
 		T entity = this.entity.get();
 
-		if (entity == null || !entity.isAlive() || entity.getEntityWorld().getEntityById(entity.getId()) != entity) {
+		if (entity == null || !entity.isAlive() || entity.getCommandSenderWorld().getEntity(entity.getId()) != entity) {
 			entity = (T) EntityHelpers.getEntityFromUuid(server, id);
 			if (entity == null || !entity.isAlive()) throw new LuaException("The entity is no longer there");
 

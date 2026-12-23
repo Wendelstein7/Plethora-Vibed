@@ -10,13 +10,13 @@ import io.sc3.plethora.gameplay.data.recipes.NeuralInterfaceRecipe
 import io.sc3.plethora.gameplay.data.recipes.inventoryChange
 import io.sc3.plethora.gameplay.registry.Registration.ModItems
 import net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags
-import net.minecraft.data.server.recipe.CraftingRecipeJsonBuilder
-import net.minecraft.data.server.recipe.RecipeJsonProvider
-import net.minecraft.data.server.recipe.ShapedRecipeJsonBuilder
-import net.minecraft.item.Items
-import net.minecraft.recipe.book.RecipeCategory
-import net.minecraft.registry.Registries.RECIPE_SERIALIZER
-import net.minecraft.registry.Registry.register
+import net.minecraft.data.recipes.RecipeBuilder
+import net.minecraft.data.recipes.FinishedRecipe
+import net.minecraft.data.recipes.ShapedRecipeBuilder
+import net.minecraft.world.item.Items
+import net.minecraft.data.recipes.RecipeCategory
+import net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER
+import net.minecraft.core.Registry.register
 import java.util.function.Consumer
 
 object MiscRecipes : RecipeHandler {
@@ -24,71 +24,71 @@ object MiscRecipes : RecipeHandler {
     register(RECIPE_SERIALIZER, ModId("neural_interface"), NeuralInterfaceRecipe.Serializer)
   }
 
-  override fun generateRecipes(exporter: Consumer<RecipeJsonProvider>) {
+  override fun generateRecipes(exporter: Consumer<FinishedRecipe>) {
     // Manipulator Mark I
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.MANIPULATOR_MARK_1)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.MANIPULATOR_MARK_1)
       .pattern("GCG")
       .pattern("RMR")
       .pattern("III")
-      .input('C', ConventionalItemTags.GOLD_INGOTS)
-      .input('G', ConventionalItemTags.GLASS_BLOCKS)
-      .input('I', ConventionalItemTags.IRON_INGOTS)
-      .input('M', ModRegistry.Items.CABLE.get())
-      .input('R', ConventionalItemTags.REDSTONE_DUSTS)
+      .define('C', ConventionalItemTags.GOLD_INGOTS)
+      .define('G', ConventionalItemTags.GLASS_BLOCKS)
+      .define('I', ConventionalItemTags.IRON_INGOTS)
+      .define('M', ModRegistry.Items.CABLE.get())
+      .define('R', ConventionalItemTags.REDSTONE_DUSTS)
       .hasComputer()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Manipulator Mark II
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.MANIPULATOR_MARK_2)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.MANIPULATOR_MARK_2)
       .pattern("CCC")
       .pattern("RMR")
       .pattern("III")
-      .input('C', ConventionalItemTags.GOLD_INGOTS)
-      .input('I', ConventionalItemTags.IRON_INGOTS)
-      .input('M', ModItems.MANIPULATOR_MARK_1)
-      .input('R', ConventionalItemTags.REDSTONE_DUSTS)
+      .define('C', ConventionalItemTags.GOLD_INGOTS)
+      .define('I', ConventionalItemTags.IRON_INGOTS)
+      .define('M', ModItems.MANIPULATOR_MARK_1)
+      .define('R', ConventionalItemTags.REDSTONE_DUSTS)
       .hasComputer()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Neural Connector
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.NEURAL_CONNECTOR)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.NEURAL_CONNECTOR)
       .pattern("  R")
       .pattern("IIR")
       .pattern("IEI")
-      .input('E', Items.ENDER_PEARL)
-      .input('I', ConventionalItemTags.IRON_INGOTS)
-      .input('R', ConventionalItemTags.REDSTONE_DUSTS)
+      .define('E', Items.ENDER_PEARL)
+      .define('I', ConventionalItemTags.IRON_INGOTS)
+      .define('R', ConventionalItemTags.REDSTONE_DUSTS)
       .hasComputer()
-      .offerTo(exporter)
+      .save(exporter)
 
     // Neural Interface
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.NEURAL_INTERFACE)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.NEURAL_INTERFACE)
       .pattern("  G")
       .pattern("IPR")
       .pattern(" GM")
-      .input('G', ConventionalItemTags.GOLD_INGOTS)
-      .input('I', ConventionalItemTags.IRON_INGOTS)
-      .input('R', ConventionalItemTags.REDSTONE_DUSTS)
-      .input('M', ComputerCraftTags.Items.WIRED_MODEM)
-      .input('P', ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get())
+      .define('G', ConventionalItemTags.GOLD_INGOTS)
+      .define('I', ConventionalItemTags.IRON_INGOTS)
+      .define('R', ConventionalItemTags.REDSTONE_DUSTS)
+      .define('M', ComputerCraftTags.Items.WIRED_MODEM)
+      .define('P', ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get())
       .hasComputer()
       .offerTo(exporter, NeuralInterfaceRecipe.Serializer)
 
     // Redstone Integrator
-    ShapedRecipeJsonBuilder
-      .create(RecipeCategory.MISC, ModItems.REDSTONE_INTEGRATOR)
+    ShapedRecipeBuilder
+      .shaped(RecipeCategory.MISC, ModItems.REDSTONE_INTEGRATOR)
       .pattern("SRS")
       .pattern("RCR")
       .pattern("SRS")
-      .input('S', Items.STONE)
-      .input('C', ModRegistry.Items.CABLE.get())
-      .input('R', ConventionalItemTags.REDSTONE_DUSTS)
+      .define('S', Items.STONE)
+      .define('C', ModRegistry.Items.CABLE.get())
+      .define('R', ConventionalItemTags.REDSTONE_DUSTS)
       .hasComputer()
-      .offerTo(exporter)
+      .save(exporter)
   }
 
   private val computerCriteria = lazy {
@@ -102,8 +102,8 @@ object MiscRecipes : RecipeHandler {
     )
   }
 
-  private fun CraftingRecipeJsonBuilder.hasComputer() = apply {
-    computerCriteria.value.forEach { criterion(it.key, it.value) }
+  private fun RecipeBuilder.hasComputer() = apply {
+    computerCriteria.value.forEach { unlockedBy(it.key, it.value) }
   }
 
   private fun BetterComplexRecipeJsonBuilder<*>.hasComputer() = apply {

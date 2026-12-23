@@ -1,6 +1,6 @@
 package io.sc3.plethora.gameplay.modules.glasses.objects
 
-import net.minecraft.network.PacketByteBuf
+import net.minecraft.network.FriendlyByteBuf
 import io.sc3.plethora.gameplay.modules.glasses.objects.BaseObject.Factory
 import io.sc3.plethora.gameplay.modules.glasses.objects.object2d.*
 import io.sc3.plethora.gameplay.modules.glasses.objects.object3d.Box3d
@@ -58,7 +58,7 @@ object ObjectRegistry {
   }
 
   @JvmStatic
-  fun read(buf: PacketByteBuf): BaseObject {
+  fun read(buf: FriendlyByteBuf): BaseObject {
     val id = buf.readVarInt()
     val parent = buf.readVarInt()
     val type = buf.readByte()
@@ -69,7 +69,7 @@ object ObjectRegistry {
   }
 
   @JvmStatic
-  fun write(buf: PacketByteBuf, obj: BaseObject) {
+  fun write(buf: FriendlyByteBuf, obj: BaseObject) {
     buf.writeVarInt(obj.id)
     buf.writeVarInt(obj.parent)
     buf.writeByte(obj.type.toInt())

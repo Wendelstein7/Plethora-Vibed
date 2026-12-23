@@ -1,18 +1,18 @@
 package io.sc3.plethora.integration.vanilla.meta.entity
 
 import io.sc3.plethora.api.meta.BasicMetaProvider
-import net.minecraft.entity.player.PlayerEntity
+import net.minecraft.world.entity.player.Player
 
-object PlayerEntityMeta : BasicMetaProvider<PlayerEntity>() {
-  override fun getMeta(target: PlayerEntity): Map<String, *> {
-    val h = target.hungerManager
+object PlayerEntityMeta : BasicMetaProvider<Player>() {
+  override fun getMeta(target: Player): Map<String, *> {
+    val h = target.foodData
     return mapOf(
       "food" to mapOf(
         "hunger"     to h.foodLevel,
         "saturation" to h.saturationLevel,
-        "hungry"     to h.isNotFull
+        "hungry"     to h.needsFood()
       ),
-      "heldItemSlot" to target.inventory.selectedSlot
+      "heldItemSlot" to target.inventory.selected
     )
   }
 }

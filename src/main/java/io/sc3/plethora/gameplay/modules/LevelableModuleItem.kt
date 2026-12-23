@@ -3,21 +3,21 @@ package io.sc3.plethora.gameplay.modules
 import io.sc3.plethora.api.method.IContextBuilder
 import io.sc3.plethora.api.module.IModuleAccess
 import net.fabricmc.fabric.api.util.NbtType
-import net.minecraft.client.item.TooltipContext
-import net.minecraft.item.ItemStack
-import net.minecraft.text.Text
-import net.minecraft.text.Text.translatable
-import net.minecraft.world.World
+import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.ItemStack
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Component.translatable
+import net.minecraft.world.level.Level
 import kotlin.math.ceil
 import kotlin.math.pow
 
-abstract class LevelableModuleItem(itemName: String, settings: Settings) : ModuleItem(itemName, settings) {
+abstract class LevelableModuleItem(itemName: String, settings: Properties) : ModuleItem(itemName, settings) {
   abstract val baseRange: Int
   abstract val maxRange: Int
   abstract val levelCost: Int
 
-  override fun appendTooltip(stack: ItemStack, world: World?, tooltip: MutableList<Text>, context: TooltipContext) {
-    super.appendTooltip(stack, world, tooltip, context)
+  override fun appendHoverText(stack: ItemStack, world: Level?, tooltip: MutableList<Component>, context: TooltipFlag) {
+    super.appendHoverText(stack, world, tooltip, context)
 
     val level = getLevel(stack)
     if (level < 0) return
@@ -26,8 +26,8 @@ abstract class LevelableModuleItem(itemName: String, settings: Settings) : Modul
     tooltip.add(translatable("item.plethora.module.level", level, range))
   }
 
-  override fun hasGlint(stack: ItemStack) =
-    super.hasGlint(stack) || getLevel(stack) > 0
+  override fun isFoil(stack: ItemStack) =
+    super.isFoil(stack) || getLevel(stack) > 0
 
   override fun getAdditionalContext(stack: ItemStack, access: IModuleAccess, builder: IContextBuilder) {
     super.getAdditionalContext(stack, access, builder)
@@ -42,7 +42,7 @@ abstract class LevelableModuleItem(itemName: String, settings: Settings) : Modul
     @JvmStatic
     fun getLevel(stack: ItemStack?): Int {
       if (stack == null || stack.isEmpty) return 0
-      val nbt = stack.nbt
+      val nbt = stack.tag
       return if (nbt != null && nbt.contains("level", NbtType.NUMBER)) {
         nbt.getInt("level")
       } else {

@@ -19,16 +19,16 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet
 import it.unimi.dsi.fastutil.ints.IntSet
-import net.minecraft.server.network.ServerPlayerEntity
+import net.minecraft.server.level.ServerPlayer
 import java.util.concurrent.atomic.AtomicInteger
 
 class CanvasServer(
   access: IModuleAccess,
-  player: ServerPlayerEntity
+  player: ServerPlayer
 ) : ConstantReference<CanvasServer>, IAttachable {
   private val canvasId: Int = CanvasHandler.nextId()
   private val access: IModuleAccess
-  val player: ServerPlayerEntity
+  val player: ServerPlayer
 
   private val objects: Int2ObjectMap<BaseObject> = Int2ObjectOpenHashMap()
   private val childrenOf: Int2ObjectMap<IntSet> = Int2ObjectOpenHashMap()

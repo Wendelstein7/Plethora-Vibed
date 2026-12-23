@@ -1,51 +1,51 @@
 package io.sc3.plethora.integration
 
 import io.sc3.plethora.api.method.FutureMethodResult
-import net.minecraft.entity.Entity
-import net.minecraft.item.ItemStack
-import net.minecraft.item.ItemUsageContext
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.ActionResult
-import net.minecraft.util.Hand
-import net.minecraft.util.Pair
-import net.minecraft.util.hit.BlockHitResult
-import net.minecraft.util.hit.EntityHitResult
-import net.minecraft.util.hit.HitResult
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Direction
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.World
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.InteractionHand
+import net.minecraft.util.Tuple
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.EntityHitResult
+import net.minecraft.world.phys.HitResult
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.level.Level
 
 object PlayerInteractionHelpers {
-  fun use(player: ServerPlayerEntity, baseHit: HitResult, hand: Hand, duration: Int): FutureMethodResult {
-    val stack = player.getStackInHand(hand)
-    val world = player.entityWorld
+  fun use(player: ServerPlayer, baseHit: HitResult, hand: InteractionHand, duration: Int): FutureMethodResult {
+    val stack = player.getItemInHand(hand)
+    val world = player.commandSenderWorld
 
     when (baseHit.type) {
       HitResult.Type.ENTITY -> {
         val hit = baseHit as EntityHitResult
         val target = hit.entity
 
-        val pos = hit.pos.subtract(target.pos)
+        val pos = hit.location.subtract(target.position())
 
         val result = target.interactAt(player, pos, hand)
-        if (result.isAccepted) return FutureMethodResult.result(true, "entity")
-        if (player.interact(target, hand).isAccepted) return FutureMethodResult.result(true, "entity")
+        if (result.consumesAction()) return FutureMethodResult.result(true, "entity")
+        if (player.interactOn(target, hand).consumesAction()) return FutureMethodResult.result(true, "entity")
       }
 
       HitResult.Type.BLOCK -> {
         // When right next to a block the hit direction gets inverted. Try both to see if one works.
         val hit = baseHit as BlockHitResult
         val pos = hit.blockPos
-        val side = hit.side
-        val insideBlock = hit.isInsideBlock
+        val side = hit.direction
+        val insideBlock = hit.isInside
 
-        if (!world.isAir(pos) && world.worldBorder.contains(pos)) {
-          var result = rightClickBlock(player, world, stack, hand, pos, side, hit.pos, insideBlock)
-          if (result.isAccepted) return FutureMethodResult.result(true, "block")
+        if (!world.isEmptyBlock(pos) && world.worldBorder.isWithinBounds(pos)) {
+          var result = rightClickBlock(player, world, stack, hand, pos, side, hit.location, insideBlock)
+          if (result.consumesAction()) return FutureMethodResult.result(true, "block")
 
-          result = rightClickBlock(player, world, stack, hand, pos, side.opposite, hit.pos, insideBlock)
-          if (result.isAccepted) return FutureMethodResult.result(true, "block")
+          result = rightClickBlock(player, world, stack, hand, pos, side.opposite, hit.location, insideBlock)
+          if (result.consumesAction()) return FutureMethodResult.result(true, "block")
         }
       }
 
@@ -54,20 +54,20 @@ object PlayerInteractionHelpers {
 
     // TODO: if (stack.isEmpty() && baseHit.getType() == MISS) onEmptyClick
     if (!stack.isEmpty) {
-      val result = player.interactionManager.interactItem(player, world, stack, hand)
-      if (result.isAccepted) {
-        val active = player.activeItem
+      val result = player.gameMode.useItem(player, world, stack, hand)
+      if (result.consumesAction()) {
+        val active = player.useItem
         return if (!active.isEmpty) {
           FutureMethodResult.delayed(duration) {
             // If we're still holding this item, it's still there, and we haven't started using something
             // else.
             if (
-              player.getStackInHand(hand) == active && !active.isEmpty &&
-              (player.activeItem == active || player.activeItem.isEmpty)
+              player.getItemInHand(hand) == active && !active.isEmpty &&
+              (player.useItem == active || player.useItem.isEmpty)
             ) {
               // Then stop it!
-              active.onStoppedUsing(world, player, active.maxUseTime - duration)
-              player.clearActiveItem()
+              active.releaseUsing(world, player, active.useDuration - duration)
+              player.stopUsingItem()
               return@delayed FutureMethodResult.result(true, "item")
             } else {
               return@delayed FutureMethodResult.result(false)
@@ -86,24 +86,24 @@ object PlayerInteractionHelpers {
    * Modified version of [ServerPlayerInteractionManager.interactBlock] with creative checks and advancement
    * criteria removed.
    */
-  private fun rightClickBlock(player: ServerPlayerEntity, world: World, stack: ItemStack, hand: Hand,
-                              pos: BlockPos, side: Direction, hitPos: Vec3d, insideBlock: Boolean): ActionResult {
+  private fun rightClickBlock(player: ServerPlayer, world: Level, stack: ItemStack, hand: InteractionHand,
+                              pos: BlockPos, side: Direction, hitPos: Vec3, insideBlock: Boolean): InteractionResult {
     val blockState = world.getBlockState(pos)
     val hitResult = BlockHitResult(hitPos, side, pos, insideBlock)
 
-    val bypass = (player.shouldCancelInteraction()
-        && (!player.mainHandStack.isEmpty || !player.offHandStack.isEmpty))
+    val bypass = (player.isSecondaryUseActive()
+        && (!player.mainHandItem.isEmpty || !player.offhandItem.isEmpty))
     if (!bypass) {
-      val outResult = blockState.onUse(world, player, hand, hitResult)
-      if (outResult.isAccepted) return outResult
+      val outResult = blockState.use(world, player, hand, hitResult)
+      if (outResult.consumesAction()) return outResult
     }
 
-    return if (!stack.isEmpty && !player.itemCooldownManager.isCoolingDown(stack.item)) {
-      val itemUsageContext = ItemUsageContext(player, hand, hitResult)
+    return if (!stack.isEmpty && !player.cooldowns.isOnCooldown(stack.item)) {
+      val itemUsageContext = UseOnContext(player, hand, hitResult)
       // Plethora: Removed isCreative check here
-      stack.useOnBlock(itemUsageContext)
+      stack.useOn(itemUsageContext)
     } else {
-      ActionResult.PASS
+      InteractionResult.PASS
     }
   }
 
@@ -115,12 +115,12 @@ object PlayerInteractionHelpers {
    * @return If this entity could be attacked.
    */
   @JvmStatic
-  fun attack(player: ServerPlayerEntity, hitEntity: Entity?, hitResult: EntityHitResult): Pair<Boolean, String> =
+  fun attack(player: ServerPlayer, hitEntity: Entity?, hitResult: EntityHitResult): Tuple<Boolean, String> =
     if (hitEntity != null) {
       // TODO: Use the original entity for the main attacker
       player.attack(hitEntity)
-      Pair(true, "entity")
+      Tuple(true, "entity")
     } else {
-      Pair(false, "Nothing to attack here")
+      Tuple(false, "Nothing to attack here")
     }
 }

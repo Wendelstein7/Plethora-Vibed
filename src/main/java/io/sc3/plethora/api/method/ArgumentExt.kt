@@ -5,11 +5,11 @@ import dan200.computercraft.api.lua.LuaException
 import dan200.computercraft.api.lua.LuaValues
 import dan200.computercraft.api.lua.LuaValues.badArgumentOf
 import io.sc3.plethora.util.Vec2d
-import net.minecraft.item.Item
-import net.minecraft.registry.Registries
-import net.minecraft.util.Hand
-import net.minecraft.util.Identifier
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.item.Item
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.InteractionHand
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.phys.Vec3
 
 object ArgumentExt {
   fun IArguments.getVec2d(startIndex: Int = 0): Vec2d =
@@ -31,22 +31,22 @@ object ArgumentExt {
     }
   }
 
-  fun IArguments.getVec3dNullable(startIndex: Int = 0): Vec3d? =
+  fun IArguments.getVec3dNullable(startIndex: Int = 0): Vec3? =
     if (count() < startIndex || count() == startIndex && this[0] == null) {
       null
     } else {
-      Vec3d(getDouble(startIndex), getDouble(startIndex + 1), getDouble(startIndex + 2))
+      Vec3(getDouble(startIndex), getDouble(startIndex + 1), getDouble(startIndex + 2))
     }
 
-  fun IArguments.getVec3d(startIndex: Int = 0): Vec3d =
+  fun IArguments.getVec3d(startIndex: Int = 0): Vec3 =
     getVec3dNullable(startIndex) ?: throw badArgumentOf(this, startIndex, "number")
 
-  fun IArguments.getVec3dTable(index: Int = 0): Vec3d {
+  fun IArguments.getVec3dTable(index: Int = 0): Vec3 {
     val point = getTable(index)
     return if (point.containsKey("x")) {
-      Vec3d(point.getFiniteDouble("x"), point.getFiniteDouble("y"), point.getFiniteDouble("z"))
+      Vec3(point.getFiniteDouble("x"), point.getFiniteDouble("y"), point.getFiniteDouble("z"))
     } else {
-      Vec3d(point.getFiniteDouble(1.0), point.getFiniteDouble(2.0), point.getFiniteDouble(3.0))
+      Vec3(point.getFiniteDouble(1.0), point.getFiniteDouble(2.0), point.getFiniteDouble(3.0))
     }
   }
 
@@ -82,18 +82,18 @@ object ArgumentExt {
     return value
   }
 
-  fun IArguments.optHand(index: Int): Hand {
+  fun IArguments.optHand(index: Int): InteractionHand {
     return when (val hand = optString(index, "main")!!.lowercase()) {
-      "main", "mainhand" -> Hand.MAIN_HAND
-      "off", "offhand" -> Hand.OFF_HAND
+      "main", "mainhand" -> InteractionHand.MAIN_HAND
+      "off", "offhand" -> InteractionHand.OFF_HAND
       else -> throw LuaException("Unknown hand '$hand', expected 'main' or 'off'")
     }
   }
 
   fun IArguments.getItem(index: Int): Item {
-    val id = Identifier(getString(index))
-    if (!Registries.ITEM.containsId(id)) throw LuaException("Unknown item '$id'")
-    return Registries.ITEM[id]
+    val id = ResourceLocation(getString(index))
+    if (!BuiltInRegistries.ITEM.containsKey(id)) throw LuaException("Unknown item '$id'")
+    return BuiltInRegistries.ITEM[id]
   }
 
   private fun Map<*, *>.getFiniteDouble(key: Any): Double {

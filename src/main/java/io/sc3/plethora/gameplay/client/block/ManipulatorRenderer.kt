@@ -4,28 +4,28 @@ import io.sc3.plethora.api.module.IModuleHandler
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlock
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlockEntity
 import io.sc3.plethora.util.MatrixHelpers
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.render.VertexConsumerProvider
-import net.minecraft.client.render.block.entity.BlockEntityRenderer
-import net.minecraft.client.render.model.json.ModelTransformationMode
-import net.minecraft.client.util.math.MatrixStack
-import net.minecraft.util.math.Direction
-import net.minecraft.util.math.RotationAxis
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
+import net.minecraft.world.item.ItemDisplayContext
+import com.mojang.blaze3d.vertex.PoseStack
+import net.minecraft.core.Direction
+import com.mojang.math.Axis
 
 class ManipulatorRenderer : BlockEntityRenderer<ManipulatorBlockEntity> {
-  private val mc by lazy { MinecraftClient.getInstance() }
+  private val mc by lazy { Minecraft.getInstance() }
   private val itemRenderer by mc::itemRenderer
-  private val missingModel by lazy { mc.bakedModelManager.missingModel }
+  private val missingModel by lazy { mc.modelManager.missingModel }
 
-  override fun render(manipulator: ManipulatorBlockEntity, tickDelta: Float, matrices: MatrixStack,
-                      vertexConsumers: VertexConsumerProvider, light: Int, overlay: Int) {
-    matrices.push()
+  override fun render(manipulator: ManipulatorBlockEntity, tickDelta: Float, matrices: PoseStack,
+                      vertexConsumers: MultiBufferSource, light: Int, overlay: Int) {
+    matrices.pushPose()
 
-    matrices.multiplyPositionMatrix(MatrixHelpers.matrixFor(manipulator.facing))
+    matrices.mulPoseMatrix(MatrixHelpers.matrixFor(manipulator.facing))
     matrices.translate(0.0, ManipulatorBlock.OFFSET, 0.0)
 
     val type = manipulator.manipulatorType
-    val rotation = ((manipulator.world?.time ?: 0) % 360).toFloat() + tickDelta
+    val rotation = ((manipulator.level?.gameTime ?: 0) % 360).toFloat() + tickDelta
 
     val size = type.size()
     val boxes = type.boxesFor(Direction.DOWN)
@@ -36,7 +36,7 @@ class ManipulatorRenderer : BlockEntityRenderer<ManipulatorBlockEntity> {
 
       val box = boxes[i]
 
-      matrices.push()
+      matrices.pushPose()
       matrices.translate(
         (box.minX + box.maxX) / 2.0f,
         type.scale.toDouble(),
@@ -44,7 +44,7 @@ class ManipulatorRenderer : BlockEntityRenderer<ManipulatorBlockEntity> {
       )
 
       // Animated rotation
-      matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((rotation - 90) % 360))
+      matrices.mulPose(Axis.YP.rotationDegrees((rotation - 90) % 360))
 
       val model = if (item is IModuleHandler) {
         item.model.model
@@ -56,14 +56,14 @@ class ManipulatorRenderer : BlockEntityRenderer<ManipulatorBlockEntity> {
       matrices.translate(0.0, -0.2, 0.0) // ItemRenderer already translates by -0.5f, -0.5f, -0.5f
 
       // Be sure to use the NONE mode here, GROUND and other modes imply a default translation and scale
-      itemRenderer.renderItem(stack, ModelTransformationMode.NONE, false, matrices, vertexConsumers, light,
+      itemRenderer.render(stack, ItemDisplayContext.NONE, false, matrices, vertexConsumers, light,
         overlay, model)
 
-      matrices.pop()
+      matrices.popPose()
     }
 
-    matrices.pop()
+    matrices.popPose()
   }
 
-  override fun getRenderDistance() = 32
+  override fun getViewDistance() = 32
 }

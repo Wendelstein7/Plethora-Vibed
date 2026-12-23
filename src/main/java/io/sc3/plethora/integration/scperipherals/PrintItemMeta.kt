@@ -3,7 +3,7 @@ package io.sc3.plethora.integration.scperipherals
 import io.sc3.peripherals.prints.PrintItem
 import io.sc3.peripherals.prints.Shapes
 import io.sc3.plethora.api.meta.ItemStackMetaProvider
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 class PrintItemMeta : ItemStackMetaProvider<PrintItem>(PrintItem::class.java) {
   override fun getMeta(stack: ItemStack, item: PrintItem): Map<String, *> {

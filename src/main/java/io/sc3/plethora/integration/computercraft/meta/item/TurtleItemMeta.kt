@@ -4,7 +4,7 @@ import dan200.computercraft.api.turtle.ITurtleUpgrade
 import dan200.computercraft.api.turtle.TurtleSide
 import dan200.computercraft.shared.turtle.items.TurtleItem
 import io.sc3.plethora.api.meta.ItemStackMetaProvider
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 class TurtleItemMeta : ItemStackMetaProvider<TurtleItem>(TurtleItem::class.java, "turtle") {
   override fun getMeta(stack: ItemStack, item: TurtleItem): Map<String, *> {

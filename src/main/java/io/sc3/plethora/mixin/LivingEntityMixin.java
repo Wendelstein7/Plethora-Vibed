@@ -1,6 +1,6 @@
 package io.sc3.plethora.mixin;
 
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -9,7 +9,7 @@ import io.sc3.plethora.gameplay.PlethoraFakePlayer;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
-    @Inject(method = "canTarget(Lnet/minecraft/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "canAttack(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
     public void shouldContinue(LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
         // Prevent mobs from targeting our fake player
         if (target instanceof PlethoraFakePlayer) {

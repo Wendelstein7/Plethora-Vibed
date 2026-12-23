@@ -1,13 +1,13 @@
 package io.sc3.plethora.util;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -15,47 +15,47 @@ import java.lang.ref.WeakReference;
 import java.util.Objects;
 
 public final class WorldPosition {
-    private final RegistryKey<World> worldKey;
-    private WeakReference<World> world;
-    private final Vec3d pos;
+    private final ResourceKey<Level> worldKey;
+    private WeakReference<Level> world;
+    private final Vec3 pos;
 
-    public WorldPosition(@Nonnull World world, @Nonnull Vec3d pos) {
+    public WorldPosition(@Nonnull Level world, @Nonnull Vec3 pos) {
         Objects.requireNonNull(world, "world cannot be null");
         Objects.requireNonNull(pos, "pos cannot be null");
 
-        worldKey = world.getRegistryKey();
+        worldKey = world.dimension();
         this.world = new WeakReference<>(world);
         this.pos = pos;
     }
 
-    private WorldPosition(RegistryKey<World> worldKey, @Nonnull Vec3d pos) {
+    private WorldPosition(ResourceKey<Level> worldKey, @Nonnull Vec3 pos) {
         this.worldKey = worldKey;
         world = new WeakReference<>(null);
         this.pos = pos;
     }
 
-    public WorldPosition(@Nonnull World world, @Nonnull BlockPos pos) {
+    public WorldPosition(@Nonnull Level world, @Nonnull BlockPos pos) {
         Objects.requireNonNull(world, "world cannot be null");
         Objects.requireNonNull(pos, "pos cannot be null");
 
-        worldKey = world.getRegistryKey();
+        worldKey = world.dimension();
         this.world = new WeakReference<>(world);
-        this.pos = new Vec3d(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        this.pos = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
-    public WorldPosition(@Nonnull World world, double x, double y, double z) {
-        this(world, new Vec3d(x, y, z));
+    public WorldPosition(@Nonnull Level world, double x, double y, double z) {
+        this(world, new Vec3(x, y, z));
     }
 
     @Nullable
-    public World getWorld() {
+    public Level getWorld() {
         return world.get();
     }
 
     @Nullable
-    public World getWorld(MinecraftServer server) {
-        World world = this.world.get();
-        World worldByKey = server.getWorld(worldKey);
+    public Level getWorld(MinecraftServer server) {
+        Level world = this.world.get();
+        Level worldByKey = server.getLevel(worldKey);
 
         if (world == null && worldByKey != null) {
             this.world = new WeakReference<>(world = worldByKey);
@@ -64,17 +64,17 @@ public final class WorldPosition {
         return world;
     }
 
-    public RegistryKey<World> getWorldKey() {
+    public ResourceKey<Level> getWorldKey() {
         return worldKey;
     }
 
     @Nonnull
-    public Vec3d getPos() {
+    public Vec3 getPos() {
         return pos;
     }
 
-    public NbtCompound serializeNbt() {
-        NbtCompound tag = new NbtCompound();
+    public CompoundTag serializeNbt() {
+        CompoundTag tag = new CompoundTag();
         tag.putString("dim", worldKey.toString());
         tag.putDouble("x", pos.x);
         tag.putDouble("y", pos.y);
@@ -82,10 +82,10 @@ public final class WorldPosition {
         return tag;
     }
 
-    public static WorldPosition deserializeNbt(NbtCompound nbt) {
+    public static WorldPosition deserializeNbt(CompoundTag nbt) {
         return new WorldPosition(
-            RegistryKey.of(RegistryKeys.WORLD, new Identifier(nbt.getString("worldKey"))),
-            new Vec3d(nbt.getDouble("x"), nbt.getDouble("y"), nbt.getDouble("z"))
+            ResourceKey.create(Registries.DIMENSION, new ResourceLocation(nbt.getString("worldKey"))),
+            new Vec3(nbt.getDouble("x"), nbt.getDouble("y"), nbt.getDouble("z"))
         );
     }
 }

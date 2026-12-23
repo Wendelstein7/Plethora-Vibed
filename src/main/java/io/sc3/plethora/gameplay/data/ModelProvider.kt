@@ -2,75 +2,83 @@ package io.sc3.plethora.gameplay.data
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider
-import net.minecraft.block.Block
-import net.minecraft.data.client.*
-import net.minecraft.data.client.Models.GENERATED
-import net.minecraft.data.client.TextureKey.*
-import net.minecraft.state.property.Properties.FACING
-import net.minecraft.util.math.Direction
+import net.minecraft.world.level.block.Block
+import net.minecraft.data.models.BlockModelGenerators
+import net.minecraft.data.models.blockstates.Variant
+import net.minecraft.data.models.blockstates.PropertyDispatch
+import net.minecraft.data.models.ItemModelGenerators
+import net.minecraft.data.models.model.ModelTemplate
+import net.minecraft.data.models.ModelProvider
+import net.minecraft.data.models.model.TextureMapping
+import net.minecraft.data.models.blockstates.VariantProperties
+import net.minecraft.data.models.blockstates.MultiVariantGenerator
+import net.minecraft.data.models.model.ModelTemplates.FLAT_ITEM
+import net.minecraft.data.models.model.TextureSlot.*
+import net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING
+import net.minecraft.core.Direction
 import io.sc3.plethora.Plethora.ModId
 import io.sc3.plethora.gameplay.registry.Registration.ModBlocks.*
 import io.sc3.plethora.gameplay.registry.Registration.ModItems
 import java.util.*
 
 class ModelProvider(out: FabricDataOutput) : FabricModelProvider(out) {
-  override fun generateBlockStateModels(gen: BlockStateModelGenerator) {
-    gen.registerSimpleCubeAll(REDSTONE_INTEGRATOR)
+  override fun generateBlockStateModels(gen: BlockModelGenerators) {
+    gen.createTrivialCube(REDSTONE_INTEGRATOR)
 
     registerManipulator(gen, MANIPULATOR_MARK_1, 1)
     registerManipulator(gen, MANIPULATOR_MARK_2, 2)
   }
 
-  override fun generateItemModels(gen: ItemModelGenerator) {
-    gen.register(ModItems.GLASSES_MODULE, GENERATED)
-    gen.register(ModItems.INTROSPECTION_MODULE, GENERATED)
-    gen.register(ModItems.KEYBOARD_MODULE, GENERATED)
-    gen.register(ModItems.KINETIC_MODULE, GENERATED)
+  override fun generateItemModels(gen: ItemModelGenerators) {
+    gen.generateFlatItem(ModItems.GLASSES_MODULE, FLAT_ITEM)
+    gen.generateFlatItem(ModItems.INTROSPECTION_MODULE, FLAT_ITEM)
+    gen.generateFlatItem(ModItems.KEYBOARD_MODULE, FLAT_ITEM)
+    gen.generateFlatItem(ModItems.KINETIC_MODULE, FLAT_ITEM)
     // Laser provided in JSON for custom rotations
-    gen.register(ModItems.SCANNER_MODULE, GENERATED)
-    gen.register(ModItems.SENSOR_MODULE, GENERATED)
-    gen.register(ModItems.NEURAL_CONNECTOR, GENERATED)
-    gen.register(ModItems.NEURAL_INTERFACE, GENERATED)
+    gen.generateFlatItem(ModItems.SCANNER_MODULE, FLAT_ITEM)
+    gen.generateFlatItem(ModItems.SENSOR_MODULE, FLAT_ITEM)
+    gen.generateFlatItem(ModItems.NEURAL_CONNECTOR, FLAT_ITEM)
+    gen.generateFlatItem(ModItems.NEURAL_INTERFACE, FLAT_ITEM)
   }
 
-  private fun registerManipulator(gen: BlockStateModelGenerator, block: Block, mark: Int) {
-    val modelId = manipulatorModel.upload(
+  private fun registerManipulator(gen: BlockModelGenerators, block: Block, mark: Int) {
+    val modelId = manipulatorModel.create(
       block,
-      TextureMap()
+      TextureMapping()
         .put(PARTICLE, ModId("block/manipulator_side"))
         .put(BOTTOM, ModId("block/manipulator_bottom"))
         .put(TOP, ModId("block/manipulator_top$mark"))
         .put(SIDE, ModId("block/manipulator_side")),
-      gen.modelCollector
+      gen.modelOutput
     )
 
     val variants = createDownDefaultFacingVariantMap()
 
-    gen.blockStateCollector.accept(VariantsBlockStateSupplier.create(
+    gen.blockStateOutput.accept(MultiVariantGenerator.multiVariant(
       block,
-      BlockStateVariant.create().put(VariantSettings.MODEL, modelId)
-    ).coordinate(variants))
+      Variant.variant().with(VariantProperties.MODEL, modelId)
+    ).with(variants))
   }
 
-  private fun createDownDefaultFacingVariantMap(): BlockStateVariantMap.SingleProperty<Direction> =
-    BlockStateVariantMap.create(FACING)
-      .register(Direction.DOWN, BlockStateVariant.create())
-      .register(Direction.UP, BlockStateVariant.create()
-        .put(VariantSettings.X, VariantSettings.Rotation.R180))
-      .register(Direction.NORTH, BlockStateVariant.create()
-        .put(VariantSettings.X, VariantSettings.Rotation.R90)
-        .put(VariantSettings.Y, VariantSettings.Rotation.R180))
-      .register(Direction.SOUTH, BlockStateVariant.create()
-        .put(VariantSettings.X, VariantSettings.Rotation.R90))
-      .register(Direction.EAST, BlockStateVariant.create()
-        .put(VariantSettings.X, VariantSettings.Rotation.R90)
-        .put(VariantSettings.Y, VariantSettings.Rotation.R270))
-      .register(Direction.WEST, BlockStateVariant.create()
-        .put(VariantSettings.X, VariantSettings.Rotation.R90)
-        .put(VariantSettings.Y, VariantSettings.Rotation.R90))
+  private fun createDownDefaultFacingVariantMap(): PropertyDispatch.C1<Direction> =
+    PropertyDispatch.property(FACING)
+      .select(Direction.DOWN, Variant.variant())
+      .select(Direction.UP, Variant.variant()
+        .with(VariantProperties.X_ROT, VariantProperties.Rotation.R180))
+      .select(Direction.NORTH, Variant.variant()
+        .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
+        .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180))
+      .select(Direction.SOUTH, Variant.variant()
+        .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90))
+      .select(Direction.EAST, Variant.variant()
+        .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
+        .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R270))
+      .select(Direction.WEST, Variant.variant()
+        .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
+        .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90))
 
   companion object {
-    val manipulatorModel = Model(
+    val manipulatorModel = ModelTemplate(
       Optional.of(ModId("block/manipulator_base")), Optional.empty(),
       PARTICLE, BOTTOM, TOP, SIDE
     )

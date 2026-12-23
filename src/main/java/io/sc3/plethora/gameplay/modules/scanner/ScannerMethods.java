@@ -12,11 +12,11 @@ import io.sc3.plethora.api.module.SubtargetedModuleMethod;
 import io.sc3.plethora.api.reference.BlockReference;
 import io.sc3.plethora.gameplay.modules.RangeInfo;
 import io.sc3.plethora.integration.vanilla.meta.block.BlockStateMeta;
-import net.minecraft.block.BlockState;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -39,7 +39,7 @@ public class ScannerMethods {
     private static FutureMethodResult scan(@Nonnull IUnbakedContext<IModuleContainer> unbaked,
                                            @Nonnull IArguments args) throws LuaException {
         ScannerMethodContext ctx = getContext(unbaked);
-        World world = ctx.loc.getWorld();
+        Level world = ctx.loc.getWorld();
         BlockPos pos = ctx.loc.getPos();
         final int x = pos.getX(), y = pos.getY(), z = pos.getZ();
 
@@ -47,12 +47,12 @@ public class ScannerMethods {
             FutureMethodResult.result(scan(world, x, y, z, ctx.range.getRange())));
     }
 
-    private static List<Map<String, ?>> scan(World world, int x, int y, int z, int radius) {
+    private static List<Map<String, ?>> scan(Level world, int x, int y, int z, int radius) {
         List<Map<String, ?>> result = new ArrayList<>();
         for (int oX = x - radius; oX <= x + radius; oX++) {
             for (int oY = y - radius; oY <= y + radius; oY++) {
                 for (int oZ = z - radius; oZ <= z + radius; oZ++) {
-                    BlockPos subPos = BlockPos.ofFloored(oX, oY, oZ);
+                    BlockPos subPos = BlockPos.containing(oX, oY, oZ);
                     BlockState block = world.getBlockState(subPos);
 
                     HashMap<String, Object> data = new HashMap<>(6);
@@ -60,7 +60,7 @@ public class ScannerMethods {
                     data.put("y", oY - y);
                     data.put("z", oZ - z);
 
-                    Identifier name = Registries.BLOCK.getId(block.getBlock());
+                    ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.getBlock());
                     data.put("name", name.toString());
 
                     BlockStateMeta.fillBasicMeta(data, block);
@@ -88,7 +88,7 @@ public class ScannerMethods {
         int z = assertIntBetween(args, 2, -radius, radius, "Z coordinate out of bounds (%s)");
 
         return FutureMethodResult.result(ctx.context
-            .makeChild(new BlockReference(new WorldLocation(ctx.loc.getWorld(), ctx.loc.getPos().add(x, y, z))))
+            .makeChild(new BlockReference(new WorldLocation(ctx.loc.getWorld(), ctx.loc.getPos().offset(x, y, z))))
             .getMeta());
     }
 

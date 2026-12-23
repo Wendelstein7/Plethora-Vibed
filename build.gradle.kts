@@ -16,7 +16,6 @@ val mavenGroup: String by project
 
 val minecraftVersion: String by project
 val minecraftTargetVersion: String by project
-val yarnMappings: String by project
 val loaderVersion: String by project
 val fabricKotlinVersion: String by project
 val fabricVersion: String by project
@@ -115,7 +114,7 @@ repositories {
 
 dependencies {
   minecraft("com.mojang", "minecraft", minecraftVersion)
-  mappings("net.fabricmc", "yarn", yarnMappings, null, "v2")
+  mappings(loom.officialMojangMappings())
   modImplementation("net.fabricmc", "fabric-loader", loaderVersion)
   modImplementation("net.fabricmc.fabric-api", "fabric-api", fabricVersion) {
     exclude("net.fabricmc.fabric-api", "fabric-gametest-api-v1")

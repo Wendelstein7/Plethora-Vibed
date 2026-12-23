@@ -16,11 +16,11 @@ import io.sc3.plethora.core.AttachableWrapperPeripheral
 import io.sc3.plethora.core.ContextFactory
 import io.sc3.plethora.core.MethodRegistry
 import io.sc3.plethora.gameplay.modules.ModulePeripheral
-import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NbtCompound
+import net.minecraft.world.item.ItemStack
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.MinecraftServer
-import net.minecraft.util.Identifier
-import net.minecraft.util.math.Direction
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.core.Direction
 
 object ManipulatorPeripheral {
   @JvmStatic
@@ -31,7 +31,7 @@ object ManipulatorPeripheral {
     val stackHash = manipulator.stackHash
     val stacks = arrayOfNulls<ItemStack>(size)
 
-    val modules = mutableSetOf<Identifier>()
+    val modules = mutableSetOf<ResourceLocation>()
     val moduleHandlers = mutableSetOf<Pair<IModuleHandler, ItemStack>>()
 
     for (i in 0 until size) {
@@ -50,7 +50,7 @@ object ManipulatorPeripheral {
     }
 
     val container = BasicModuleContainer(modules)
-    val accessMap = mutableMapOf<Identifier, ManipulatorAccess>()
+    val accessMap = mutableMapOf<ResourceLocation, ManipulatorAccess>()
 
     val containerRef = object : ConstantReference<IModuleContainer> {
       override fun get(): IModuleContainer {
@@ -61,7 +61,7 @@ object ManipulatorPeripheral {
         for (i in 0 until size) {
           val oldStack = stacks[i]
           val newStack = manipulator.getStack(i)
-          if (oldStack != null && !ItemStack.areItemsEqual(oldStack, newStack)) {
+          if (oldStack != null && !ItemStack.isSameItem(oldStack, newStack)) {
             val moduleHandler = oldStack.item as IModuleHandler
             throw LuaException("The ${moduleHandler.module} module has been removed")
           }
@@ -81,7 +81,7 @@ object ManipulatorPeripheral {
       .withCostHandler(CostHelpers.getCostHandler(manipulator))
       .withModules(container, containerRef)
       .addContext(ContextKeys.ORIGIN, manipulator, Reference.blockEntity(manipulator))
-      .addContext(ContextKeys.ORIGIN, WorldLocation(manipulator.world!!, manipulator.pos))
+      .addContext(ContextKeys.ORIGIN, WorldLocation(manipulator.level!!, manipulator.blockPos))
 
     for (handler in moduleHandlers) {
       val module = handler.first.module
@@ -94,7 +94,7 @@ object ManipulatorPeripheral {
 
     val paired = MethodRegistry.instance
       .getMethodsPaired(factory.baked)
-    if (paired.left.isEmpty()) return null
+    if (paired.a.isEmpty()) return null
 
     val peripheral = ModulePeripheral(
       "manipulator", manipulator, paired, manipulator.runner,
@@ -111,18 +111,18 @@ object ManipulatorPeripheral {
   ) : IModuleAccess {
     var wrapper: AttachableWrapperPeripheral? = null
     private val location: IWorldLocation
-    private val module: Identifier
+    private val module: ResourceLocation
 
     init {
-      location = WorldLocation(manipulator.world!!, manipulator.pos)
+      location = WorldLocation(manipulator.level!!, manipulator.blockPos)
       this.module = module.module
     }
 
     override fun getOwner(): Any = manipulator
     override fun getLocation(): IWorldLocation = location
     override fun getContainer(): IModuleContainer = container
-    override fun getData(): NbtCompound = manipulator.getModuleData(module)
-    override fun getServer(): MinecraftServer = manipulator.world!!.server!!
+    override fun getData(): CompoundTag = manipulator.getModuleData(module)
+    override fun getServer(): MinecraftServer = manipulator.level!!.server!!
 
     override fun markDataDirty() {
       manipulator.markModuleDataDirty()

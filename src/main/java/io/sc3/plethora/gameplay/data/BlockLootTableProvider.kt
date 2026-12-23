@@ -6,8 +6,8 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider
 
 class BlockLootTableProvider(out: FabricDataOutput) : FabricBlockLootTableProvider(out) {
   override fun generate() {
-    addDrop(ModBlocks.MANIPULATOR_MARK_1)
-    addDrop(ModBlocks.MANIPULATOR_MARK_2)
-    addDrop(ModBlocks.REDSTONE_INTEGRATOR)
+    dropSelf(ModBlocks.MANIPULATOR_MARK_1)
+    dropSelf(ModBlocks.MANIPULATOR_MARK_2)
+    dropSelf(ModBlocks.REDSTONE_INTEGRATOR)
   }
 }

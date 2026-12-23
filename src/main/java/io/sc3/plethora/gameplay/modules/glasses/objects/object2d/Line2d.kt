@@ -11,9 +11,14 @@ import io.sc3.plethora.util.DirtyingProperty
 import io.sc3.plethora.util.Vec2d
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.render.*
-import net.minecraft.network.PacketByteBuf
+import net.minecraft.client.gui.GuiGraphics
+import com.mojang.blaze3d.vertex.BufferUploader
+import net.minecraft.client.renderer.GameRenderer
+import com.mojang.blaze3d.vertex.Tesselator
+import net.minecraft.client.renderer.MultiBufferSource
+import com.mojang.blaze3d.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.DefaultVertexFormat
+import net.minecraft.network.FriendlyByteBuf
 import javax.annotation.Nonnull
 
 class Line2d(
@@ -46,14 +51,14 @@ class Line2d(
   override val vertices: Int
     get() = 2
 
-  override fun writeInitial(@Nonnull buf: PacketByteBuf) {
+  override fun writeInitial(@Nonnull buf: FriendlyByteBuf) {
     super.writeInitial(buf)
     ByteBufUtils.writeVec2d(buf, start)
     ByteBufUtils.writeVec2d(buf, end)
     buf.writeFloat(scale)
   }
 
-  override fun readInitial(@Nonnull buf: PacketByteBuf) {
+  override fun readInitial(@Nonnull buf: FriendlyByteBuf) {
     super.readInitial(buf)
     start = ByteBufUtils.readVec2d(buf)
     end = ByteBufUtils.readVec2d(buf)
@@ -61,28 +66,28 @@ class Line2d(
   }
 
   @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: DrawContext, consumers: VertexConsumerProvider?) {
+  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
     setupFlat()
     RenderSystem.lineWidth(scale)
 
-    val matrices = ctx.matrices
-    val buffer = Tessellator.getInstance().buffer
-    val matrix = matrices.peek().positionMatrix
-    val normal = matrices.peek().normalMatrix
+    val matrices = ctx.pose()
+    val buffer = Tesselator.getInstance().builder
+    val matrix = matrices.last().pose()
+    val normal = matrices.last().normal()
 
-    RenderSystem.setShader(GameRenderer::getRenderTypeLinesProgram)
+    RenderSystem.setShader(GameRenderer::getRendertypeLinesShader)
 
-    buffer.begin(VertexFormat.DrawMode.LINES, VertexFormats.LINES)
+    buffer.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL)
     buffer
       .vertex(matrix, start.x.toFloat(), start.y.toFloat(), 0f)
       .color(red, green, blue, alpha)
-      .normal(normal, 0f, 1f, 0f).next()
+      .normal(normal, 0f, 1f, 0f).endVertex()
     buffer
       .vertex(matrix, end.x.toFloat(), end.y.toFloat(), 0f)
       .color(red, green, blue, alpha)
-      .normal(normal, 0f, 1f, 0f).next()
+      .normal(normal, 0f, 1f, 0f).endVertex()
 
-    BufferRenderer.drawWithGlobalProgram(buffer.end())
+    BufferUploader.drawWithShader(buffer.end())
     RenderSystem.lineWidth(1f)
   }
 }

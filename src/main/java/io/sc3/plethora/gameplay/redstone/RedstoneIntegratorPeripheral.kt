@@ -6,7 +6,7 @@ import dan200.computercraft.api.lua.LuaFunction
 import dan200.computercraft.api.peripheral.IComputerAccess
 import dan200.computercraft.api.peripheral.IPeripheral
 import io.sc3.plethora.api.method.ArgumentExt.assertIntBetween
-import net.minecraft.util.math.Direction
+import net.minecraft.core.Direction
 
 class RedstoneIntegratorPeripheral(private val be: RedstoneIntegratorBlockEntity) : IPeripheral {
   override fun getType() = "redstone_integrator"

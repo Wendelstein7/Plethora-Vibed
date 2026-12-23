@@ -1,7 +1,7 @@
 package io.sc3.plethora.gameplay.modules
 
 import io.sc3.plethora.api.meta.ItemStackMetaProvider
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 object BindableModuleItemMeta : ItemStackMetaProvider<BindableModuleItem>(BindableModuleItem::class.java) {
   override fun getMeta(stack: ItemStack, item: BindableModuleItem) =

@@ -1,7 +1,7 @@
 package io.sc3.plethora.api.vehicle;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.nbt.CompoundTag;
 
 import javax.annotation.Nonnull;
 
@@ -28,7 +28,7 @@ public interface IVehicleAccess {
 	 * @see #markDataDirty()
 	 */
 	@Nonnull
-	NbtCompound getData();
+	CompoundTag getData();
 
 	/**
 	 * Mark the module specific data as dirty

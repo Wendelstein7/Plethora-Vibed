@@ -1,16 +1,16 @@
 package io.sc3.plethora.integration.vanilla.meta.item
 
 import io.sc3.plethora.api.meta.ItemStackMetaProvider
-import net.minecraft.item.ItemStack
-import net.minecraft.item.LingeringPotionItem
-import net.minecraft.item.PotionItem
-import net.minecraft.item.SplashPotionItem
-import net.minecraft.potion.PotionUtil
-import net.minecraft.registry.Registries
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.LingeringPotionItem
+import net.minecraft.world.item.PotionItem
+import net.minecraft.world.item.SplashPotionItem
+import net.minecraft.world.item.alchemy.PotionUtils
+import net.minecraft.core.registries.BuiltInRegistries
 
 object PotionItemMeta : ItemStackMetaProvider<PotionItem>(PotionItem::class.java) {
   override fun getMeta(stack: ItemStack, item: PotionItem): MutableMap<String, *> {
-    val potion = PotionUtil.getPotion(stack)
+    val potion = PotionUtils.getPotion(stack)
 
     val data = mutableMapOf<String, Any>(
       "potionType" to when (item) {
@@ -19,18 +19,18 @@ object PotionItemMeta : ItemStackMetaProvider<PotionItem>(PotionItem::class.java
         else                   -> "normal"
       },
       "splash" to (item is SplashPotionItem),
-      "potion" to Registries.POTION.getId(potion).toString()
+      "potion" to BuiltInRegistries.POTION.getKey(potion).toString()
     )
 
-    val effects = PotionUtil.getPotionEffects(stack)
+    val effects = PotionUtils.getMobEffects(stack)
     if (effects.isNotEmpty()) {
       data["effects"] = effects.map { effect ->
-        val type = effect.effectType
+        val type = effect.effect
         mapOf(
           "duration"  to effect.duration / 20, // ticks!
           "amplifier" to effect.amplifier,
-          "name"      to type.name.string,
-          "instant"   to type.isInstant,
+          "name"      to type.displayName.string,
+          "instant"   to type.isInstantenous,
           "color"     to type.color
         )
       }

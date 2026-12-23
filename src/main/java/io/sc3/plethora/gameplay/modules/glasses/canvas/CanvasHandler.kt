@@ -18,9 +18,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.fabricmc.fabric.api.util.NbtType.COMPOUND
 import net.fabricmc.fabric.api.util.NbtType.NUMBER
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.entity.player.PlayerEntity
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.world.entity.player.Player
 import java.util.concurrent.atomic.AtomicInteger
 
 object CanvasHandler {
@@ -87,14 +87,14 @@ object CanvasHandler {
   }
 
   @Environment(EnvType.CLIENT)
-  fun getCanvas(client: MinecraftClient): CanvasClient? {
-    val player: PlayerEntity? = client.player
+  fun getCanvas(client: Minecraft): CanvasClient? {
+    val player: Player? = client.player
 
     val optStack = NeuralHelpers.getStack(player)
     if (optStack.isEmpty) return null
     val stack = optStack.get()
 
-    val nbt = stack.nbt
+    val nbt = stack.tag
     if (nbt == null || !nbt.contains(MODULE_DATA, COMPOUND)) return null
 
     val modules = nbt.getCompound(MODULE_DATA)
@@ -108,11 +108,11 @@ object CanvasHandler {
   }
 
   @JvmStatic
-  fun render2DOverlay(client: MinecraftClient, ctx: DrawContext) {
+  fun render2DOverlay(client: Minecraft, ctx: GuiGraphics) {
     val canvas = getCanvas(client) ?: return
 
     // If we've no text renderer then we're probably not quite ready yet
-    if (client.textRenderer == null) return
+    if (client.font == null) return
 
     RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)
 
@@ -121,12 +121,12 @@ object CanvasHandler {
     RenderSystem.setShaderFogEnd(2000.0f)
     RenderSystem.setShaderFogColor(0.0f, 0.0f, 0.0f, 0.0f)
 
-    val matrices = ctx.matrices
-    matrices.push()
+    val matrices = ctx.pose()
+    matrices.pushPose()
 
     // The hotbar renders at -90 (see InGameGui#renderHotbar)
     matrices.translate(0.0, 0.0, -200.0)
-    matrices.scale(client.window.scaledWidth.toFloat() / WIDTH, client.window.scaledHeight.toFloat() / HEIGHT, 1f)
+    matrices.scale(client.window.guiScaledWidth.toFloat() / WIDTH, client.window.guiScaledHeight.toFloat() / HEIGHT, 1f)
 
     synchronized(canvas) {
       canvas.getChildren(ID_2D)?.let {
@@ -143,13 +143,13 @@ object CanvasHandler {
     RenderSystem.setShaderFogEnd(currentFog)
     RenderSystem.setShaderFogColor(currentFogColor[0], currentFogColor[1], currentFogColor[2], currentFogColor[3])
 
-    matrices.pop()
+    matrices.popPose()
   }
 
   private fun onWorldRender(ctx: WorldRenderContext) {
-    val mc = MinecraftClient.getInstance()
+    val mc = Minecraft.getInstance()
     val canvas = getCanvas(mc) ?: return
-    val drawContext = DrawContext(mc, ctx.matrixStack(), mc.bufferBuilders.entityVertexConsumers) // TODO(1.20.1): correct?
+    val drawContext = GuiGraphics(mc, ctx.matrixStack(), mc.renderBuffers().bufferSource()) // TODO(1.20.1): correct?
 
     synchronized(canvas) {
       canvas.getChildren(ID_3D)?.let {

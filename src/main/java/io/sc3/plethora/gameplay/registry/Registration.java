@@ -48,24 +48,29 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.MapColor;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.enums.Instrument;
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.damage.DamageType;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.*;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,15 +81,15 @@ import static io.sc3.library.networking.ScLibraryPacketKt.registerServerReceiver
 import static io.sc3.plethora.Plethora.log;
 import static io.sc3.plethora.Plethora.modId;
 import static io.sc3.plethora.gameplay.registry.Registration.ModItems.PLETHORA_ITEM_GROUP;
-import static net.minecraft.registry.Registries.*;
+import static net.minecraft.core.registries.BuiltInRegistries.*;
 
 public final class Registration {
   private static final List<Item> items = new ArrayList<>();
 
   public static final EntityType<LaserEntity> LASER_ENTITY = Registry.register(
-    Registries.ENTITY_TYPE,
-    new Identifier(Plethora.modId, "laser"),
-    FabricEntityTypeBuilder.<LaserEntity>create(SpawnGroup.MISC, LaserEntity::new)
+    BuiltInRegistries.ENTITY_TYPE,
+    new ResourceLocation(Plethora.modId, "laser"),
+    FabricEntityTypeBuilder.<LaserEntity>create(MobCategory.MISC, LaserEntity::new)
       .dimensions(EntityDimensions.fixed(0.25F, 0.25F))
       .trackRangeBlocks(4).trackedUpdateRate(10)
       .forceTrackedVelocityUpdates(true)
@@ -92,10 +97,10 @@ public final class Registration {
   );
 
   public static void init() {
-    Registry.register(Registries.ITEM_GROUP, PLETHORA_ITEM_GROUP, FabricItemGroup.builder()
-      .displayName(Text.translatable("itemGroup." + modId + ".main"))
+    Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, PLETHORA_ITEM_GROUP, FabricItemGroup.builder()
+      .title(Component.translatable("itemGroup." + modId + ".main"))
       .icon(() -> new ItemStack(ModItems.NEURAL_CONNECTOR))
-      .entries((enabledFeatures, entries) -> items.forEach(entries::add))
+      .displayItems((enabledFeatures, entries) -> items.forEach(entries::accept))
       .build());
 
     // Similar to how CC behaves - touch each static class to force the static initializers to run.
@@ -110,9 +115,9 @@ public final class Registration {
     };
     log.trace("oh no:" + (o[0] != null ? "yes" : "NullPointerException")); // lig was here
 
-    Registry.register(Registries.SCREEN_HANDLER, new Identifier(Plethora.modId, "neural_interface"),
+    Registry.register(BuiltInRegistries.MENU, new ResourceLocation(Plethora.modId, "neural_interface"),
       ModScreens.NEURAL_INTERFACE_HANDLER_TYPE);
-    Registry.register(Registries.SCREEN_HANDLER, new Identifier(Plethora.modId, "keyboard"),
+    Registry.register(BuiltInRegistries.MENU, new ResourceLocation(Plethora.modId, "keyboard"),
       ModScreens.KEYBOARD_HANDLER_TYPE);
 
     PlethoraEvents.REGISTER.register(api -> {
@@ -159,15 +164,15 @@ public final class Registration {
     RecipeHandlers.registerSerializers();
   }
 
-  public static void bootstrapDamageTypes(Registerable<DamageType> damageTypeRegisterable) {
+  public static void bootstrapDamageTypes(BootstapContext<DamageType> damageTypeRegisterable) {
     damageTypeRegisterable.register(ModDamageSources.LASER, new DamageType("plethora.laser", 0.1f));
   }
 
   public static final class ModItems {
     public static final NeuralConnectorItem NEURAL_CONNECTOR =
-      register("neural_connector", new NeuralConnectorItem(properties().maxCount(1)));
+      register("neural_connector", new NeuralConnectorItem(properties().stacksTo(1)));
     public static final NeuralInterfaceItem NEURAL_INTERFACE =
-      register("neural_interface", new NeuralInterfaceItem(properties().maxCount(1)));
+      register("neural_interface", new NeuralInterfaceItem(properties().stacksTo(1)));
 
     public static final GlassesModuleItem GLASSES_MODULE = registerModule("glasses", GlassesModuleItem::new);
     public static final IntrospectionModuleItem INTROSPECTION_MODULE = registerModule("introspection", IntrospectionModuleItem::new);
@@ -181,48 +186,48 @@ public final class Registration {
     public static final BlockItem MANIPULATOR_MARK_2 = ofBlock(ModBlocks.MANIPULATOR_MARK_2, BlockItem::new);
     public static final BlockItem REDSTONE_INTEGRATOR = ofBlock(ModBlocks.REDSTONE_INTEGRATOR, BlockItem::new);
 
-    public static final RegistryKey<ItemGroup> PLETHORA_ITEM_GROUP =
-      RegistryKey.of(RegistryKeys.ITEM_GROUP, new Identifier(Plethora.modId, "main"));
+    public static final ResourceKey<CreativeModeTab> PLETHORA_ITEM_GROUP =
+      ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation(Plethora.modId, "main"));
 
-    private static Item.Settings properties() {
-      return new Item.Settings();
+    private static Item.Properties properties() {
+      return new Item.Properties();
     }
 
-    private static <B extends Block, I extends Item> I ofBlock(B parent, BiFunction<B, Item.Settings, I> supplier) {
-      var item = Registry.register(ITEM, BLOCK.getId(parent), supplier.apply(parent, properties()));
+    private static <B extends Block, I extends Item> I ofBlock(B parent, BiFunction<B, Item.Properties, I> supplier) {
+      var item = Registry.register(ITEM, BLOCK.getKey(parent), supplier.apply(parent, properties()));
       items.add(item);
       return item;
     }
 
     private static <T extends Item> T register(String id, T item) {
-      var i = Registry.register(ITEM, new Identifier(Plethora.modId, id), item);
+      var i = Registry.register(ITEM, new ResourceLocation(Plethora.modId, id), item);
       items.add(i);
       return i;
     }
 
-    private static <T extends Item> T registerModule(String id, Function<Item.Settings, T> itemCtor) {
-      return register("module_" + id, itemCtor.apply(properties().maxCount(16)));
+    private static <T extends Item> T registerModule(String id, Function<Item.Properties, T> itemCtor) {
+      return register("module_" + id, itemCtor.apply(properties().stacksTo(16)));
     }
   }
 
   public static class ModBlocks {
     public static final Block MANIPULATOR_MARK_1 = register("manipulator_mark_1",
-      new ManipulatorBlock(properties().nonOpaque(), ManipulatorType.MARK_1));
+      new ManipulatorBlock(properties().noOcclusion(), ManipulatorType.MARK_1));
     public static final Block MANIPULATOR_MARK_2 = register("manipulator_mark_2",
-      new ManipulatorBlock(properties().nonOpaque(), ManipulatorType.MARK_2));
+      new ManipulatorBlock(properties().noOcclusion(), ManipulatorType.MARK_2));
     public static final Block REDSTONE_INTEGRATOR = register("redstone_integrator",
       new RedstoneIntegratorBlock(properties()));
 
     private static <T extends Block> T register(String id, T value) {
-      return Registry.register(BLOCK, new Identifier(Plethora.modId, id), value);
+      return Registry.register(BLOCK, new ResourceLocation(Plethora.modId, id), value);
     }
 
-    private static Block.Settings properties() {
-      return Block.Settings.create()
-        .mapColor(MapColor.STONE_GRAY)
-        .instrument(Instrument.BASEDRUM)
+    private static BlockBehaviour.Properties properties() {
+      return BlockBehaviour.Properties.of()
+        .mapColor(MapColor.STONE)
+        .instrument(NoteBlockInstrument.BASEDRUM)
         .strength(2.0F)
-        .requiresTool();
+        .requiresCorrectToolForDrops();
     }
   }
 
@@ -242,7 +247,7 @@ public final class Registration {
     private static <T extends BlockEntity> BlockEntityType<T> ofBlock(Block block, String id,
                                       BiFunction<BlockPos, BlockState, T> factory) {
       BlockEntityType<T> blockEntityType = FabricBlockEntityTypeBuilder.create(factory::apply, block).build();
-      return Registry.register(BLOCK_ENTITY_TYPE, new Identifier(Plethora.modId, id), blockEntityType);
+      return Registry.register(BLOCK_ENTITY_TYPE, new ResourceLocation(Plethora.modId, id), blockEntityType);
     }
   }
 
@@ -256,42 +261,42 @@ public final class Registration {
   }
 
   public static final class ModTurtleUpgradeSerialisers {
-    private static <T extends TurtleUpgradeSerialiser<?>> T register(Identifier name, T serialiser) {
+    private static <T extends TurtleUpgradeSerialiser<?>> T register(ResourceLocation name, T serialiser) {
       @SuppressWarnings("unchecked")
-      var registry = (Registry<? super TurtleUpgradeSerialiser<?>>) REGISTRIES.get(TurtleUpgradeSerialiser.registryId().getValue());
+      var registry = (Registry<? super TurtleUpgradeSerialiser<?>>) REGISTRY.get(TurtleUpgradeSerialiser.registryId().location());
       if (registry == null) throw new IllegalStateException("ComputerCraft has not initialised yet?");
       Registry.register(registry, name, serialiser);
       return serialiser;
     }
 
     public static final TurtleUpgradeSerialiser<TurtleUpgradeModule> MODULE = register(
-      new Identifier(Plethora.modId, "module"),
+      new ResourceLocation(Plethora.modId, "module"),
       TurtleUpgradeSerialiser.simpleWithCustomItem((id, item) ->
-        new TurtleUpgradeModule(item, (IModuleHandler) item.getItem(), item.getTranslationKey() + ".adjective"))
+        new TurtleUpgradeModule(item, (IModuleHandler) item.getItem(), item.getDescriptionId() + ".adjective"))
     );
 
     public static final TurtleUpgradeSerialiser<KineticTurtleUpgrade> KINETIC_AUGMENT = register(
       ModItems.KINETIC_MODULE.getModule(),
       TurtleUpgradeSerialiser.simpleWithCustomItem((id, item) ->
-        new KineticTurtleUpgrade(item, ModItems.KINETIC_MODULE, item.getTranslationKey() + ".adjective"))
+        new KineticTurtleUpgrade(item, ModItems.KINETIC_MODULE, item.getDescriptionId() + ".adjective"))
     );
   }
 
   public static final class ModPocketUpgradeSerialisers {
-    private static <T extends PocketUpgradeSerialiser<?>> T register(Identifier name, T serialiser) {
+    private static <T extends PocketUpgradeSerialiser<?>> T register(ResourceLocation name, T serialiser) {
       @SuppressWarnings("unchecked")
-      var registry = (Registry<? super PocketUpgradeSerialiser<?>>) REGISTRIES.get(PocketUpgradeSerialiser.registryId().getValue());
+      var registry = (Registry<? super PocketUpgradeSerialiser<?>>) REGISTRY.get(PocketUpgradeSerialiser.registryId().location());
       if (registry == null) throw new IllegalStateException("ComputerCraft has not initialised yet?");
       Registry.register(registry, name, serialiser);
       return serialiser;
     }
 
     public static final PocketUpgradeSerialiser<PocketUpgradeModule> MODULE = register(
-      new Identifier(Plethora.modId, "module"),
+      new ResourceLocation(Plethora.modId, "module"),
       PocketUpgradeSerialiser.simpleWithCustomItem((id, item) -> {
         log.info("Registering pocket module {} with crafting item {}", id, item);
         if (item.getItem() instanceof IModuleHandler handler) {
-          return new PocketUpgradeModule(item, handler, item.getTranslationKey() + ".adjective");
+          return new PocketUpgradeModule(item, handler, item.getDescriptionId() + ".adjective");
         } else if (item.isEmpty()) {
           throw new IllegalArgumentException("Cannot register a pocket module (id: " + id + ") with an empty item!");
         } else {
@@ -302,7 +307,7 @@ public final class Registration {
   }
 
   public static final class ModDamageSources {
-    public static final RegistryKey<DamageType> LASER = RegistryKey.of(RegistryKeys.DAMAGE_TYPE,
-      new Identifier(Plethora.modId, "laser"));
+    public static final ResourceKey<DamageType> LASER = ResourceKey.create(Registries.DAMAGE_TYPE,
+      new ResourceLocation(Plethora.modId, "laser"));
   }
 }

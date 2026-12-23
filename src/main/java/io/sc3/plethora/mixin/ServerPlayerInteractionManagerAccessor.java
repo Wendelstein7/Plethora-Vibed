@@ -1,16 +1,16 @@
 package io.sc3.plethora.mixin;
 
-import net.minecraft.server.network.ServerPlayerInteractionManager;
+import net.minecraft.server.level.ServerPlayerGameMode;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(ServerPlayerInteractionManager.class)
+@Mixin(ServerPlayerGameMode.class)
 public interface ServerPlayerInteractionManagerAccessor {
-    @Accessor
+    @Accessor("isDestroyingBlock")
     void setMining(boolean mining);
 
-    @Accessor
+    @Accessor("lastSentState")
     int getBlockBreakingProgress();
-    @Accessor
+    @Accessor("lastSentState")
     void setBlockBreakingProgress(int progress);
 }

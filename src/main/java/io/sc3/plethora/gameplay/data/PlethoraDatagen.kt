@@ -4,8 +4,8 @@ import io.sc3.plethora.gameplay.data.recipes.RecipeGenerator
 import io.sc3.plethora.gameplay.registry.Registration
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator
-import net.minecraft.registry.RegistryBuilder
-import net.minecraft.registry.RegistryKeys
+import net.minecraft.core.RegistrySetBuilder
+import net.minecraft.core.registries.Registries
 import org.slf4j.LoggerFactory
 
 object PlethoraDatagen : DataGeneratorEntrypoint {
@@ -27,7 +27,7 @@ object PlethoraDatagen : DataGeneratorEntrypoint {
     pack.addProvider { out, _ -> RecipeGenerator(out) }
   }
 
-  override fun buildRegistry(registryBuilder: RegistryBuilder) {
-    registryBuilder.addRegistry(RegistryKeys.DAMAGE_TYPE, Registration::bootstrapDamageTypes)
+  override fun buildRegistry(registryBuilder: RegistrySetBuilder) {
+    registryBuilder.add(Registries.DAMAGE_TYPE, Registration::bootstrapDamageTypes)
   }
 }

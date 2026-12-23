@@ -4,8 +4,8 @@ import dev.emi.trinkets.api.TrinketsApi
 import io.sc3.plethora.api.meta.BaseMetaProvider
 import io.sc3.plethora.api.method.ContextHelpers
 import io.sc3.plethora.api.method.IPartialContext
-import net.minecraft.entity.EquipmentSlot
-import net.minecraft.entity.LivingEntity
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.LivingEntity
 
 /**
  * A basic provider for living entities
@@ -28,28 +28,28 @@ object LivingEntityMeta : BaseMetaProvider<LivingEntity>() {
         "heldItem"     to context.wrappedStack(EquipmentSlot.MAINHAND),
         "offhandItem"  to context.wrappedStack(EquipmentSlot.OFFHAND),
 
-        "potionEffects" to activeStatusEffects.keys.map { it.name.string }.toList(),
+        "potionEffects" to activeEffectsMap.keys.map { it.displayName.string }.toList(),
         "absorption"    to absorptionAmount,
         "health"        to health,
         "maxHealth"     to maxHealth,
 
-        "isAirborne"     to !isOnGround,
+        "isAirborne"     to !onGround(),
         "isBurning"      to isOnFire,
         "isAlive"        to isAlive,
-        "isInWater"      to isTouchingWater,
-        "isOnLadder"     to isClimbing,
+        "isInWater"      to isInWater,
+        "isOnLadder"     to onClimbable(),
         "isSleeping"     to isSleeping,
-        "isRiding"       to hasVehicle(),
-        "isSneaking"     to isSneaking,
+        "isRiding"       to isPassenger(),
+        "isSneaking"     to isShiftKeyDown,
         "isSprinting"    to isSprinting,
-        "isWet"          to isWet,
+        "isWet"          to isInWaterRainOrBubble,
         "isChild"        to isBaby,
-        "isDead"         to isDead,
+        "isDead"         to isDeadOrDying,
         "isElytraFlying" to isFallFlying,
       )
     }
   }
 
   private fun IPartialContext<LivingEntity>.wrappedStack(slot: EquipmentSlot) =
-    ContextHelpers.wrapStack(this, target.getEquippedStack(slot))
+    ContextHelpers.wrapStack(this, target.getItemBySlot(slot))
 }
