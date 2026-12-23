@@ -9,10 +9,13 @@ import net.minecraft.world.Container
 abstract class LivingEntityInventoryWrapper<T : LivingEntity>(
   private val entityReference: IReference<T>
 ) {
+  /** The owner of this inventory. Throws a [LuaException] if they're not there. */
+  val entity: T
+    get() = entityReference.get()
+
   val safeInv: Container?
     get() {
       val inv = try {
-        val entity = entityReference.get()
         provideInventory(entity)
       } catch (e: Exception) {
         if (e !is LuaException) {

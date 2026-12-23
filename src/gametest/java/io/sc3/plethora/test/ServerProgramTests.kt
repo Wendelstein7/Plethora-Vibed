@@ -231,6 +231,59 @@ class ServerProgramTests {
     succeedAfter(script)
   }
 
+  @GameTest(maxTicks = 400)
+  fun offlineOwner(helper: GameTestHelper) = helper.offlineOwner(false)
+
+  /** The manipulator is loaded before its owner joins, such as after restarting a server. */
+  @GameTest(maxTicks = 400)
+  fun ownerJoinsLater(helper: GameTestHelper) = helper.offlineOwner(true)
+
+  private fun GameTestHelper.offlineOwner(joinsLater: Boolean) {
+    var player = addPlayer(Vec3(6.5, 1.0, 6.5))
+    val profile = player.gameProfile
+    player.inventory.setItem(0, ItemStack(Items.COBBLESTONE, 5))
+    player.inventory.setItem(1, ItemStack(Items.BREAD))
+    if (joinsLater) removePlayer(player)
+
+    val module = ItemStack(ModItems.INTROSPECTION_MODULE)
+    module.set(ModDataComponents.BOUND_PLAYER, BoundPlayer.of(profile))
+    placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_2, listOf(module, ItemStack(ModItems.SENSOR_MODULE)))
+    setBlock(COMPUTER.above(), Blocks.CHEST)
+    val chest = getBlockEntity(COMPUTER.above(), ChestBlockEntity::class.java)
+    chest.setItem(0, ItemStack(Items.DIRT, 3))
+
+    val script = placeComputer(COMPUTER, "local id, joinsLater = '${profile.id}', $joinsLater\n${script("offline_owner")}")
+    onSignal(script, "join") { player = join(profile, player) }
+    onSignal(script, "leave") { removePlayer(player) }
+    onSignal(script, "rejoin") { player = join(profile, player) }
+    succeedAfter(script) {
+      checkEquals(2, chest.count(Items.COBBLESTONE), "Cobblestone in chest")
+      checkEquals(3, chest.count(Items.DIRT), "Dirt in chest")
+      checkEquals(2, player.inventory.count(Items.COBBLESTONE), "Cobblestone")
+      checkEquals(0, player.inventory.count(Items.BREAD), "Bread")
+      removePlayer(player)
+    }
+  }
+
+  /** Lasers are fired by the wearer, rather than by the player who another module is bound to. */
+  @GameTest(maxTicks = 300)
+  fun boundModuleWithLaser(helper: GameTestHelper) = with(helper) {
+    placeFloor()
+    val other = addPlayer(Vec3(6.5, 1.0, 2.5))
+    val module = ItemStack(ModItems.INTROSPECTION_MODULE)
+    module.set(ModDataComponents.BOUND_PLAYER, BoundPlayer.of(other.gameProfile))
+    for (x in listOf(2, 6)) setBlock(BlockPos(x, 2, 6), Blocks.STONE)
+
+    val run = wear(
+      """peripheral.wrap("back").fire(0, 0, 2) sleep(0.5)""", 5 to ItemStack(ModItems.LASER_MODULE), 6 to module
+    )
+    succeedAfter(run) {
+      assertBlockPresent(Blocks.AIR, BlockPos(2, 2, 6))
+      assertBlockPresent(Blocks.STONE, BlockPos(6, 2, 6))
+      removePlayer(other)
+    }
+  }
+
   /** Add a player to the server, with the items that they had when they left. */
   private fun GameTestHelper.join(profile: GameProfile, previous: ServerPlayer?): ServerPlayer {
     val cookie = CommonListenerCookie.createInitial(profile, false)
