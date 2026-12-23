@@ -53,6 +53,18 @@ class LaserTests {
     }
   }
 
+  /** Animals run away when hit by a laser, rather than just standing there. */
+  @GameTest(maxTicks = 200)
+  fun scaresAnimals(helper: GameTestHelper) = with(helper) {
+    placeFloor()
+    val cow = spawn(EntityTypes.COW, TARGET)
+    val start = cow.position()
+    succeedAfter(fire(0.5)) {
+      check(cow.health < cow.maxHealth, "Cow was not hit")
+      check(cow.position().distanceTo(start) > 2, "Cow did not flee")
+    }
+  }
+
   /** Calls which are still in progress when the peripheral is removed should fail, rather than wait forever. */
   @GameTest(maxTicks = 200)
   fun removedDuringCall(helper: GameTestHelper) = with(helper) {

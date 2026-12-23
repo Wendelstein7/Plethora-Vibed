@@ -5,6 +5,7 @@ import io.sc3.plethora.gameplay.PlethoraBlockTags.BLOCK_SCANNER_ORES
 import io.sc3.plethora.gameplay.client.render.Flare
 import io.sc3.plethora.gameplay.client.render.FlareColor
 import io.sc3.plethora.gameplay.modules.LevelableModuleItem
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.NETHERITE_SCRAP_ORES
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
@@ -43,7 +44,8 @@ object ScannerOverlayRenderer {
 
     for (blockPos in BlockPos.betweenClosed(pos.offset(-range, -range, -range), pos.offset(range, range, range))) {
       val state = level.getBlockState(blockPos)
-      if (!state.isAir && state.`is`(BLOCK_SCANNER_ORES)) {
+      // Ancient debris is part of the common ores tag nowadays. It has never been shown, so don't give it away now.
+      if (!state.isAir && state.`is`(BLOCK_SCANNER_ORES) && !state.`is`(NETHERITE_SCRAP_ORES)) {
         scanResults.add(BlockResult(Vec3.atCenterOf(blockPos), getFlareColorByBlock(state.block)))
       }
     }

@@ -10,31 +10,15 @@ import dan200.computercraft.shared.util.NonNegativeId
 import eu.pb4.trinkets.api.TrinketSlotAccess
 import eu.pb4.trinkets.api.callback.TrinketCallback
 import io.sc3.plethora.gameplay.BaseItem
-import net.minecraft.ChatFormatting.GRAY
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponents.CUSTOM_NAME
 import net.minecraft.network.chat.Component
-import net.minecraft.network.chat.Component.translatable
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.TooltipFlag
-import net.minecraft.world.item.component.TooltipDisplay
-import java.util.function.Consumer
 
 class NeuralInterfaceItem(settings: Properties) : BaseItem("neuralInterface", settings), IMedia, TrinketCallback {
-  @Deprecated("Deprecated in Java")
-  override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay,
-                               tooltip: Consumer<Component>, flag: TooltipFlag) {
-    @Suppress("DEPRECATION")
-    super.appendHoverText(stack, context, display, tooltip, flag)
-
-    if (flag.isAdvanced) {
-      val id = getComputerID(stack)
-      if (id >= 0) tooltip.accept(translatable("gui.plethora.tooltip.computer_id", id).withStyle(GRAY))
-    }
-  }
-
   override fun getLabel(registries: HolderLookup.Provider, stack: ItemStack): String? =
     DataComponentUtil.getCustomName(stack)
 
@@ -80,7 +64,13 @@ class NeuralInterfaceItem(settings: Properties) : BaseItem("neuralInterface", se
     // Sync and update peripherals
     if (neural.update(entity, stack)) dirty = true
 
-    if (dirty) slot.inventory().setChanged()
+    if (dirty) {
+      slot.inventory().setChanged()
+
+      // Players are normally only sent changes to the screen they have open. The client needs to know which canvas to
+      // draw though, so update the player's own inventory as well.
+      if (entity is ServerPlayer && entity.containerMenu !== entity.inventoryMenu) entity.inventoryMenu.broadcastChanges()
+    }
   }
 
   companion object {

@@ -16,5 +16,6 @@ class DamageTypeTagProvider(
   override fun addTags(registries: HolderLookup.Provider) {
     builder(DamageTypeTags.IS_PROJECTILE).add(Registration.ModDamageSources.LASER)
     builder(DamageTypeTags.IS_FIRE).add(Registration.ModDamageSources.LASER)
+    builder(DamageTypeTags.PANIC_CAUSES).add(Registration.ModDamageSources.LASER) // Makes animals flee
   }
 }

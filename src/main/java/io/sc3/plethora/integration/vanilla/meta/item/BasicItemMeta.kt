@@ -2,13 +2,20 @@ package io.sc3.plethora.integration.vanilla.meta.item
 
 import io.sc3.plethora.api.meta.BasicMetaProvider
 import net.minecraft.network.chat.contents.TranslatableContents
+import net.minecraft.world.item.CompassItem
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.PotionItem
+import net.minecraft.world.item.ShieldItem
+import net.minecraft.world.item.TippedArrowItem
 
 object BasicItemMeta : BasicMetaProvider<ItemStack>() {
   override fun getMeta(target: ItemStack): Map<String, *> {
     if (target.isEmpty) return emptyMap<String, Any>()
-    // Use the name rather than the item's ID, as this includes the type for potions and tipped arrows.
-    val key = (target.itemName.contents as? TranslatableContents)?.key ?: target.item.descriptionId
-    return mapOf("rawName" to key)
+    // Some items have a different name for each of their variants, such as the type of a potion.
+    val name = when (target.item) {
+      is PotionItem, is TippedArrowItem, is ShieldItem, is CompassItem -> target.itemName.contents as? TranslatableContents
+      else -> null
+    }
+    return mapOf("rawName" to (name?.key ?: target.item.descriptionId))
   }
 }

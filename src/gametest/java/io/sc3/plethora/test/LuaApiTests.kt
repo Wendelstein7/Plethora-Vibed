@@ -62,6 +62,8 @@ class LuaApiTests {
         "{id:[I;110787060,1156138790,-1514210135,238594805],name:\"Notch\"}]",
       "unbound" to "plethora:module_introspection",
       "arrow" to "tipped_arrow[potion_contents={potion:\"poison\"}]",
+      "blue_shield" to "shield[base_color=\"blue\"]",
+      "compass" to "compass[lodestone_tracker={}]",
       "named" to "golden_sword[custom_name=\"Excalibur\"]",
     )
 

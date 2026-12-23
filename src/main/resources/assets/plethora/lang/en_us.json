@@ -56,7 +56,6 @@
   "entity.plethora.plethora:laser.name": "A Frickin' laser",
   "entity.plethora:laser.name": "A Frickin' laser",
 
-  "gui.plethora.tooltip.computer_id": "Computer ID: %s",
   "gui.plethora.tooltip.more_info": "(Hold %s for more information)",
 
   "gui.plethora.neuralInterface.title": "Neural interface",

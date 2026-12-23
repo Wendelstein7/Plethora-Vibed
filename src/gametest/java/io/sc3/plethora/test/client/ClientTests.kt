@@ -8,6 +8,7 @@ import eu.pb4.trinkets.api.TrinketsApi
 import io.sc3.plethora.Plethora
 import io.sc3.plethora.gameplay.client.gui.NeuralInterfaceScreen
 import io.sc3.plethora.gameplay.client.gui.ViewSwapButton
+import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClientHandler
 import io.sc3.plethora.gameplay.neural.NeuralComputerHandler
 import io.sc3.plethora.gameplay.neural.NeuralHelpers
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceInventory
@@ -219,6 +220,18 @@ class ClientTests : FabricClientGameTest {
         button.onPress(KeyEvent(InputConstants.KEY_RETURN, InputConstants.KEY_RETURN, 0))
       }
       screenshot("screen_neural_modules")
+
+      // The canvas gets a new ID when the modules change, which the client has to know about even with a screen open.
+      fun canvasId() = context.computeOnClient<Int?, RuntimeException> { CanvasClientHandler.getCanvas(it.player!!)?.id }
+      val oldId = canvasId()
+      onPlayer {
+        val inventory = NeuralInterfaceInventory(NeuralHelpers.getStack(it).get(), it.registryAccess())
+        inventory.setItem(NeuralHelpers.PERIPHERAL_SIZE + 2, ItemStack.EMPTY)
+      }
+      context.waitTicks(5)
+      val newId = canvasId()
+      check(newId != null && newId != oldId) { "Canvas is not visible after removing a module: was $oldId, now $newId" }
+
       context.runOnClient<RuntimeException> { it.player!!.closeContainer() }
       context.waitTicks(5)
     }
@@ -354,7 +367,9 @@ class ClientTests : FabricClientGameTest {
         canvas(488, 40, 0xFF0000, "husk to our right", tolerance = 60)
         canvas(472, 24, 0x00FF00, "cow in front of us", tolerance = 60)
       }
-      command("kill @e[type=husk]")
+      command("gamemode spectator @a")
+      screenshot("radar_spectator") { canvas(488, 40, 0xFF0000, "husk to our right, as a spectator", tolerance = 60) }
+      command("gamemode creative @a", "kill @e[type=husk]")
       screenshot("radar_killed", settle = 30)
       stage("stop")
     }

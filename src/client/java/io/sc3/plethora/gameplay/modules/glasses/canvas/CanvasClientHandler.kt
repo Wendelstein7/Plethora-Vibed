@@ -45,7 +45,8 @@ object CanvasClientHandler {
 
     ClientPlayConnectionEvents.DISCONNECT.register { _, mc -> mc.execute(canvases::clear) }
 
-    HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, ModId("canvas")) { graphics, _ ->
+    // Below the crosshair, and unlike the hotbar this is visible to spectators as well.
+    HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, ModId("canvas")) { graphics, _ ->
       extractHud(graphics)
     }
   }
