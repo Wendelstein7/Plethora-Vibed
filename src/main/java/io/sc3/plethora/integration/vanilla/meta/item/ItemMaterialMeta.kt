@@ -6,7 +6,9 @@ import net.minecraft.tags.ItemTags
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
 
-object ItemMaterialMeta : BasicMetaProvider<ItemStack>() {
+object ItemMaterialMeta : BasicMetaProvider<ItemStack>(
+  description = "Provides the material of tools and armour."
+) {
   /** The items which repair a tool are the only trace of its material. */
   private val toolMaterials = mapOf(
     ItemTags.WOODEN_TOOL_MATERIALS    to "wood",

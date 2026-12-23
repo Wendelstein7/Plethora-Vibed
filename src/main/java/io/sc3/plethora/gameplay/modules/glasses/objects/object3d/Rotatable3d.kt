@@ -15,14 +15,16 @@ interface Rotatable3d {
 
   companion object {
     val GET_ROTATION = BasicMethod.of(
-      "getRotation", "function():nil|number, number, number -- Get the rotation for this object, or nil if it faces the player.",
+      "getRotation", "function():number|nil, number|nil, number|nil -- Get the rotation of this object in degrees, " +
+                       "or nil if it always faces the player.",
       { unbaked, _ -> getRotation(unbaked) }, false
     )
     private fun getRotation(unbaked: IUnbakedContext<Rotatable3d>) =
       safeFromTarget(unbaked).rotation.toResult()
 
     val SET_ROTATION = BasicMethod.of(
-      "setRotation", "function([x:number, y:number, z:number]) -- Set the rotation for this object, passing nothing if it should face the player.",
+      "setRotation", "function([x:number, y:number, z:number]) -- Set the rotation of this object in degrees. " +
+                       "Without arguments it always faces the player.",
       { unbaked, args -> setRotation(unbaked, args) }, false
     )
     private fun setRotation(unbaked: IUnbakedContext<Rotatable3d>, args: IArguments): FutureMethodResult {

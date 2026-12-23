@@ -34,7 +34,7 @@ public class KineticMethods {
 
     public static final SubtargetedModuleMethod<LivingEntity> LAUNCH = SubtargetedModuleMethod.of(
         "launch", KINETIC_M, LivingEntity.class,
-        "function(yaw:number, pitch:number, power:number) -- Launch the entity in a set direction",
+        "function(yaw:number, pitch:number, power:number) -- Launch yourself in a direction.",
         KineticMethods::launch
     );
     private static FutureMethodResult launch(@Nonnull IUnbakedContext<IModuleContainer> unbaked,

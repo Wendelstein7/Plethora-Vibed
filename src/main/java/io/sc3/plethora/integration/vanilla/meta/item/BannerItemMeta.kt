@@ -8,7 +8,10 @@ import net.minecraft.world.item.BannerItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.entity.BannerPatternLayers
 
-object BannerItemMeta : ItemStackMetaProvider<BannerItem>(BannerItem::class.java) {
+object BannerItemMeta : ItemStackMetaProvider<BannerItem>(
+  BannerItem::class.java,
+  description = "Provides the patterns on a banner."
+) {
   /** Minecraft used to have short IDs for its patterns. Continue to expose them, so programs do not have to change. */
   private val shortIds = mapOf(
     "base" to "b",

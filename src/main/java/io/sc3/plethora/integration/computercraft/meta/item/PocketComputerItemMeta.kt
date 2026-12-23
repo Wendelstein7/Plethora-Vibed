@@ -6,7 +6,10 @@ import io.sc3.plethora.api.meta.ItemStackMetaProvider
 import net.minecraft.core.component.DataComponents.DYED_COLOR
 import net.minecraft.world.item.ItemStack
 
-class PocketComputerItemMeta : ItemStackMetaProvider<PocketComputerItem>(PocketComputerItem::class.java, "pocket") {
+class PocketComputerItemMeta : ItemStackMetaProvider<PocketComputerItem>(
+  PocketComputerItem::class.java, "pocket",
+  description = "Provides the colour and upgrades of a pocket computer."
+) {
   override fun getMeta(stack: ItemStack, item: PocketComputerItem): Map<String, *> {
     val out: MutableMap<String, Any?> = HashMap()
 

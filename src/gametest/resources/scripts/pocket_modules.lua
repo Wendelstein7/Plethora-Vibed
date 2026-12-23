@@ -22,7 +22,13 @@ kinetic.launch(0, -90, 1)
 
 local sensor = equip("sensor")
 local seen = false
-for _, entity in pairs(sensor.sense()) do seen = seen or entity.name == "test-mock-player" end
+for _, entity in pairs(sensor.sense()) do
+  if entity.name == "test-mock-player" then
+    seen = true
+    -- Positions are those of eyes, but a pocket computer measures from the feet
+    assert(entity.y > 1.5 and entity.y < 1.7, "eyes are at " .. entity.y)
+  end
+end
 expect(seen, true, "sees the player")
 
 local scanner = equip("scanner")

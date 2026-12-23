@@ -10,7 +10,9 @@ import net.minecraft.world.entity.LivingEntity
 /**
  * A basic provider for living entities
  */
-object LivingEntityMeta : BaseMetaProvider<LivingEntity>() {
+object LivingEntityMeta : BaseMetaProvider<LivingEntity>(
+  description = "Provides the health, equipment and condition of mobs and players."
+) {
   override fun getMeta(context: IPartialContext<LivingEntity>): Map<String, *> {
     return with (context.target) {
       mapOf(

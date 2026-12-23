@@ -49,7 +49,7 @@ class Rectangle2d(
 
   companion object {
     val GET_SIZE = BasicMethod.of(
-      "getSize", "function():number, number -- Get the size of this rectangle.",
+      "getSize", "function():number, number -- Get the width and height of this rectangle.",
       { unbaked, _ -> getSize(unbaked) }, false
     )
     private fun getSize(unbaked: IUnbakedContext<Rectangle2d>): FutureMethodResult {
@@ -58,7 +58,7 @@ class Rectangle2d(
     }
 
     val SET_SIZE = BasicMethod.of(
-      "setSize", "function(number, number) -- Set the size of this rectangle.",
+      "setSize", "function(width:number, height:number) -- Set the size of this rectangle.",
       { unbaked, args -> setSize(unbaked, args) }, false
     )
     private fun setSize(unbaked: IUnbakedContext<Rectangle2d>, args: IArguments): FutureMethodResult {

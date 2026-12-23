@@ -17,7 +17,7 @@ interface ItemObject {
 
   companion object {
     val GET_ITEM = BasicMethod.of(
-      "getItem", "function():string -- Get the item for this object.",
+      "getItem", "function():string -- Get the name of the item which is shown.",
       { unbaked, _ -> getItem(unbaked) }, false
     )
     private fun getItem(unbaked: IUnbakedContext<ItemObject>): FutureMethodResult {
@@ -27,7 +27,7 @@ interface ItemObject {
     }
 
     val SET_ITEM = BasicMethod.of(
-      "setItem", "function(string) -- Set the item for this object.",
+      "setItem", "function(item:string) -- Set the item to show.",
       { unbaked, args -> setItem(unbaked, args) }, false
     )
     private fun setItem(unbaked: IUnbakedContext<ItemObject>, args: IArguments): FutureMethodResult {

@@ -29,7 +29,7 @@ object LaserMethods {
 
   val FIRE = SubtargetedModuleMethod.of(
     "fire", PlethoraModules.LASER_M, IWorldLocation::class.java,
-    "function(yaw:number, pitch:number, potency:number) -- Fire a laser in a set direction",
+    "function(yaw:number, pitch:number, potency:number) -- Fire a laser in a direction.",
     ::fire
   )
   private fun fire(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {

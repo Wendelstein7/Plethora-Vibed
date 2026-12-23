@@ -1,0 +1,130 @@
+---
+title: Overlay glasses
+description: Draw on your screen and in the world.
+---
+
+# Overlay glasses
+
+With [overlay glasses](../reference/glasses.md) in your [neural interface](../guide/neural-interface.md), programs can draw on your
+screen and in the world. Only you can see it.
+
+![A list of ores on the screen, and boxes around ores in the world](../public/images/ore_xray.png)
+
+## On your screen
+
+The [2D canvas](../reference/canvas-2d.md) is 512 wide and 288 high, no matter the size of your screen. The position 0, 0 is at
+the top left.
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+canvas.clear()
+
+canvas.addRectangle(10, 10, 104, 14, 0x000000A0)
+local bar = canvas.addRectangle(12, 12, 50, 10, 0xFF3030FF)
+local text = canvas.addText({ 14, 13 }, "Half full")
+```
+
+Every method that adds something returns an **object**. Keep it to change it later, which is much better than clearing
+the canvas and drawing everything again:
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+canvas.clear()
+local clock = canvas.addText({ 10, 10 }, "")
+
+while true do
+  clock.setText(textutils.formatTime(os.time(), true))
+  sleep(0.5)
+end
+```
+
+## Colours
+
+Colours are a single number: `0xRRGGBBAA`. It has two hexadecimal digits each for red, green, blue and alpha.
+
+| Colour | Number |
+| --- | --- |
+| Red | `0xFF0000FF` |
+| Green | `0x00FF00FF` |
+| White | `0xFFFFFFFF` |
+| Half transparent black | `0x00000080` |
+
+::: warning Don't forget the alpha
+`0xFF0000` is not red. Without the last two digits everything shifts, and you get `0x00FF0000`: an invisible green.
+:::
+
+## Groups
+
+Put things that belong together in a [group](../reference/canvas-2d.md#canvas2daddgroup). Positions in a group are relative to
+it, so you can move all of it at once:
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+local window = canvas.addGroup({ 380, 20 })
+window.addRectangle(0, 0, 120, 30, 0x202020C0)
+window.addItem({ 4, 7 }, "minecraft:clock")
+window.addText({ 26, 11 }, "My window")
+window.setPosition(380, 200)
+```
+
+## In the world
+
+The [3D canvas](../reference/canvas-3d.md) works with **origins**. An origin stays at a fixed place in the world, and
+everything you add to it is relative to that place. Sizes are in blocks.
+
+```lua
+local canvas = peripheral.wrap("back").canvas3d()
+canvas.clear()
+
+-- An origin at your eyes, and a box two blocks to the south of it
+local origin = canvas.create()
+local box = origin.addBox(-0.5, -0.5, 2, 1, 1, 1, 0x00FFFF60)
+```
+
+### Seeing through walls
+
+Objects are normally hidden by the blocks in front of them. Turn that off with
+[`setDepthTested`](../reference/canvas-3d.md#setdepthtested):
+
+```lua
+local origin = peripheral.wrap("back").canvas3d().create()
+local box = origin.addBox(0, 0, 5)
+box.setDepthTested(false)
+```
+
+### Marking blocks
+
+A scanner gives positions relative to the block your eyes are in, while an origin is exactly at your eyes. Subtract where
+you are within that block, which you get from [`getMetaOwner`](../reference/introspection.md#getmetaowner):
+
+```lua
+local ni = peripheral.wrap("back")
+local origin = ni.canvas3d().create()
+
+local eyes = ni.getMetaOwner().withinBlock
+origin.recenter(-eyes.x, -eyes.y, -eyes.z)
+
+for _, block in ipairs(ni.scan()) do
+  if block.name == "minecraft:chest" then
+    local box = origin.addBox(block.x, block.y, block.z, 0xFFAA0060)
+    box.setDepthTested(false)
+  end
+end
+```
+
+### Text in the world
+
+Add a [frame](../reference/canvas-3d.md#frame3d) to use the objects of the 2D canvas in the world. A frame always faces you,
+unless you set a rotation.
+
+```lua
+local origin = peripheral.wrap("back").canvas3d().create()
+local frame = origin.addFrame({ 0, 1, 4 })
+frame.addText({ 0, 0 }, "Hello world", 0xFFFFFFFF, 3)
+```
+
+## Good to know
+
+- Changing objects does not take a tick, so you can change hundreds of them at once. You see the result in the next tick.
+- Clear the canvas when your program starts, because it still has everything from the last time.
+- Each frame in the world needs some video memory. Dozens are fine, but thousands are not.

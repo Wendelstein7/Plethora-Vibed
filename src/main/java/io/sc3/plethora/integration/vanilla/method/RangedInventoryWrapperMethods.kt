@@ -20,7 +20,7 @@ import java.util.concurrent.Callable
 
 object RangedInventoryWrapperMethods {
   val CONSUME = BasicMethod.of(
-    "consume", "function(slot:number):boolean -- Consume an item from the given slot in the inventory",
+    "consume", "function(slot:integer):boolean -- Eat or drink an item. Returns whether this is possible.",
     ::consume
   )
   private fun consume(unbaked: IUnbakedContext<RangedInventoryWrapper<Player>>, args: IArguments): FutureMethodResult {
@@ -46,7 +46,8 @@ object RangedInventoryWrapperMethods {
   }
 
   val DROP = BasicMethod.of(
-    "drop", "function(slot:number, [limit:number, [direction:string]]):number -- Drop an item on the ground",
+    "drop", "function(slot:integer[, limit:integer[, direction:string]]):integer -- Drop an item on the ground. " +
+              "Returns the number of items dropped.",
     ::drop
   )
   private fun drop(unbaked: IUnbakedContext<RangedInventoryWrapper<Player>>, args: IArguments): FutureMethodResult {

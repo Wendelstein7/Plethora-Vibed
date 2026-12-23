@@ -137,12 +137,19 @@ stages.keys = function()
   test.put("keys", table.concat(out, "|"))
 end
 
--- Programs which keep running in the background. These are files which return a function, to be called repeatedly.
-local update
-for _, name in ipairs { "ore_xray", "radar", "status_hud" } do
-  stages[name] = function() update = dofile("/" .. name .. ".lua") update() end
+-- Programs which keep running in the background
+local program
+for _, name in ipairs { "ore_xray", "radar", "status_hud", "jetpack" } do
+  stages[name] = function()
+    program = name
+    sleep(1)
+  end
 end
-stages.stop = function(ni) update = nil stages.clear(ni) end
+stages.stop = function(ni)
+  program = nil
+  sleep(0.1)
+  stages.clear(ni)
+end
 
 test.put("ready", true)
 parallel.waitForAny(function()
@@ -153,10 +160,12 @@ parallel.waitForAny(function()
   end
 end, function()
   while true do
-    local current = update
+    local current = program
     if current then
-      local ok, err = pcall(current)
-      if not ok and update == current then error(err, 0) end -- Ignore errors if we were stopped halfway through
+      parallel.waitForAny(
+        function() dofile("/" .. current .. ".lua") end,
+        function() while program == current do sleep(0) end end
+      )
     end
     sleep(0)
   end

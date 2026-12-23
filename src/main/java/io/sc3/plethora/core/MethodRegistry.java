@@ -63,6 +63,12 @@ public final class MethodRegistry implements IMethodRegistry {
     ConfigLoader.INSTANCE.saveConfig(Plethora.config);
 	}
 
+	/** Get all registered methods, no matter what they target. This is used to generate our documentation. */
+	@Nonnull
+	public List<RegisteredMethod<?>> getAll() {
+		return Collections.unmodifiableList(all);
+	}
+
 	@Nonnull
 	@SuppressWarnings("unchecked")
 	public <T> List<RegisteredMethod<T>> getMethods(@Nonnull IPartialContext<T> context) {

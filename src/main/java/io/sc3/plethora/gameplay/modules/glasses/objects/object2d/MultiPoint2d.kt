@@ -19,7 +19,7 @@ interface MultiPoint2d {
 
   companion object {
     val GET_POINT = BasicMethod.of(
-      "getPoint", "function(idx:int):number, number -- Get the specified vertex of this object.",
+      "getPoint", "function(index:integer):number, number -- Get the position of one of the points.",
       { unbaked, args -> getPoint(unbaked, args) }, false
     )
     private fun getPoint(unbaked: IUnbakedContext<MultiPoint2d>, args: IArguments): FutureMethodResult {
@@ -30,7 +30,7 @@ interface MultiPoint2d {
     }
 
     val SET_POINT = BasicMethod.of(
-      "setPoint", "function(idx:int, x:number, y:number) -- Set the specified vertex of this object.",
+      "setPoint", "function(index:integer, x:number, y:number) -- Move one of the points.",
       { unbaked, args -> setPoint(unbaked, args) }, false
     )
     private fun setPoint(unbaked: IUnbakedContext<MultiPoint2d>, args: IArguments): FutureMethodResult {

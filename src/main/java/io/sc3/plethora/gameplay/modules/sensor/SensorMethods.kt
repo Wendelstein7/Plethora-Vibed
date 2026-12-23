@@ -24,7 +24,7 @@ import java.util.*
 object SensorMethods {
   val SENSE = SubtargetedModuleMethod.of(
     "sense", SENSOR_M, IWorldLocation::class.java,
-    "function():table -- Scan for entities in the vicinity",
+    "function():ScannedEntity[] -- Get all entities nearby.",
     ::sense
   )
   private fun sense(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
@@ -47,7 +47,7 @@ object SensorMethods {
 
   val GET_META_BY_ID = SubtargetedModuleMethod.of(
     "getMetaByID", SENSOR_M, IWorldLocation::class.java,
-    "function(id:string):table|nil -- Find a nearby entity by UUID",
+    "function(id:string):EntityMeta|nil -- Get metadata about a nearby entity, by its UUID.",
     ::getMetaById
   )
   private fun getMetaById(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
@@ -71,7 +71,7 @@ object SensorMethods {
 
   val GET_META_BY_NAME = SubtargetedModuleMethod.of(
     "getMetaByName", SENSOR_M, IWorldLocation::class.java,
-    "function(name:string):table|nil -- Find a nearby entity by name",
+    "function(name:string):EntityMeta|nil -- Get metadata about a nearby entity, by its name.",
     ::getMetaByName
   )
   private fun getMetaByName(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {

@@ -5,7 +5,9 @@ import io.sc3.plethora.api.meta.BasicMetaProvider
 import io.sc3.plethora.util.ServerRegistries
 import net.minecraft.world.item.ItemStack
 
-class MediaItemMeta : BasicMetaProvider<ItemStack>() {
+class MediaItemMeta : BasicMetaProvider<ItemStack>(
+  description = "Provides the label of disks, and the song on a music disc."
+) {
   override fun getMeta(target: ItemStack): Map<String, *> {
 
     val media = MediaLookup.get().find(target, null)  ?: return emptyMap<String, String>()

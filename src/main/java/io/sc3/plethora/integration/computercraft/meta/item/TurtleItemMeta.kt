@@ -7,7 +7,10 @@ import io.sc3.plethora.api.meta.ItemStackMetaProvider
 import net.minecraft.core.component.DataComponents.DYED_COLOR
 import net.minecraft.world.item.ItemStack
 
-class TurtleItemMeta : ItemStackMetaProvider<TurtleItem>(TurtleItem::class.java, "turtle") {
+class TurtleItemMeta : ItemStackMetaProvider<TurtleItem>(
+  TurtleItem::class.java, "turtle",
+  description = "Provides the fuel, colour and upgrades of a turtle."
+) {
   override fun getMeta(stack: ItemStack, item: TurtleItem): Map<String, *> {
     val out: MutableMap<String, Any?> = HashMap()
 

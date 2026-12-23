@@ -17,7 +17,8 @@ import io.sc3.plethora.gameplay.modules.glasses.objects.object2d.Text2d.Companio
 
 object Canvas2dMethods {
   val ADD_RECTANGLE = BasicMethod.of(
-    "addRectangle", "function(x:number, y:number, width:number, height:number[, colour:number]):table -- Create a new rectangle.",
+    "addRectangle", "function(x:number, y:number, width:number, height:number[, colour:integer]):Rectangle2d -- " +
+                      "Create a new rectangle.",
     { unbaked, args -> addRectangle(unbaked, args) }, false
   )
   private fun addRectangle(unbaked: IUnbakedContext<Group2d>, args: IArguments): FutureMethodResult {
@@ -39,7 +40,8 @@ object Canvas2dMethods {
   }
 
   val ADD_LINE = BasicMethod.of(
-    "addLine", "function(start:table, end:table[, color:number][, thickness:number]):table -- Create a new line.",
+    "addLine", "function(start:table, finish:table[, colour:integer[, thickness:number]]):Line2d -- Create a new " +
+                 "line.",
     { unbaked, args -> addLine(unbaked, args) }, false
   )
   private fun addLine(unbaked: IUnbakedContext<Group2d>, args: IArguments): FutureMethodResult {
@@ -63,7 +65,8 @@ object Canvas2dMethods {
   }
 
   val ADD_DOT = BasicMethod.of(
-    "addDot", "function(position:table[, color:number][, size:number]):table -- Create a new dot.",
+    "addDot", "function(position:table[, colour:integer[, size:number]]):Dot2d -- Create a new dot, which is a " +
+                "square centred on its position.",
     { unbaked, args -> addDot(unbaked, args) }, false
   )
   private fun addDot(unbaked: IUnbakedContext<Group2d>, args: IArguments): FutureMethodResult {
@@ -85,7 +88,8 @@ object Canvas2dMethods {
   }
 
   val ADD_TEXT = BasicMethod.of(
-    "addText", "function(position:table, contents:string[, colour:number[, size:number]]):table -- Create a new text object.",
+    "addText", "function(position:table, contents:string[, colour:integer[, size:number]]):Text2d -- Create a new " +
+                 "text object.",
     { unbaked, args -> addText(unbaked, args) }, false
   )
   private fun addText(unbaked: IUnbakedContext<Group2d>, args: IArguments): FutureMethodResult {
@@ -109,7 +113,8 @@ object Canvas2dMethods {
   }
 
   val ADD_TRIANGLE = BasicMethod.of(
-    "addTriangle", "function(p1:table, p2:table, p3:table[, colour:number]):table -- Create a new triangle, composed of three points.",
+    "addTriangle", "function(p1:table, p2:table, p3:table[, colour:integer]):Triangle2d -- Create a new triangle, " +
+                     "composed of three points.",
     { unbaked, args -> addTriangle(unbaked, args) }, false
   )
   private fun addTriangle(unbaked: IUnbakedContext<Group2d>, args: IArguments): FutureMethodResult {
@@ -133,7 +138,8 @@ object Canvas2dMethods {
   }
 
   val ADD_POLYGON = BasicMethod.of(
-    "addPolygon", "function(points...:table[, color:number]):table -- Create a new polygon, composed of many points.",
+    "addPolygon", "function(points...:table[, colour:integer]):Polygon2d -- Create a new polygon, composed of many " +
+                    "points.",
     { unbaked, args -> addPolygon(unbaked, args) }, false
   )
   private fun addPolygon(unbaked: IUnbakedContext<Group2d>, args: IArguments): FutureMethodResult {
@@ -151,7 +157,8 @@ object Canvas2dMethods {
   }
 
   val ADD_LINES = BasicMethod.of(
-    "addLines", "function(points...:table[, color:number[, thickness:number]]):table -- Create a new line loop, composed of many points.",
+    "addLines", "function(points...:table[, colour:integer[, thickness:number]]):Lines2d -- Create lines between " +
+                  "many points, and back to the first one.",
     { unbaked, args -> addLines(unbaked, args) }, false
   )
   private fun addLines(unbaked: IUnbakedContext<Group2d>, args: IArguments): FutureMethodResult {
@@ -170,7 +177,7 @@ object Canvas2dMethods {
   }
 
   val ADD_ITEM = BasicMethod.of(
-    "addItem", "function(position:table, contents:string[, scale:number]):table -- Create an item icon.",
+    "addItem", "function(position:table, item:string[, scale:number]):Item2d -- Create a new item icon.",
     { unbaked, args -> addItem(unbaked, args) }, false
   )
   private fun addItem(unbaked: IUnbakedContext<Group2d>, args: IArguments): FutureMethodResult {
@@ -192,7 +199,7 @@ object Canvas2dMethods {
   }
 
   val ADD_GROUP = BasicMethod.of(
-    "addGroup", "function(position:table):table -- Create a new object group.",
+    "addGroup", "function(position:table):Group2d -- Create a new group, which moves everything in it.",
     { unbaked, args -> addGroup(unbaked, args) }, false
   )
   private fun addGroup(unbaked: IUnbakedContext<Group2d>, args: IArguments): FutureMethodResult {
@@ -210,7 +217,7 @@ object Canvas2dMethods {
   }
 
   val GET_SIZE = BasicMethod.of(
-    "getSize", "function():number, number -- Get the size of this canvas.",
+    "getSize", "function():integer, integer -- Get the width and height of this canvas.",
     { unbaked, _ -> getSize(unbaked) }, false
   )
   private fun getSize(unbaked: IUnbakedContext<Frame2d>): FutureMethodResult {

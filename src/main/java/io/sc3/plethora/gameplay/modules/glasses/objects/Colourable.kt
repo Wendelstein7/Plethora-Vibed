@@ -16,7 +16,7 @@ interface Colourable {
 
   companion object {
     val GET_COLOUR = BasicMethod.of(
-      "getColour", "function():number -- Get the colour for this object.",
+      "getColour", "function():integer -- Get the colour of this object.",
       { unbaked, _ -> getColour(unbaked) }, false
     )
     val GET_COLOR = BasicMethod.alias(GET_COLOUR, "getColor")
@@ -24,7 +24,8 @@ interface Colourable {
       FutureMethodResult.result(safeFromTarget(unbaked).colour.toLong() and 0xFFFFFFFFL)
 
     val SET_COLOUR = BasicMethod.of(
-      "setColour", "function(colour|r:int, [g:int, b:int], [alpha:int]):number -- Set the colour for this object.",
+      "setColour", "function(colour:integer) or function(r:integer, g:integer, b:integer[, alpha:integer]) -- Set " +
+                     "the colour of this object.",
       { unbaked, args -> setColour(unbaked, args) }, false
     )
     val SET_COLOR = BasicMethod.alias(SET_COLOUR, "setColor")
@@ -50,14 +51,15 @@ interface Colourable {
     }
 
     val GET_ALPHA = BasicMethod.of(
-      "getAlpha", "function():number -- Get the alpha for this object.",
+      "getAlpha", "function():integer -- Get the alpha (opacity) of this object.",
       { unbaked, _ -> getAlpha(unbaked) }, false
     )
     private fun getAlpha(unbaked: IUnbakedContext<Colourable>) =
       FutureMethodResult.result(safeFromTarget(unbaked).colour and 0xFF)
 
     val SET_ALPHA = BasicMethod.of(
-      "setAlpha", "function(alpha:number):number -- Set the alpha for this object.",
+      "setAlpha", "function(alpha:integer) -- Set the alpha (opacity) of this object, leaving the rest of its " +
+                    "colour as it is.",
       { unbaked, args -> setAlpha(unbaked, args) }, false
     )
     private fun setAlpha(unbaked: IUnbakedContext<Colourable>, args: IArguments): FutureMethodResult {

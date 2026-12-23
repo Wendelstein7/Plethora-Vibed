@@ -1,0 +1,41 @@
+/* The orange of a manipulator */
+:root {
+  --vp-c-brand-1: #b8460b;
+  --vp-c-brand-2: #cf5410;
+  --vp-c-brand-3: #c74d0c;
+  --vp-c-brand-soft: rgba(224, 98, 24, 0.14);
+}
+
+.dark {
+  --vp-c-brand-1: #ff9a5c;
+  --vp-c-brand-2: #f08040;
+  --vp-c-brand-3: #c74d0c;
+}
+
+/* Screenshots should not become blurry */
+.VPImage,
+.vp-doc img {
+  border-radius: 8px;
+}
+
+.VPHero .image-src {
+  max-width: 100%;
+}
+
+/* Keep the title clear of the picture */
+@media (min-width: 960px) {
+  .VPHero.has-image .text {
+    font-size: 44px;
+    line-height: 52px;
+  }
+
+  .VPHero.has-image .image {
+    margin-left: 32px;
+  }
+}
+
+/* Wrap long lines, so the end of a signature is not hidden */
+.vp-doc [class*="language-"] code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

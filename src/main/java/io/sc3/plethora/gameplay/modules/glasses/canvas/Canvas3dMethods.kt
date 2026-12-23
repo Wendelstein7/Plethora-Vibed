@@ -19,7 +19,8 @@ import net.minecraft.world.phys.Vec3
 
 object Canvas3dMethods {
   val CREATE = BasicMethod.of(
-    "create", "function([offsetX: number, offsetY: number, offsetZ: number]) -- Create a new 3D canvas centred relative to the current position.",
+    "create", "function([offset:table]):Origin3d -- Create a new origin to put 3D objects in, relative to your " +
+                "current position.",
     { unbaked, args -> create(unbaked, args) }, false
   )
   private fun create(unbaked: IUnbakedContext<Origin3d>, args: IArguments): FutureMethodResult {
@@ -38,7 +39,7 @@ object Canvas3dMethods {
   }
 
   val ADD_FRAME = BasicMethod.of(
-    "addFrame", "function(function(position:table):table -- Create a new frame to put 2D objects in.",
+    "addFrame", "function(position:table):Frame3d -- Create a new frame, which shows 2D objects in the world.",
     { unbaked, args -> addFrame(unbaked, args) }, false
   )
   private fun addFrame(unbaked: IUnbakedContext<Group3d>, args: IArguments): FutureMethodResult {
@@ -56,7 +57,8 @@ object Canvas3dMethods {
   }
 
   val ADD_BOX = BasicMethod.of(
-    "addBox", "function(function(x:number, y:number, z:number[, width:number, height:number, depth:number][, color:number]):table -- Create a new box.",
+    "addBox", "function(x:number, y:number, z:number[, width:number, height:number, depth:number][, " +
+                "colour:integer]):Box3d -- Create a new box.",
     { unbaked, args -> addBox(unbaked, args) }, false
   )
   private fun addBox(unbaked: IUnbakedContext<Group3d>, args: IArguments): FutureMethodResult {
@@ -80,7 +82,7 @@ object Canvas3dMethods {
   // TODO: addLine
 
   val ADD_ITEM = BasicMethod.of(
-    "addItem", "function(position:table, contents:string[, scale:number]):table -- Create an item model.",
+    "addItem", "function(position:table, item:string[, scale:number]):Item3d -- Create a new item model.",
     { unbaked, args -> addItem(unbaked, args) }, false
   )
   private fun addItem(unbaked: IUnbakedContext<Group3d>, args: IArguments): FutureMethodResult {

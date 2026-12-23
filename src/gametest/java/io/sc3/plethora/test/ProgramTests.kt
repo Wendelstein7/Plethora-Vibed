@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.RedstoneLampBlock
 import net.minecraft.world.level.block.entity.ChestBlockEntity
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 
-/** Runs complete programs, which use Plethora in the same way as players would. */
+/** Runs complete programs, which use Plethora in the same way as players would. This includes those in `docs/examples`. */
 class ProgramTests {
   @GameTest(maxTicks = 1200)
   fun oreMiner(helper: GameTestHelper) = with(helper) {
@@ -144,6 +144,69 @@ class ProgramTests {
       checkEquals(setOf("press", "opened", "closed", "dust"), seen, "Steps")
       // The event contains the name of the integrator
       check(script.values["event"] != "nil", "Event has no name")
+    }
+  }
+
+  @GameTest(maxTicks = 600)
+  fun exampleTurret(helper: GameTestHelper) = with(helper) {
+    placeFloor()
+    placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_2, ModItems.SENSOR_MODULE, ModItems.LASER_MODULE)
+    val cow = spawnWithNoFreeWill(EntityTypes.COW, BlockPos(6, 1, 2))
+    spawnWithNoFreeWill(EntityTypes.HUSK, BlockPos(2, 1, 6))
+
+    placeComputer(COMPUTER, script("examples/turret"))
+    succeedWhen {
+      assertEntityNotPresent(EntityTypes.HUSK)
+      checkEquals(cow.maxHealth, cow.health, "Cow's health")
+    }
+  }
+
+  @GameTest(maxTicks = 300)
+  fun exampleAutoEat(helper: GameTestHelper) = with(helper) {
+    val run = wear(
+      script("examples/auto_eat"), 5 to ItemStack(ModItems.INTROSPECTION_MODULE), 6 to ItemStack(ModItems.SENSOR_MODULE)
+    )
+    val player = run.first.player
+    player.foodData.foodLevel = 11
+    player.inventory.setItem(3, ItemStack(Items.CARROT, 3))
+    player.inventory.setItem(7, ItemStack(Items.COOKED_BEEF, 2))
+
+    // Steak restores 8, after which a carrot (3) would be a waste
+    runAfterDelay(100) {
+      checkEquals(19, player.foodData.foodLevel, "Food level")
+      checkEquals(1, player.inventory.countItem(Items.COOKED_BEEF), "Steak")
+      checkEquals(3, player.inventory.countItem(Items.CARROT), "Carrots")
+      run.first.remove()
+      succeed()
+    }
+  }
+
+  @GameTest(maxTicks = 400)
+  fun exampleSensorDoor(helper: GameTestHelper) = with(helper) {
+    placeFloor()
+    val door = COMPUTER.north()
+    setBlock(COMPUTER, ModBlocks.REDSTONE_INTEGRATOR)
+    setBlock(door, Blocks.REDSTONE_LAMP)
+    placeManipulator(BlockPos(3, 1, 2), ModBlocks.MANIPULATOR_MARK_1, ModItems.SENSOR_MODULE)
+
+    val player = makeMockServerPlayerInLevel()
+    player.setGameMode(GameType.SURVIVAL)
+    fun move(z: Double) = player.snapTo(absoluteVec(net.minecraft.world.phys.Vec3(3.5, 1.0, z)), 0f, 0f)
+    move(7.9)
+    placeComputer(MANIPULATOR, script("examples/sensor_door").replace("Steve", player.gameProfile.name()))
+
+    runAfterDelay(60) {
+      assertBlockProperty(door, RedstoneLampBlock.LIT, false)
+      move(4.5)
+    }
+    runAfterDelay(100) {
+      assertBlockProperty(door, RedstoneLampBlock.LIT, true)
+      move(7.9)
+    }
+    runAfterDelay(140) {
+      assertBlockProperty(door, RedstoneLampBlock.LIT, false)
+      level.server.playerList.remove(player)
+      succeed()
     }
   }
 

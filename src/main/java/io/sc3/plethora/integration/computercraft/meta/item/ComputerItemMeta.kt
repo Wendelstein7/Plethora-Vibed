@@ -7,7 +7,9 @@ import io.sc3.plethora.api.meta.BasicMetaProvider
 import io.sc3.plethora.gameplay.registry.Registration.ModItems
 import net.minecraft.world.item.ItemStack
 
-class ComputerItemMeta : BasicMetaProvider<ItemStack>() {
+class ComputerItemMeta : BasicMetaProvider<ItemStack>(
+  description = "Provides the ID, label and family of computers, turtles, pocket computers and neural interfaces."
+) {
   override fun getMeta(target: ItemStack): Map<String, *> {
     val item = target.item
     val id = NonNegativeId.getId(target.get(ModRegistry.DataComponents.COMPUTER_ID.get()))

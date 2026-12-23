@@ -15,14 +15,14 @@ interface Scalable {
 
   companion object {
     val GET_SCALE = BasicMethod.of(
-      "getScale", "function():number -- Get the scale for this object.",
+      "getScale", "function():number -- Get the scale of this object, or the thickness of a line.",
       { unbaked, _ -> getScale(unbaked) }, false
     )
     private fun getScale(unbaked: IUnbakedContext<Scalable>?) =
       FutureMethodResult.result(safeFromTarget(unbaked).scale)
 
     val SET_SCALE = BasicMethod.of(
-      "setScale", "function(number) -- Set the scale for this object.",
+      "setScale", "function(scale:number) -- Set the scale of this object, or the thickness of a line.",
       { unbaked, args -> setScale(unbaked, args) }, false
     )
     private fun setScale(unbaked: IUnbakedContext<Scalable>, args: IArguments): FutureMethodResult {

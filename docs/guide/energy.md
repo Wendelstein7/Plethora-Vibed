@@ -1,0 +1,37 @@
+---
+title: Energy
+description: Why some methods sometimes take longer.
+---
+
+# Energy
+
+Some methods cost energy. This has nothing to do with the fuel of a turtle or the energy of other mods: it only limits how
+often you can use them.
+
+| Method | Cost |
+| --- | --- |
+| [`fire`](../reference/laser.md#fire) | 10 for each unit of potency |
+| [`launch`](../reference/kinetic.md#launch) | 10 for each unit of power |
+| [`scan`](../reference/scanner.md#scan) | 50 for each level of the scanner |
+| [`sense`](../reference/sensor.md#sense) | 40 for each level of the sensor |
+
+All others are free. That includes `scan` and `sense` without upgrades.
+
+You start with 250 energy, which is also the most you can have, and get back 10 each tick (200 each second). It belongs to
+the player with the neural interface or pocket computer, or to the manipulator or turtle.
+
+If there is not enough, a method **waits** until there is. Your program does not get an error, but just takes longer:
+
+```lua
+local manipulator = peripheral.find("manipulator")
+local start = os.epoch("utc")
+for _ = 1, 10 do manipulator.fire(0, -90, 5) end -- This costs 500
+print(("This took %.1f seconds"):format((os.epoch("utc") - start) / 1000))
+```
+
+Several calls can wait at the same time, by using `parallel`.
+
+## Changing it
+
+The owner of a server can change all of this in `config/plethora.hocon`, including the costs of each method. The numbers
+in this documentation are the default ones.

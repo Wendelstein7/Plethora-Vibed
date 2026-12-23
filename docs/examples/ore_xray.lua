@@ -63,7 +63,9 @@ local function update()
     line.back.remove()
     line.text.remove()
   end
-  return used
 end
 
-return update
+while true do
+  update()
+  sleep(0.1)
+end

@@ -21,14 +21,15 @@ object InventoryMethodsWrapper {
     ServerLifecycleEvents.SERVER_STARTING.register { inventory = InventoryMethods(it) }
   }
 
-  val GET_SIZE = BasicMethod.of("size", "function():number -- Get the size of this inventory.", ::size)
+  val GET_SIZE = BasicMethod.of("size", "function():integer -- Get the number of slots in this inventory.", ::size)
   private fun size(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
     val inv = unbaked.getInventory()
     return result(inv.getContainerSize())
   }
 
   val LIST = BasicMethod.of(
-    "list", "function():table -- List all items in this inventory. This returns a table, with an entry for each slot.",
+    "list", "function():table -- Get all items in this inventory, as a table with an entry for each slot which is " +
+              "not empty.",
     ::list
   )
   private fun list(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
@@ -37,7 +38,7 @@ object InventoryMethodsWrapper {
   }
 
   val GET_ITEM_DETAIL = BasicMethod.of(
-    "getItemDetail", "function(slot:number):table -- Get detailed information about an item.", ::getItemDetail
+    "getItemDetail", "function(slot:integer):ItemDetails|nil -- Get detailed information about an item.", ::getItemDetail
   )
   private fun getItemDetail(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
     val slot = args.getInt(0)
@@ -46,7 +47,7 @@ object InventoryMethodsWrapper {
   }
 
   val GET_ITEM_LIMIT = BasicMethod.of(
-    "getItemLimit", "function(slot:number):number -- Get the maximum number of items which can be stored in this slot.",
+    "getItemLimit", "function(slot:integer):integer -- Get the maximum number of items which fit in a slot.",
     ::getItemLimit
   )
   private fun getItemLimit(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
@@ -56,8 +57,8 @@ object InventoryMethodsWrapper {
   }
 
   val PUSH_ITEMS = BasicMethod.of(
-    "pushItems", "function(toName:string, fromSlot:number, [limit:number], [toSlot:number]):number " +
-        "-- Push items from one inventory to another connected one.",
+    "pushItems", "function(toName:string, fromSlot:integer[, limit:integer[, toSlot:integer]]):integer " +
+        "-- Move items to another inventory. Returns the number of items moved.",
     ::pushItems
   )
   private fun pushItems(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
@@ -70,8 +71,8 @@ object InventoryMethodsWrapper {
   }
 
   val PULL_ITEMS = BasicMethod.of(
-    "pullItems", "function(fromName:string, fromSlot:number, [limit:number], [toSlot:number]):number " +
-        "-- Pull items from a connected inventory into this one.",
+    "pullItems", "function(fromName:string, fromSlot:integer[, limit:integer[, toSlot:integer]]):integer " +
+        "-- Move items from another inventory into this one. Returns the number of items moved.",
     ::pullItems
   )
   private fun pullItems(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {

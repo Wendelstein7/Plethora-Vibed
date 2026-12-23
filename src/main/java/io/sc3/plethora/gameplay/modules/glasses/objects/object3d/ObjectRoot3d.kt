@@ -49,7 +49,8 @@ class ObjectRoot3d(
 
   companion object {
     val RECENTER = BasicMethod.of(
-      "recenter", "function([offsetX: number, offsetY: number, offsetZ: number]) -- Recenter this canvas relative to the current position.",
+      "recenter", "function([offsetX:number, offsetY:number, offsetZ:number]) -- Move this origin to your current " +
+                    "position, plus an offset.",
       { unbaked, args -> recenter(unbaked, args) }, false
     )
     private fun recenter(unbaked: IUnbakedContext<ObjectRoot3d>, args: IArguments): FutureMethodResult {

@@ -12,7 +12,7 @@ import java.util.concurrent.Callable
 class GetMetadataMethod : BasicMethod<Any>(
   "getMetadata",
   Int.MIN_VALUE,
-  "function():table -- Get metadata about this object"
+  "function():table -- Get metadata about this object."
 ), IConverterExcludeMethod {
   override fun canApply(context: IPartialContext<Any>): Boolean {
     val registry = PlethoraAPI.instance().metaRegistry()

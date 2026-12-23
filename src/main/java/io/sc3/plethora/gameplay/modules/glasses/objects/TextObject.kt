@@ -18,14 +18,14 @@ interface TextObject {
 
   companion object {
     val GET_TEXT = BasicMethod.of(
-      "getText", "function():string -- Get the text for this object.",
+      "getText", "function():string -- Get the text of this object.",
       { unbaked, _ -> getText(unbaked) }, false
     )
     private fun getText(unbaked: IUnbakedContext<TextObject>) =
       FutureMethodResult.result(safeFromTarget(unbaked).text)
 
     val SET_TEXT = BasicMethod.of(
-      "setText", "function(string) -- Set the text for this object.",
+      "setText", "function(contents:string) -- Set the text of this object.",
       { unbaked, args -> setText(unbaked, args) }, false
     )
     private fun setText(unbaked: IUnbakedContext<TextObject>, args: IArguments): FutureMethodResult {
@@ -35,7 +35,7 @@ interface TextObject {
     }
 
     val SET_SHADOW = BasicMethod.of(
-      "setShadow", "function(boolean) -- Set the shadow for this object.",
+      "setShadow", "function(shadow:boolean) -- Set whether the text has a shadow.",
       { unbaked, args -> setShadow(unbaked, args) }, false
     )
     private fun setShadow(unbaked: IUnbakedContext<TextObject>, args: IArguments): FutureMethodResult {
@@ -44,21 +44,21 @@ interface TextObject {
     }
 
     val HAS_SHADOW = BasicMethod.of(
-      "hasShadow", "function():boolean -- Get the shadow for this object.",
+      "hasShadow", "function():boolean -- Get whether the text has a shadow.",
       { unbaked, _ -> hasShadow(unbaked) }, false
     )
     private fun hasShadow(unbaked: IUnbakedContext<TextObject>) =
       FutureMethodResult.result(safeFromTarget(unbaked).dropShadow)
 
     val GET_LINE_HEIGHT = BasicMethod.of(
-      "getLineHeight", "function():number -- Get the line height for this object.",
+      "getLineHeight", "function():integer -- Get the distance between two lines of text.",
       { unbaked, _ -> getLineHeight(unbaked) }, false
     )
     private fun getLineHeight(unbaked: IUnbakedContext<TextObject>) =
       FutureMethodResult.result(safeFromTarget(unbaked).lineHeight)
 
     val SET_LINE_HEIGHT = BasicMethod.of(
-      "setLineHeight", "function(number) -- Set the line height for this object.",
+      "setLineHeight", "function(height:integer) -- Set the distance between two lines of text.",
       { unbaked, args -> setLineHeight(unbaked, args) }, false
     )
     private fun setLineHeight(unbaked: IUnbakedContext<TextObject>, args: IArguments): FutureMethodResult {

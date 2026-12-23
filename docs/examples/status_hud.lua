@@ -39,7 +39,9 @@ local function update()
     if slots[i] and (not armour or slots[i].getItem() ~= armour.name) then slots[i].remove() slots[i] = nil end
     if armour and not slots[i] then slots[i] = panel.addItem({ (i - 1) * 18, 42 }, armour.name, 0.9) end
   end
-  return owner
 end
 
-return update
+while true do
+  update()
+  sleep(0.1)
+end

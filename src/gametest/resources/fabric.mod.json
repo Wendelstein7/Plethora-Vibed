@@ -20,7 +20,8 @@
       "io.sc3.plethora.test.RecipeTests",
       "io.sc3.plethora.test.ServerProgramTests",
       "io.sc3.plethora.test.TurtleProgramTests",
-      "io.sc3.plethora.test.UpgradeTests"
+      "io.sc3.plethora.test.UpgradeTests",
+      "io.sc3.plethora.test.docs.DocsTests"
     ],
     "fabric-client-gametest": [
       "io.sc3.plethora.test.client.ClientTests",

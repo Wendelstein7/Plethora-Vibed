@@ -33,7 +33,7 @@ import static io.sc3.plethora.gameplay.registry.PlethoraModules.SCANNER_S;
 public class ScannerMethods {
     public static final SubtargetedModuleMethod<IWorldLocation> SCAN = SubtargetedModuleMethod.of(
         "scan", SCANNER_M, IWorldLocation.class,
-        "function():table -- Scan all blocks in the vicinity",
+        "function():ScannedBlock[] -- Get all blocks nearby.",
         ScannerMethods::scan
     );
     private static FutureMethodResult scan(@Nonnull IUnbakedContext<IModuleContainer> unbaked,
@@ -75,7 +75,7 @@ public class ScannerMethods {
 
     public static final SubtargetedModuleMethod<IWorldLocation> GET_BLOCK_META = SubtargetedModuleMethod.of(
         "getBlockMeta", SCANNER_M, IWorldLocation.class,
-        "function(x:integer, y:integer, z:integer):table|nil -- -- Get metadata about a nearby block",
+        "function(x:integer, y:integer, z:integer):BlockMeta -- Get metadata about a single block nearby.",
         ScannerMethods::getBlockMeta
     );
     private static FutureMethodResult getBlockMeta(@Nonnull IUnbakedContext<IModuleContainer> unbaked,

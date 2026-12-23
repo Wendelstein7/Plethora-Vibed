@@ -5,7 +5,10 @@ import net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.WrittenBookItem
 
-object WrittenBookItemMeta : ItemStackMetaProvider<WrittenBookItem>(WrittenBookItem::class.java) {
+object WrittenBookItemMeta : ItemStackMetaProvider<WrittenBookItem>(
+  WrittenBookItem::class.java,
+  description = "Provides the author and pages of a written book."
+) {
   override fun getMeta(stack: ItemStack, item: WrittenBookItem): Map<String, *> {
     val content = stack.get(WRITTEN_BOOK_CONTENT) ?: return emptyMap<String, Any>()
     return mapOf(

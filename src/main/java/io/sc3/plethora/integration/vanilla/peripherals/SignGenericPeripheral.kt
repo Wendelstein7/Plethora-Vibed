@@ -5,23 +5,26 @@ import dan200.computercraft.api.lua.LuaException
 import dan200.computercraft.api.lua.LuaFunction
 import dan200.computercraft.api.lua.MethodResult
 import dan200.computercraft.api.peripheral.GenericPeripheral
+import io.sc3.plethora.api.method.LuaDoc
 import io.sc3.plethora.integration.vanilla.meta.blockentity.lines
 import io.sc3.plethora.integration.vanilla.meta.blockentity.withMessages
+import java.nio.charset.StandardCharsets
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.Identifier
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.SignBlockEntity
 import net.minecraft.world.level.block.entity.SignTextSlot
-import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
-import java.nio.charset.StandardCharsets
 
 object SignGenericPeripheral : GenericPeripheral {
   override fun id() = Identifier.parse("sign").toString()
 
+  @LuaDoc("function():string[] -- Get all lines of text: four on the front, and then four on the back.")
   @LuaFunction(mainThread = true)
   @JvmStatic
   fun getSignText(sign: SignBlockEntity): MethodResult =
     MethodResult.of(sign.lines)
 
+  @LuaDoc("function(lines...:string) -- Set all lines of text: four on the front, and then four on the back.")
   @LuaFunction(mainThread = true)
   @JvmStatic
   fun setSignText(sign: SignBlockEntity, args: IArguments) {

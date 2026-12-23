@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier
 
 object CoreMethods {
   val LIST_MODULES = BasicMethod.of(
-    "listModules", "function():table -- Lists all modules available"
+    "listModules", "function():string[] -- Get the modules which are available."
   ) { unbaked, _ -> listModules(unbaked) }
   private fun listModules(unbaked: IUnbakedContext<IModuleContainer>): FutureMethodResult {
     val container = unbaked.bake().target
@@ -23,7 +23,7 @@ object CoreMethods {
   }
 
   val HAS_MODULE = BasicMethod.of(
-    "hasModule", "function(module:string):boolean -- Checks whether a module is available",
+    "hasModule", "function(module:string):boolean -- Check whether a module is available.",
     ::hasModule
   )
   private fun hasModule(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
@@ -33,7 +33,8 @@ object CoreMethods {
   }
 
   val FILTER_MODULES = BasicMethod.of(
-    "filterModules", "function(names:string...):table|nil -- Gets the methods which require these modules",
+    "filterModules", "function(names...:string):table|nil -- Get a copy of this object with only the methods of " +
+                       "these modules.",
     ::filterModules
   )
   private fun filterModules(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
@@ -58,8 +59,8 @@ object CoreMethods {
   }
 
   val GET_DOCS = BasicMethod.of(
-    "getDocs", "function([name: string]):string|table -- Get the documentation for all functions or the function " +
-      "specified. Errors if the function cannot be found.",
+    "getDocs", "function([name:string]):string|table -- Get the description of a method, or a table with those of all " +
+      "methods.",
     ::getDocs
   )
   private fun getDocs(unbaked: IUnbakedContext<IMethodCollection>, args: IArguments): FutureMethodResult {

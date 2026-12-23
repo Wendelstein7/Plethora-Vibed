@@ -22,8 +22,8 @@ import net.minecraft.world.phys.HitResult
 object TurtleKineticMethods {
   val USE = SubtargetedModuleMethod.of(
     "use", KINETIC_M, ITurtleAccess::class.java,
-    "function([duration:integer]):boolean, string|nil -- Right click with this item. The duration is in ticks, " +
-      "or 1/20th of a second.",
+    "function([duration:integer]):boolean, string|nil -- Right click with the item in the selected slot. " +
+      "Returns whether this did something, and what it was used on.",
     ::use
   )
   private fun use(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
@@ -46,7 +46,8 @@ object TurtleKineticMethods {
 
   val SWING = SubtargetedModuleMethod.of(
     "swing", KINETIC_M, ITurtleAccess::class.java,
-    "function():boolean, string|nil -- Left click with this item. Returns the action taken."
+    "function():boolean, string|nil -- Left click with the item in the selected slot. Returns whether this did " +
+      "something, and what it was used on."
   ) { unbaked, _ -> swing(unbaked) }
   private fun swing(unbaked: IUnbakedContext<IModuleContainer>): FutureMethodResult {
     val (_, turtle, ownable) = getContext(unbaked)

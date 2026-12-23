@@ -31,16 +31,14 @@ public interface IMethod<T> {
 	/**
 	 * Get the doc string for this method.
 	 *
-	 * This can take several forms:
+	 * This is written as {@code function(arg1:type[, optionalArg:type]):returnType, returnType -- Description.} Several
+	 * functions can be separated by {@code or}, for methods which can be called in different ways. An argument which can be
+	 * repeated is written as {@code args...:type}.
 	 *
-	 * - {@code Description of function}: A basic description with no types
-	 * - {@code function(arg1:type [, optionArg:type]):returnType -- Description of function}: Function with return type
-	 * - {@code function(arg1:type [, optionArg:type])->ret1:type [,optionRet1:type] -- Description of function}: Function with named return values
+	 * Types are any, nil, string, number, integer, boolean, table, or the name of an object in our documentation (such as
+	 * {@code Canvas2d}). Several types are separated by {@code |}, and {@code type[]} is a list.
 	 *
-	 * Standard argument types are any, nil, string, number, integer, boolean and table.
-	 *
-	 * The function description can be multiple lines. The first line or sentence is read as a synopsis, with everything else being
-	 * considered additional detail.
+	 * Our documentation is generated from this, together with the additional notes in {@code docs/notes}.
 	 *
 	 * @return The doc string.
 	 */

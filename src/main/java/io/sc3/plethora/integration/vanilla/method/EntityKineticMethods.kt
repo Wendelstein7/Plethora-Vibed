@@ -30,7 +30,7 @@ object EntityKineticMethods {
 
   val LOOK = SubtargetedModuleMethod.of(
     "look", KINETIC_M, LivingEntity::class.java,
-    "function(yaw:number, pitch:number) -- Look in a set direction", ::look
+    "function(yaw:number, pitch:number) -- Look in a direction.", ::look
   )
   private fun look(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
     val entity = KineticMethods.getContext(unbaked).entity
@@ -54,8 +54,8 @@ object EntityKineticMethods {
 
   val USE = SubtargetedModuleMethod.of(
     "use", KINETIC_M, LivingEntity::class.java,
-    "function([duration:integer], [hand:string]):boolean, string|nil -- Right click with this item using a " +
-      "particular hand (\"main\" or \"off\"). The duration is in ticks, or 1/20th of a second.",
+    "function([duration:integer[, hand:string]]):boolean, string|nil -- Right click with the item you are holding. " +
+      "Returns whether this did something, and what it was used on.",
     ::use
   )
   private fun use(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
@@ -78,7 +78,8 @@ object EntityKineticMethods {
 
   val SWING = SubtargetedModuleMethod.of(
     "swing", KINETIC_M, LivingEntity::class.java,
-    "function():boolean, string|nil -- Left click with the item in the main hand. Returns the action taken."
+    "function():boolean, string|nil -- Left click with the item in your main hand. Returns whether this did " +
+      "something, and what it was used on."
   ) { unbaked, _ -> swing(unbaked) }
   private fun swing(unbaked: IUnbakedContext<IModuleContainer>): FutureMethodResult {
     val ctx = KineticMethods.getContext(unbaked)

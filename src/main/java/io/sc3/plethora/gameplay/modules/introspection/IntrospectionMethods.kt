@@ -11,7 +11,7 @@ import io.sc3.plethora.integration.EntityIdentifier
 object IntrospectionMethods {
   val GET_ID = SubtargetedModuleMethod.of(
     "getID", INTROSPECTION_M, EntityIdentifier::class.java,
-    "function():string -- Get this entity's UUID."
+    "function():string -- Get your UUID, or that of the player the module is bound to."
   ) { unbaked, _ -> getId(unbaked) }
   private fun getId(unbaked: IUnbakedContext<IModuleContainer>): FutureMethodResult {
     val entity = IntrospectionContextHelpers.getContext(unbaked).entity
@@ -20,7 +20,7 @@ object IntrospectionMethods {
 
   val GET_NAME = SubtargetedModuleMethod.of(
     "getName", INTROSPECTION_M, EntityIdentifier::class.java,
-    "function():string -- Get this entity's name."
+    "function():string -- Get your name, or that of the player the module is bound to."
   ) { unbaked, _ -> getName(unbaked) }
   private fun getName(unbaked: IUnbakedContext<IModuleContainer>): FutureMethodResult {
     val entity = IntrospectionContextHelpers.getContext(unbaked).entity
@@ -29,7 +29,7 @@ object IntrospectionMethods {
 
   val GET_META_OWNER = SubtargetedModuleMethod.of(
     "getMetaOwner", setOf(INTROSPECTION_M, SENSOR_M), EntityIdentifier::class.java,
-    "function():table -- Get this entity's metadata."
+    "function():EntityMeta -- Get metadata about yourself, or the player the module is bound to."
   ) { unbaked, _ -> getMetaOwner(unbaked) }
   private fun getMetaOwner(unbaked: IUnbakedContext<IModuleContainer>): FutureMethodResult {
     val ctx = IntrospectionContextHelpers.getServerContext(unbaked)

@@ -8,7 +8,10 @@ import net.minecraft.world.item.PotionItem
 import net.minecraft.world.item.SplashPotionItem
 import net.minecraft.world.item.alchemy.PotionContents
 
-object PotionItemMeta : ItemStackMetaProvider<PotionItem>(PotionItem::class.java) {
+object PotionItemMeta : ItemStackMetaProvider<PotionItem>(
+  PotionItem::class.java,
+  description = "Provides the type and effects of potions."
+) {
   override fun getMeta(stack: ItemStack, item: PotionItem): MutableMap<String, *> {
     val potion = stack.getOrDefault(POTION_CONTENTS, PotionContents.EMPTY)
 

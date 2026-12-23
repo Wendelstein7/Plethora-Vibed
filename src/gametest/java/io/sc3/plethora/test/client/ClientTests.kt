@@ -71,6 +71,7 @@ class ClientTests : FabricClientGameTest {
       oreXray()
       radar()
       statusHud()
+      jetpack()
       if (FabricLoader.getInstance().isModLoaded("modmenu")) configScreen()
 
       if (failures.isNotEmpty()) throw AssertionError(failures.joinToString("\n"))
@@ -91,7 +92,7 @@ class ClientTests : FabricClientGameTest {
 
       server.runOnServer<RuntimeException> { server ->
         val player = server.playerList.players.first()
-        computer = installScript(server, script("client"), "ore_xray", "radar", "status_hud")
+        computer = installScript(server, script("client"), *listOf("ore_xray", "radar", "status_hud", "jetpack").map { "examples/$it" }.toTypedArray())
 
         val stack = ItemStack(ModItems.NEURAL_INTERFACE)
         stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(computer))
@@ -391,6 +392,23 @@ class ClientTests : FabricClientGameTest {
       screenshot("status_hud_changed", settle = 10)
       stage("stop")
       command("gamemode creative @a", "kill @e[type=!player]")
+    }
+
+    /** Fly by holding a key, and land without getting hurt. */
+    private fun jetpack() {
+      modules(ModItems.KINETIC_MODULE, ModItems.KEYBOARD_MODULE, ModItems.SENSOR_MODULE, ModItems.INTROSPECTION_MODULE)
+      command("tp @a 0.5 -60 0.5 0 -45", "gamemode survival @a", "effect give @a instant_health 1 10")
+      stage("jetpack")
+
+      fun height() = context.computeOnClient<Double, RuntimeException> { it.player!!.y }
+      fun health() = context.computeOnClient<Float, RuntimeException> { it.player!!.health }
+      val health = health()
+      context.input.holdKeyFor(InputConstants.KEY_SPACE, 40)
+      check(height() > -50) { "Player is only at a height of ${height()}" }
+      context.waitFor({ it.player!!.onGround() }, 400)
+      check(health() >= health) { "Player was hurt: had $health, now ${health()}" }
+      stage("stop")
+      command("gamemode creative @a", "tp @a 0.5 -60 0.5 0 0")
     }
 
     /** Open the config screen, change an option and save it. */

@@ -8,7 +8,9 @@ import net.minecraft.world.item.PotionItem
 import net.minecraft.world.item.ShieldItem
 import net.minecraft.world.item.TippedArrowItem
 
-object BasicItemMeta : BasicMetaProvider<ItemStack>() {
+object BasicItemMeta : BasicMetaProvider<ItemStack>(
+  description = "Provides the translation key of an item's name."
+) {
   override fun getMeta(target: ItemStack): Map<String, *> {
     if (target.isEmpty) return emptyMap<String, Any>()
     // Some items have a different name for each of their variants, such as the type of a potion.

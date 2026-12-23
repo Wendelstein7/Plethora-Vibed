@@ -14,7 +14,7 @@ import io.sc3.plethora.gameplay.registry.PlethoraModules.GLASSES_M
 object GlassesMethods {
   val GET_CANVAS = SubtargetedModuleMethod.of(
     "canvas", GLASSES_M, CanvasServer::class.java,
-    "function():table -- Get the 2D canvas for these glasses.",
+    "function():Canvas2d -- Get the 2D canvas, which is drawn on your screen.",
     { unbaked, _ -> canvas(unbaked) }, false
   )
   private fun canvas(unbaked: IUnbakedContext<IModuleContainer>): FutureMethodResult {
@@ -24,7 +24,7 @@ object GlassesMethods {
 
   val GET_CANVAS_3D = SubtargetedModuleMethod.of(
     "canvas3d", GLASSES_M, CanvasServer::class.java,
-    "function():table -- Get the 3D canvas for these glasses.",
+    "function():Canvas3d -- Get the 3D canvas, which is drawn in the world.",
     { unbaked, _ -> canvas3d(unbaked) }, false
   )
   private fun canvas3d(unbaked: IUnbakedContext<IModuleContainer>): FutureMethodResult {
@@ -33,7 +33,7 @@ object GlassesMethods {
   }
 
   val CLEAR = BasicMethod.of(
-    "clear", "function() -- Remove all objects.",
+    "clear", "function() -- Remove all objects from this group.",
     { unbaked, _ -> clear(unbaked) }, false
   )
   private fun clear(unbaked: IUnbakedContext<ObjectGroup>): FutureMethodResult {
@@ -43,7 +43,7 @@ object GlassesMethods {
   }
 
   val REMOVE = BasicMethod.of(
-    "remove", "function() -- Remove this object from the canvas.",
+    "remove", "function() -- Remove this object, and everything in it, from the canvas.",
     { unbaked, _ -> remove(unbaked) }, false
   )
   private fun remove(unbaked: IUnbakedContext<BaseObject>): FutureMethodResult {

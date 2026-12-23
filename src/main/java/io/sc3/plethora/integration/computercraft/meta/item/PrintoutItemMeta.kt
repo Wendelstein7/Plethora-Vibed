@@ -6,7 +6,10 @@ import dan200.computercraft.shared.media.items.PrintoutItem
 import io.sc3.plethora.api.meta.ItemStackMetaProvider
 import net.minecraft.world.item.ItemStack
 
-class PrintoutItemMeta : ItemStackMetaProvider<PrintoutItem>(PrintoutItem::class.java, "printout") {
+class PrintoutItemMeta : ItemStackMetaProvider<PrintoutItem>(
+  PrintoutItem::class.java, "printout",
+  description = "Provides the title and text of printed pages."
+) {
   override fun getMeta(stack: ItemStack, item: PrintoutItem): Map<String, *> {
     val printout = PrintoutData.getOrEmpty(stack)
     val lines = printout.lines().withIndex().associate { (i, line) -> i + 1 to line.text() }

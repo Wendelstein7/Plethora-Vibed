@@ -17,14 +17,14 @@ interface Positionable3d {
 
   companion object {
     val GET_POSITION = BasicMethod.of(
-      "getPosition", "function():number, number, number -- Get the position for this object.",
+      "getPosition", "function():number, number, number -- Get the position of this object.",
       { unbaked, _ -> getPosition(unbaked) }, false
     )
     private fun getPosition(unbaked: IUnbakedContext<Positionable3d>) =
       safeFromTarget(unbaked).position.toResult()
 
     val SET_POSITION = BasicMethod.of(
-      "setPosition", "function(number, number, number) -- Set the position for this object.",
+      "setPosition", "function(x:number, y:number, z:number) -- Set the position of this object.",
       { unbaked, args -> setPosition(unbaked, args) }, false
     )
     private fun setPosition(unbaked: IUnbakedContext<Positionable3d>, args: IArguments): FutureMethodResult {

@@ -34,14 +34,14 @@ interface MultiPointResizable2d : MultiPoint2d {
 
   companion object {
     val GET_POINT_COUNT = BasicMethod.of(
-      "getPointCount", "function():number -- Get the number of vertices on this object.",
+      "getPointCount", "function():integer -- Get the number of points.",
       { unbaked, _ -> getPointCount(unbaked) }, false
     )
     private fun getPointCount(unbaked: IUnbakedContext<MultiPointResizable2d>) =
       FutureMethodResult.result(safeFromTarget(unbaked).vertices)
 
     val REMOVE_POINT = BasicMethod.of(
-      "removePoint", "function(idx:int) -- Remove the specified vertex of this object.",
+      "removePoint", "function(index:integer) -- Remove one of the points.",
       { unbaked, args -> removePoint(unbaked, args) }, false
     )
     private fun removePoint(unbaked: IUnbakedContext<MultiPointResizable2d>, args: IArguments): FutureMethodResult {
@@ -52,7 +52,8 @@ interface MultiPointResizable2d : MultiPoint2d {
     }
 
     val INSERT_POINT = BasicMethod.of(
-      "insertPoint", "function([idx:int, ]x:number, y:number) -- Add a specified vertex to this object.",
+      "insertPoint", "function([index:integer, ]x:number, y:number) -- Add a point, at the end unless an index is " +
+                       "given.",
       { unbaked, args -> insertPoint(unbaked, args) }, false
     )
     private fun insertPoint(unbaked: IUnbakedContext<MultiPointResizable2d>, args: IArguments): FutureMethodResult {

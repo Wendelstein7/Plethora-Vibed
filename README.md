@@ -14,16 +14,15 @@ interacting with your environment. This includes:
 - Kinetic augment: allows remote access to your muscles, making them even stronger than before.
 
 If you've ever wanted to embed a computer in your skull then today is your lucky day. Plethora provides a neural
-interface which can be attached to your head, or some unsuspecting animal or monster. Right-clicking the entity with a
-neural controller allows you to interact with it. You can insert modules (which will be wrapped as peripherals) and
-manipulate them with the built-in computer. Building a cyborg army has never been so easy.
+interface which can be attached to your head. Using a neural connector allows you to interact with it. You can insert
+modules (which will be wrapped as peripherals) and manipulate them with the built-in computer.
 
-You can also add a kinetic augment to the neural interface. This allows controlling the host entity in various ways.
+You can also add a kinetic augment to the neural interface. This allows it to control you in various ways.
 
 ## Port status
 The port to Fabric is still ongoing. SwitchCraft's needs were prioritised in the port, but we eventually aim to support
-as much of the original mod as possible. For a detailed list of differences to the original mod, and information on how
-to migrate your code, see the changes list at [docs.sc3.io](https://docs.sc3.io/features/plethora.html).
+as much of the original mod as possible. See [Coming from the original](docs/guide/original.md) for a list of differences
+to the original mod, and how to migrate your code.
 
 ## Requirements
 - Minecraft 26.3
@@ -45,10 +44,16 @@ Building requires JDK 25.
 - `./gradlew runDatagen`: regenerate the files in `src/generated`.
 
 ## Documentation
-There is pretty comprehensive documentation on [the Plethora website](https://squiddev-cc.github.io/plethora/). This
-contains tutorials, explanations of several fundamental concepts and thoroughly explained examples. For a detailed list 
-of differences to the 1.12.2 mod, and information on how to migrate your code, see the changes list at 
-[docs.sc3.io](https://docs.sc3.io/features/plethora.html).
+The documentation is in [`docs`](docs/README.md), and always matches this version of the mod:
+
+- [Getting started](docs/guide/getting-started.md) and other guides
+- [All methods of modules](docs/reference/modules.md) and [metadata](docs/reference/metadata-entities.md)
+- [Example programs](docs/examples)
+- [Type definitions](docs/public/plethora.lua) for the Lua language server
+
+It can also be viewed as a website, which includes files for AI tools. See [its README](docs/README.md) for how to do so.
+
+After changing a method, run `./gradlew generateDocs` to update the documentation.
 
 ## Images
 ![](https://squiddev-cc.github.io/plethora/images/squids-laser.png)

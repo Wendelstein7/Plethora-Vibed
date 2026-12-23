@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Player
 object EntityIntrospectionMethods {
   val GET_INVENTORY = SubtargetedModuleMethod.of(
     "getInventory", INTROSPECTION_M, EntityIdentifier.Player::class.java,
-    "function():table -- Get this player's inventory",
+    "function():Inventory -- Get your inventory, including the hotbar.",
     ::getInventory
   )
   private fun getInventory(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
@@ -33,7 +33,7 @@ object EntityIntrospectionMethods {
 
   val GET_EQUIPMENT = SubtargetedModuleMethod.of(
     "getEquipment", INTROSPECTION_M, EntityIdentifier.Player::class.java,
-    "function():table -- Get this player's held item and armor",
+    "function():Inventory -- Get the items you are holding and wearing.",
     ::getEquipment
   )
   private fun getEquipment(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
@@ -45,7 +45,7 @@ object EntityIntrospectionMethods {
 
   val GET_ENDER_CHEST = SubtargetedModuleMethod.of(
     "getEnder", INTROSPECTION_M, EntityIdentifier.Player::class.java,
-    "function():table -- Get this player's ender chest",
+    "function():Inventory -- Get your ender chest.",
     ::getEnder
   )
   private fun getEnder(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {

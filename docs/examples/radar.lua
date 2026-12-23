@@ -57,7 +57,9 @@ local function update()
       markers[id] = nil
     end
   end
-  return seen
 end
 
-return update
+while true do
+  update()
+  sleep(0.1)
+end

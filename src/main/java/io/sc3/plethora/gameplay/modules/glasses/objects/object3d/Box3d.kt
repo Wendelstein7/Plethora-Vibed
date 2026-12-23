@@ -57,14 +57,14 @@ class Box3d(
 
   companion object {
     val GET_SIZE = BasicMethod.of(
-      "getSize", "function():number, number, number -- Get the size of this box.",
+      "getSize", "function():number, number, number -- Get the width, height and depth of this box.",
       { unbaked, _ -> getSize(unbaked) }, false
     )
     private fun getSize(unbaked: IUnbakedContext<Box3d>): FutureMethodResult =
       safeFromTarget(unbaked).size.toResult()
 
     val SET_SIZE = BasicMethod.of(
-      "setSize", "function(number, number, number) -- Set the size of this box.",
+      "setSize", "function(width:number, height:number, depth:number) -- Set the size of this box.",
       { unbaked, args -> setSize(unbaked, args) }, false
     )
     private fun setSize(unbaked: IUnbakedContext<Box3d>, args: IArguments): FutureMethodResult {

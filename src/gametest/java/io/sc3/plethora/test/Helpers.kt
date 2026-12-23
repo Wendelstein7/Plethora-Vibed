@@ -62,7 +62,7 @@ fun installScript(server: MinecraftServer, script: String, vararg files: String)
   val dir = server.getWorldPath(LevelResource.ROOT).resolve("computercraft/computer/$id")
   dir.toFile().deleteRecursively() // Files of a previous run
   Files.createDirectories(dir)
-  for (file in files) dir.resolve("$file.lua").writeText(script(file))
+  for (file in files) dir.resolve("${file.substringAfterLast('/')}.lua").writeText(script(file))
   dir.resolve("startup.lua").writeText(
     """
       |$PRELUDE
