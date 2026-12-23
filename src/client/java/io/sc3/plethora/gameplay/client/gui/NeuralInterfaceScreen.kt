@@ -4,52 +4,46 @@ import dan200.computercraft.client.gui.AbstractComputerScreen
 import dan200.computercraft.client.gui.GuiSprites
 import dan200.computercraft.client.gui.widgets.ComputerSidebar
 import dan200.computercraft.client.gui.widgets.TerminalWidget
-import net.minecraft.client.renderer.rendertype.RenderTypes
-import dan200.computercraft.client.render.SpriteRenderer
 import dan200.computercraft.shared.computer.core.ComputerFamily
-import dan200.computercraft.shared.computer.inventory.AbstractComputerMenu
+import dan200.computercraft.shared.computer.inventory.AbstractComputerMenu.SIDEBAR_WIDTH
 import io.sc3.plethora.Plethora.ModId
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler
+import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.BORDER
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.NEURAL_START_X
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.S
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.START_Y
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.slotPositions
 import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.swapBtn
-import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.gui.components.Tooltip
-import net.minecraft.world.entity.player.Inventory
-import net.minecraft.world.inventory.Slot
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Component.translatable
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.inventory.Slot
 
 class NeuralInterfaceScreen(
   private val container: NeuralInterfaceScreenHandler,
   playerInv: Inventory,
-  title: Component,
+  @Suppress("UNUSED_PARAMETER") title: Component,
 ) : AbstractComputerScreen<NeuralInterfaceScreenHandler>(
-  container, playerInv, translatable("gui.plethora.neuralInterface.title"), BORDER
+  container, playerInv, translatable("gui.plethora.neuralInterface.title"), BORDER,
+  TEX_WIDTH + SIDEBAR_WIDTH, TEX_HEIGHT
 ) {
   private var peripherals = true
 
   override fun init() {
-    imageWidth = TEX_WIDTH + AbstractComputerMenu.SIDEBAR_WIDTH
-    imageHeight = TEX_HEIGHT
     super.init()
-  }
 
-  fun initNeural() {
     // Draw the button to swap between peripherals/modules view
-    addRenderableWidget(DynamicImageButton(
-      leftPos + swapBtn.x(), topPos + swapBtn.y(), 16, 16,
-      { if (peripherals) 0 else 16 },  // Show the appropriate icon based on the current view
-      ICON_Y, 0, tex, TEX_SIZE, TEX_SIZE,
-      { // Swap view on click
-        peripherals = !peripherals
-        updateVisible()
-      }
-    ) {
-      // Show the correct tooltip for the view
-      if (peripherals) TOOLTIP_MODULES else TOOLTIP_PERIPHERALS
+    addRenderableWidget(ViewSwapButton(
+      leftPos + swapBtn.x(), topPos + swapBtn.y(), 16, tex, TEX_SIZE,
+      // Show the appropriate icon and tooltip based on the current view
+      { if (peripherals) SHOW_MODULES else SHOW_PERIPHERALS }
+    ) { button ->
+      // Swap view on click
+      peripherals = !peripherals
+      (button as ViewSwapButton).update()
+      updateVisible()
     })
 
     updateVisible() // Make one set of peripheral/module slots visible
@@ -57,24 +51,34 @@ class NeuralInterfaceScreen(
 
   override fun createTerminal() = TerminalWidget(
     terminalData, computerInput, computerActions,
-    leftPos + BORDER + AbstractComputerMenu.SIDEBAR_WIDTH,
+    leftPos + BORDER + SIDEBAR_WIDTH,
     topPos + BORDER
   )
 
-  override fun renderBg(ctx: GuiGraphics, delta: Float, mouseX: Int, mouseY: Int) {
-    ctx.blit(tex, leftPos + AbstractComputerMenu.SIDEBAR_WIDTH, topPos, 0, 0, TEX_WIDTH, TEX_HEIGHT)
+  override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
+    super.extractBackground(graphics, mouseX, mouseY, partialTicks)
+
+    blit(graphics, SIDEBAR_WIDTH, 0, 0, 0, TEX_WIDTH, TEX_HEIGHT)
 
     // Peripheral direction overlay
     if (peripherals) {
-      ctx.blit(tex, leftPos + NEURAL_START_X + 1 + S, topPos + START_Y + 1, 32, ICON_Y, 16, 16); // Top
-      ctx.blit(tex, leftPos + NEURAL_START_X + 1, topPos + START_Y + 1 + S, 50, ICON_Y, 16 * 3, 16); // Middle 3
-      ctx.blit(tex, leftPos + NEURAL_START_X + 1 + S, topPos + START_Y + 1 + 2 * S, 104, ICON_Y, 16, 16); // Bottom
+      blit(graphics, NEURAL_START_X + 1 + S, START_Y + 1, 32, ICON_Y, 16, 16) // Top
+      blit(graphics, NEURAL_START_X + 1, START_Y + 1 + S, 50, ICON_Y, 16 * 3, 16) // Middle 3
+      blit(graphics, NEURAL_START_X + 1 + S, START_Y + 1 + 2 * S, 104, ICON_Y, 16, 16) // Bottom
     }
 
-    val spriteRenderer = SpriteRenderer.createForGui(ctx, RenderTypes.GUI_SPRITES)
-    ComputerSidebar.renderBackground(spriteRenderer, computerTextures, leftPos, topPos + sidebarYOffset)
-    ctx.flush()
+    computerTextures.sidebar()?.let {
+      graphics.blitSprite(
+        RenderPipelines.GUI_TEXTURED, it, leftPos, topPos + sidebarYOffset, SIDEBAR_WIDTH, ComputerSidebar.HEIGHT
+      )
+    }
   }
+
+  private fun blit(graphics: GuiGraphicsExtractor, x: Int, y: Int, u: Int, v: Int, width: Int, height: Int) =
+    graphics.blit(
+      RenderPipelines.GUI_TEXTURED, tex, leftPos + x, topPos + y, u.toFloat(), v.toFloat(), width, height,
+      TEX_SIZE, TEX_SIZE
+    )
 
   private fun updateVisible() {
     setVisible(container.peripheralSlots, peripherals)
@@ -91,13 +95,9 @@ class NeuralInterfaceScreen(
     private const val TEX_WIDTH = 254
     private const val TEX_HEIGHT = 217
 
-    private val modulesText = translatable("gui.plethora.neuralInterface.modules")
-    private val TOOLTIP_MODULES = DynamicImageButton.HintedMessage(modulesText, Tooltip.create(modulesText))
-
-    private val peripheralsText = translatable("gui.plethora.neuralInterface.peripherals")
-    private val TOOLTIP_PERIPHERALS = DynamicImageButton.HintedMessage(peripheralsText, Tooltip.create(peripheralsText))
-
-    const val BORDER = NeuralInterfaceScreenHandler.BORDER
+    private val SHOW_MODULES = ViewSwapButton.State(0, ICON_Y, translatable("gui.plethora.neuralInterface.modules"))
+    private val SHOW_PERIPHERALS =
+      ViewSwapButton.State(16, ICON_Y, translatable("gui.plethora.neuralInterface.peripherals"))
 
     private fun setVisible(slots: List<Slot>, visible: Boolean) {
       slots.forEachIndexed { i, slot ->

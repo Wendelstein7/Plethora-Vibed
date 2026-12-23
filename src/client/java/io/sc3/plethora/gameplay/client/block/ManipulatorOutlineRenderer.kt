@@ -1,88 +1,50 @@
 package io.sc3.plethora.gameplay.client.block
 
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlock
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext.BlockOutlineContext
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.rendertype.RenderType
-import net.minecraft.client.renderer.LevelRenderer
+import net.minecraft.client.renderer.rendertype.RenderTypes
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState
+import net.minecraft.util.ARGB
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
+import net.minecraft.world.phys.shapes.Shapes
 
-// private const val GLOW_OFFSET = 0.005f
-// private const val GLOW_PERIOD = 20.0
-
+/** Outlines the module slot which the player is looking at, instead of the whole manipulator. */
 object ManipulatorOutlineRenderer {
-  // private val layer = RenderType.getEntityTranslucent(ModId("textures/misc/white.png"))
-  private var ticks = 0f
+  private val COLOR = ARGB.white(0.4f)
 
-  @JvmStatic
-  fun onBlockOutline(worldCtx: WorldRenderContext, ctx: BlockOutlineContext): Boolean {
-    ticks += worldCtx.tickDelta()
+  fun onBlockOutline(ctx: LevelRenderContext, outline: BlockOutlineRenderState): Boolean {
+    val mc = Minecraft.getInstance()
+    val pos = outline.pos
 
-    val world = ctx.entity().level()
-    val pos = ctx.blockPos()
-
-    val state = world.getBlockState(pos)
+    val state = mc.level?.getBlockState(pos) ?: return true
     val manipulator = state.block as? ManipulatorBlock ?: return true
 
-    val result = Minecraft.getInstance().hitResult
-    if (result == null || result.type != HitResult.Type.BLOCK) return true
-
-    val facing = state.getValue(ManipulatorBlock.FACING)
+    val result = mc.hitResult as? BlockHitResult ?: return true
+    if (result.type != HitResult.Type.BLOCK || result.blockPos != pos) return true
 
     val hit = result.location.subtract(pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble())
-    val type = manipulator.type
+    val hitBox = manipulator.type.boxesFor(state.getValue(ManipulatorBlock.FACING).opposite)
+      .firstOrNull { it.inflate(ManipulatorBlock.BOX_EXPAND).contains(hit) } ?: return true
 
-    val facingBoxes = type.boxesFor(facing.opposite)
-    // val upBoxes     = type.boxesFor(Direction.UP)
+    val gameRenderer = ctx.gameRenderer()
+    val renderType = if (gameRenderer.useImprovedTransparency()) {
+      RenderTypes.linesTranslucentNoDepthWrite()
+    } else {
+      RenderTypes.linesTranslucent()
+    }
 
-    val hitBoxId = facingBoxes
-      .map { it.inflate(ManipulatorBlock.BOX_EXPAND) }
-      .indexOfFirst { it.contains(hit) }
-      .takeIf { it >= 0 } ?: return true
-
-    val cameraPos = worldCtx.camera().position.reverse()
-    val hitBox    = facingBoxes[hitBoxId].move(pos).move(cameraPos)
-    // val upBox     = upBoxes[hitBoxId]
-
-    val matrixStack = worldCtx.matrixStack()
-
-    // Glowing square (use the box from the up rotation and then apply the rotation to the matrix)
-    /*matrixStack.push()
-    matrixStack.translate(cameraPos.x, cameraPos.y, cameraPos.z)
-    matrixStack.translate(pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble())
-
-    matrixStack.translate(0.5, 0.5, 0.5)
-    matrixStack.multiply(facing.opposite.rotationQuaternion)
-    matrixStack.translate(-0.5, -0.5, -0.5)
-
-    val glow = worldCtx.consumers()!!.getBuffer(layer)
-    val matrix4f = matrixStack.peek().positionMatrix
-
-    val alpha = 0.4f + sin(ticks / GLOW_PERIOD).toFloat() * 0.1f
-    vertex(glow, matrix4f, upBox.minX, upBox.minY + GLOW_OFFSET, upBox.minZ, 0f, 1f, alpha)
-    vertex(glow, matrix4f, upBox.maxX, upBox.minY + GLOW_OFFSET, upBox.minZ, 1f, 1f, alpha)
-    vertex(glow, matrix4f, upBox.maxX, upBox.minY + GLOW_OFFSET, upBox.maxZ, 1f, 0f, alpha)
-    vertex(glow, matrix4f, upBox.minX, upBox.minY + GLOW_OFFSET, upBox.maxZ, 0f, 0f, alpha)
-
-    matrixStack.pop()*/
-
-    // Box outline
-    val outline = worldCtx.consumers()!!.getBuffer(RenderType.lines())
-    LevelRenderer.renderLineBox(matrixStack, outline, hitBox, 1.0f, 1.0f, 1.0f, 0.4f)
+    val camera = ctx.levelState().cameraRenderState.pos
+    val matrices = ctx.poseStack()
+    matrices.pushPose()
+    matrices.translate(pos.x - camera.x, pos.y - camera.y, pos.z - camera.z)
+    ctx.submitNodeCollector().submitShapeOutline(
+      matrices, Shapes.create(hitBox), renderType, COLOR,
+      gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth, outline.isTranslucent
+    )
+    matrices.popPose()
 
     return false
   }
-
-  /*private fun vertex(consumer: VertexConsumer, matrix4f: Matrix4f, x: Double, y: Double, z: Double,
-                     u: Float, v: Float, alpha: Float) {
-    consumer // POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL
-      .vertex(matrix4f, x.toFloat(), y.toFloat(), z.toFloat())
-      .color(1f, 1f, 1f, alpha)
-      .texture(u, v)
-      .overlay(OverlayTexture.DEFAULT_UV)
-      .light(LightmapTextureManager.MAX_LIGHT_COORDINATE)
-      .normal(0.0f, 0.0f, 1.0f)
-      .next()
-  }*/
 }

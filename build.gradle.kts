@@ -135,8 +135,6 @@ dependencies {
   include("me.shedaniel.cloth", "cloth-config-fabric", clothConfigVersion)
 
   "clientImplementation"("com.terraformersmc:modmenu:$modMenuVersion")
-
-  testImplementation("net.fabricmc:fabric-loader-junit:$loaderVersion")
 }
 
 tasks {
@@ -162,10 +160,6 @@ tasks {
     }
 
     destinationDirectory = layout.buildDirectory.dir("final")
-  }
-
-  test {
-    useJUnitPlatform()
   }
 }
 

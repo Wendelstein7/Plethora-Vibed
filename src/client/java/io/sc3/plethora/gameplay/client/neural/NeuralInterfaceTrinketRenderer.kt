@@ -1,28 +1,34 @@
 package io.sc3.plethora.gameplay.client.neural
 
-import dev.emi.trinkets.api.SlotReference
+import com.mojang.blaze3d.vertex.PoseStack
+import eu.pb4.trinkets.api.TrinketSlotAccess
 import eu.pb4.trinkets.api.client.TrinketRenderer
 import io.sc3.plethora.Plethora.ModId
-import net.minecraft.client.renderer.texture.OverlayTexture
-import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.model.EntityModel
-import com.mojang.blaze3d.vertex.PoseStack
-import net.minecraft.world.entity.LivingEntity
+import net.minecraft.client.model.HumanoidModel
+import net.minecraft.client.renderer.SubmitNodeCollector
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+import net.minecraft.client.renderer.rendertype.RenderTypes
+import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.world.item.ItemStack
 
 class NeuralInterfaceTrinketRenderer : TrinketRenderer {
   private val tex = ModId("textures/models/neural_interface.png")
-  private val model by lazy { NeuralInterfaceModel() }
+  private val model by lazy(NeuralInterfaceModel::create)
 
-  override fun render(stack: ItemStack, slotReference: SlotReference, contextModel: EntityModel<out LivingEntity>,
-                      matrices: PoseStack, vertexConsumers: MultiBufferSource, light: Int, entity: LivingEntity,
-                      limbAngle: Float, limbDistance: Float, tickDelta: Float, animationProgress: Float, headYaw: Float,
-                      headPitch: Float) {
-    model.setupAnim(entity, limbAngle, limbDistance, animationProgress, headYaw, headPitch)
-    model.prepareMobModel(entity, limbAngle, limbDistance, tickDelta)
-    TrinketRenderer.followBodyRotations(entity, model)
+  override fun submit(
+    stack: ItemStack, slot: TrinketSlotAccess, contextModel: EntityModel<out LivingEntityRenderState>,
+    poseStack: PoseStack, collector: SubmitNodeCollector, light: Int, state: LivingEntityRenderState,
+    limbAngle: Float, limbDistance: Float
+  ) {
+    if (contextModel !is HumanoidModel<*>) return
 
-    val consumer = vertexConsumers.getBuffer(model.renderType(tex))
-    model.renderToBuffer(matrices, consumer, light, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f)
+    poseStack.pushPose()
+    contextModel.root().translateAndRotate(poseStack)
+    contextModel.head.translateAndRotate(poseStack)
+    collector.submitModelPart(
+      model, poseStack, RenderTypes.entityCutout(tex), light, OverlayTexture.NO_OVERLAY, null, -1, state.outlineColor
+    )
+    poseStack.popPose()
   }
 }

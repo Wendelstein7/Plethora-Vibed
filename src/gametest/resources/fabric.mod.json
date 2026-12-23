@@ -17,6 +17,9 @@
       "io.sc3.plethora.test.NeuralInterfaceTests",
       "io.sc3.plethora.test.RecipeTests",
       "io.sc3.plethora.test.UpgradeTests"
+    ],
+    "fabric-client-gametest": [
+      "io.sc3.plethora.test.client.ClientTests"
     ]
   },
   "depends": {

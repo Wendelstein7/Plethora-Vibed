@@ -1,74 +1,77 @@
 package io.sc3.plethora.gameplay.modules.keyboard
 
-import io.sc3.plethora.Plethora
+import com.mojang.blaze3d.platform.InputConstants
+import dan200.computercraft.client.gui.SDLInput
+import io.sc3.plethora.gameplay.modules.keyboard.KeyboardKeyPacket.Companion.MAX_EVENTS
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
-import org.lwjgl.glfw.GLFW.*
+import net.minecraft.client.Minecraft
+import net.minecraft.client.input.KeyEvent
 
+/** Sends the keys a player presses while walking around to their neural interface, if it has a keyboard module. */
 object ClientKeyListener {
-  var listening = false
+  private var listening = false
 
   private val keyPressEvents = mutableListOf<KeyPressEvent>()
   private val charEvents = mutableListOf<CharEvent>()
   private val keyReleases = mutableListOf<Int>()
 
   @JvmStatic
-  fun onKeyEvent(key: Int, action: Int) {
-    if (!listening || key <= 0) return
+  fun onKeyEvent(event: KeyEvent, action: Int) {
+    if (!listening) return
 
-    // TODO: This is significantly more primitive than 1.12's keyboard implementation. It no longer keeps track of
-    //       key downs and instead relies on GLFW to tell us about key repeats instead of timing them manually. This
-    //       should be fine, but behavior may differ from 1.12 in some cases and this will need review.
+    // Computers use GLFW's key codes, while Minecraft uses SDL
+    val key = SDLInput.getKey(event)
+    if (key <= 0) return
 
     when (action) {
-      GLFW_PRESS, GLFW_REPEAT -> {
-        keyPressEvents.add(KeyPressEvent(key, action == GLFW_REPEAT))
-      }
-      GLFW_RELEASE -> {
-        keyReleases.add(key)
-      }
+      InputConstants.PRESS, InputConstants.REPEAT ->
+        keyPressEvents.add(KeyPressEvent(key, action == InputConstants.REPEAT))
+      InputConstants.RELEASE -> keyReleases.add(key)
     }
   }
 
   @JvmStatic
   fun onCharEvent(ch: Int) {
-    if (!listening) return
-
-    if (ch in 32..126 || ch in 160..255) {
-      charEvents.add(CharEvent(ch.toChar()))
-    }
+    if (listening && (ch in 32..126 || ch in 160..255)) charEvents.add(CharEvent(ch.toChar()))
   }
 
-  private fun processEvents() {
-    if (!listening) return
-
-    try {
-      val keyPresses = keyPressEvents.toList()
-      val chars = charEvents.toList()
-      val releases = keyReleases.toList()
-
-      if (keyPresses.isNotEmpty() || chars.isNotEmpty() || releases.isNotEmpty()) {
-        val packet = KeyboardKeyPacket(keyPresses, chars, releases)
-        ClientPlayNetworking.send(KeyboardKeyPacket.id, packet.toBytes())
-
-        keyPressEvents.clear()
-        charEvents.clear()
-        keyReleases.clear()
-      }
-    } catch (e: Exception) {
-      Plethora.log.error("Error processing keyboard events", e)
+  private fun tick(mc: Minecraft) {
+    // We only receive characters while text input is enabled. Minecraft disables it whenever a screen opens or closes.
+    if (listening && mc.gui.screen() == null) {
+      mc.textInputManager().startTextInput(this)
+    } else {
+      mc.textInputManager().stopTextInput(this)
     }
+
+    if (keyPressEvents.isEmpty() && charEvents.isEmpty() && keyReleases.isEmpty()) return
+    if (listening) {
+      ClientPlayNetworking.send(
+        KeyboardKeyPacket(keyPressEvents.take(MAX_EVENTS), charEvents.take(MAX_EVENTS), keyReleases.take(MAX_EVENTS))
+      )
+    }
+    clear()
+  }
+
+  private fun clear() {
+    keyPressEvents.clear()
+    charEvents.clear()
+    keyReleases.clear()
   }
 
   fun registerEvents() {
-    ClientTickEvents.END_CLIENT_TICK.register { processEvents() }
+    ClientPlayNetworking.registerGlobalReceiver(KeyboardListenPacket.TYPE) { packet, _ ->
+      listening = packet.listening
+    }
 
-    ClientPlayConnectionEvents.DISCONNECT.register { _, _ ->
-      listening = false
-      keyPressEvents.clear()
-      charEvents.clear()
-      keyReleases.clear()
+    ClientTickEvents.END_CLIENT_TICK.register(::tick)
+
+    ClientPlayConnectionEvents.DISCONNECT.register { _, mc ->
+      mc.execute {
+        listening = false
+        clear()
+      }
     }
   }
 }

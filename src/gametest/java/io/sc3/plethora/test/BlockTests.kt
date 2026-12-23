@@ -19,8 +19,16 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity
 import net.minecraft.world.level.block.entity.SignBlockEntity
 import net.minecraft.world.level.block.entity.SignTextSlot
 import net.minecraft.world.level.storage.TagValueInput
+import org.spongepowered.asm.mixin.MixinEnvironment
 
 class BlockTests {
+  /** Check that all mixins can be applied, including those to classes which the other tests don't use. */
+  @GameTest
+  fun mixins(helper: GameTestHelper) {
+    MixinEnvironment.getCurrentEnvironment().audit()
+    helper.succeed()
+  }
+
   @GameTest(maxTicks = 200)
   fun manipulatorScanner(helper: GameTestHelper) = with(helper) {
     placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_1, ModItems.SCANNER_MODULE)

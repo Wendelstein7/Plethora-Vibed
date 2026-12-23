@@ -1,39 +1,67 @@
 package io.sc3.plethora.gameplay.client.block
 
-import io.sc3.plethora.api.module.IModuleHandler
+import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.math.Axis
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlock
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlockEntity
+import io.sc3.plethora.gameplay.manipulator.ManipulatorType
 import io.sc3.plethora.util.MatrixHelpers
-import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
-import net.minecraft.world.item.ItemDisplayContext
-import com.mojang.blaze3d.vertex.PoseStack
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer
+import net.minecraft.client.renderer.item.ItemStackRenderState
+import net.minecraft.client.renderer.state.level.CameraRenderState
+import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.core.Direction
-import com.mojang.math.Axis
+import net.minecraft.world.item.ItemDisplayContext
+import net.minecraft.world.phys.Vec3
 
-class ManipulatorRenderer : BlockEntityRenderer<ManipulatorBlockEntity> {
-  private val mc by lazy { Minecraft.getInstance() }
-  private val itemRenderer by mc::itemRenderer
-  private val missingModel by lazy { mc.modelManager.missingModel }
+class ManipulatorRenderer(
+  ctx: BlockEntityRendererProvider.Context
+) : BlockEntityRenderer<ManipulatorBlockEntity, ManipulatorRenderer.State> {
+  private val itemModelResolver = ctx.itemModelResolver()
 
-  override fun render(manipulator: ManipulatorBlockEntity, tickDelta: Float, matrices: PoseStack,
-                      vertexConsumers: MultiBufferSource, light: Int, overlay: Int) {
+  class State : BlockEntityRenderState() {
+    var type = ManipulatorType.MARK_1
+    var facing = Direction.DOWN
+    var rotation = 0f
+    var items = emptyList<ItemStackRenderState>()
+  }
+
+  override fun createRenderState() = State()
+
+  override fun extractRenderState(
+    manipulator: ManipulatorBlockEntity, state: State, partialTicks: Float, cameraPos: Vec3,
+    breakProgress: ModelFeatureRenderer.CrumblingOverlay?
+  ) {
+    super.extractRenderState(manipulator, state, partialTicks, cameraPos, breakProgress)
+
+    state.type = manipulator.manipulatorType
+    state.facing = manipulator.facing
+    state.rotation = ((manipulator.level?.gameTime ?: 0) % 360).toFloat() + partialTicks
+
+    // Be sure to use the NONE mode here, GROUND and other modes imply a default translation and scale
+    state.items = List(state.type.size()) { slot ->
+      ItemStackRenderState().also {
+        itemModelResolver.updateForTopItem(
+          it, manipulator.getStack(slot), ItemDisplayContext.NONE, manipulator.level, null, slot
+        )
+      }
+    }
+  }
+
+  override fun submit(state: State, matrices: PoseStack, collector: SubmitNodeCollector, camera: CameraRenderState) {
     matrices.pushPose()
 
-    matrices.mulPoseMatrix(MatrixHelpers.matrixFor(manipulator.facing))
+    matrices.mulPose(MatrixHelpers.matrixFor(state.facing))
     matrices.translate(0.0, ManipulatorBlock.OFFSET, 0.0)
 
-    val type = manipulator.manipulatorType
-    val rotation = ((manipulator.level?.gameTime ?: 0) % 360).toFloat() + tickDelta
-
-    val size = type.size()
+    val type = state.type
     val boxes = type.boxesFor(Direction.DOWN)
-    for (i in 0 until size) {
-      val stack = manipulator.getStack(i)
-      if (stack.isEmpty) continue
-      val item = stack.item
-
+    state.items.forEachIndexed { i, item ->
+      if (item.isEmpty) return@forEachIndexed
       val box = boxes[i]
 
       matrices.pushPose()
@@ -44,20 +72,12 @@ class ManipulatorRenderer : BlockEntityRenderer<ManipulatorBlockEntity> {
       )
 
       // Animated rotation
-      matrices.mulPose(Axis.YP.rotationDegrees((rotation - 90) % 360))
-
-      val model = if (item is IModuleHandler) {
-        item.model.model
-      } else {
-        missingModel
-      }
+      matrices.rotateDegrees(Axis.YP, (state.rotation - 90) % 360)
 
       matrices.scale(type.scale, type.scale, type.scale)
-      matrices.translate(0.0, -0.2, 0.0) // ItemRenderer already translates by -0.5f, -0.5f, -0.5f
+      matrices.translate(0.0, -0.2, 0.0) // Items are already centred by their render state
 
-      // Be sure to use the NONE mode here, GROUND and other modes imply a default translation and scale
-      itemRenderer.render(stack, ItemDisplayContext.NONE, false, matrices, vertexConsumers, light,
-        overlay, model)
+      item.submit(matrices, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
 
       matrices.popPose()
     }

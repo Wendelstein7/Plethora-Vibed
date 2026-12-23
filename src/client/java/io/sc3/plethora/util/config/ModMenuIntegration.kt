@@ -7,7 +7,7 @@ import io.sc3.plethora.gameplay.overlay.ScannerOverlayRenderer
 import io.sc3.plethora.gameplay.overlay.SensorOverlayRenderer
 import me.shedaniel.clothconfig2.api.ConfigBuilder
 import net.fabricmc.api.EnvType
-import net.fabricmc.fabric.api.tag.convention.v1.ConventionalBlockTags.ORES
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.ORES
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.world.level.block.DropExperienceBlock
 import net.minecraft.world.level.block.RedStoneOreBlock

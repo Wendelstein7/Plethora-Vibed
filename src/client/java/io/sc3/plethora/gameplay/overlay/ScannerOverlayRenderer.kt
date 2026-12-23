@@ -2,85 +2,62 @@ package io.sc3.plethora.gameplay.overlay
 
 import io.sc3.plethora.Plethora
 import io.sc3.plethora.gameplay.PlethoraBlockTags.BLOCK_SCANNER_ORES
+import io.sc3.plethora.gameplay.client.render.Flare
+import io.sc3.plethora.gameplay.client.render.FlareColor
 import io.sc3.plethora.gameplay.modules.LevelableModuleItem
-import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.client.player.LocalPlayer
-import net.minecraft.client.Camera
-import com.mojang.blaze3d.vertex.PoseStack
-import net.minecraft.world.item.ItemStack
-import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.BlockPos
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.phys.Vec3
 
-object ScannerOverlayRenderer : FlareOverlayRenderer() {
-  private val cfg
-    get() = Plethora.config.scanner
+private const val SCAN_INTERVAL = 10L
 
+object ScannerOverlayRenderer {
   private val blockColorCache = mutableMapOf<Block, FlareColor>()
 
+  private data class ScanKey(val level: Level, val pos: BlockPos, val range: Int, val time: Long)
+
+  private var lastScan: ScanKey? = null
   private val scanResults = mutableListOf<BlockResult>()
-  private var scanTimer = 0f
 
-  fun render(
-    player: LocalPlayer,
-    stack: ItemStack,
-    matrices: PoseStack,
-    tickDelta: Float,
-    ticks: Float,
-    camera: Camera
-  ) {
-    initFlareRenderer(matrices, camera)
-
-    scanTimer += tickDelta
-    if (scanTimer >= 10) {
-      scanBlocks(player.level(), player.blockPosition(), stack)
-      scanTimer = 0f
-    }
-
-    for (result in scanResults) {
-      renderFlare(matrices, camera, ticks, result.x + 0.5, result.y + 0.5, result.z + 0.5, result.color, 1.0f)
-    }
-
-    uninitFlareRenderer(matrices)
-  }
-
-  private fun scanBlocks(world: Level, pos: BlockPos, stack: ItemStack) {
-    // TODO: Move this to a scanning module class
-    val x = pos.x; val y = pos.y; val z = pos.z
+  fun collect(player: LocalPlayer, stack: ItemStack, ticks: Float, flares: MutableList<Flare>) {
+    val level = player.level()
     val range = LevelableModuleItem.getEffectiveRange(stack)
 
+    // Scan again every few ticks, or when the player moves
+    val scan = ScanKey(level, player.blockPosition(), range, level.gameTime / SCAN_INTERVAL)
+    if (scan != lastScan) {
+      scanBlocks(level, scan.pos, range)
+      lastScan = scan
+    }
+
+    for (result in scanResults) flares.add(Flare(result.pos, result.color, ticks))
+  }
+
+  private fun scanBlocks(level: Level, pos: BlockPos, range: Int) {
+    // TODO: Move this to a scanning module class
     scanResults.clear()
 
-    for (oX in x - range..x + range) {
-      for (oY in y - range..y + range) {
-        for (oZ in z - range..z + range) {
-          val state = world.getBlockState(BlockPos(oX, oY, oZ))
-          val block = state.block
-
-          if (isBlockOre(state, block)) {
-            scanResults.add(BlockResult(oX, oY, oZ, getFlareColorByBlock(block)))
-          }
-        }
+    for (blockPos in BlockPos.betweenClosed(pos.offset(-range, -range, -range), pos.offset(range, range, range))) {
+      val state = level.getBlockState(blockPos)
+      if (!state.isAir && state.`is`(BLOCK_SCANNER_ORES)) {
+        scanResults.add(BlockResult(Vec3.atCenterOf(blockPos), getFlareColorByBlock(state.block)))
       }
     }
   }
 
-  private fun isBlockOre(state: BlockState?, block: Block?): Boolean {
-    if (state == null || block == null || state.isAir) return false
-    return state.`is`(BLOCK_SCANNER_ORES)
-  }
-
-  private fun getFlareColorByBlock(block: Block) = blockColorCache.computeIfAbsent(block) {
-    val id = BuiltInRegistries.BLOCK.getKey(block)
-    getFlareColorById(cfg.oreColours, id)
+  private fun getFlareColorByBlock(block: Block) = blockColorCache.getOrPut(block) {
+    FlareColor.byId(Plethora.config.scanner.oreColours, BuiltInRegistries.BLOCK.getKey(block))
   }
 
   fun clearCache() {
     blockColorCache.clear()
     scanResults.clear()
-    scanTimer = 0.0f
+    lastScan = null
   }
 
-  data class BlockResult(val x: Int, val y: Int, val z: Int, val color: FlareColor)
+  private class BlockResult(val pos: Vec3, val color: FlareColor)
 }

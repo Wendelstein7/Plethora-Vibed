@@ -17,7 +17,10 @@
   "environment": "*",
   "entrypoints": {
     "client": [
-      "io.sc3.plethora.gameplay.client.PlethoraClient"
+      {
+        "adapter": "kotlin",
+        "value": "io.sc3.plethora.gameplay.client.PlethoraClient"
+      }
     ],
     "main": [
       {
@@ -39,7 +42,11 @@
     ]
   },
   "mixins": [
-    "plethora.mixins.json"
+    "plethora.mixins.json",
+    {
+      "config": "plethora.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "accessWidener": "plethora.accesswidener",
   "depends": {

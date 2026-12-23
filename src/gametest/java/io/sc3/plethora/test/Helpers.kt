@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.network.chat.Component
+import net.minecraft.server.MinecraftServer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -35,11 +36,13 @@ fun GameTestHelper.checkEquals(expected: Any?, actual: Any?, what: String) =
   check(expected == actual, "$what: expected $expected, got $actual")
 
 /** Install a script on a new computer, returning its ID. */
-fun GameTestHelper.installScript(script: String): Int {
+fun GameTestHelper.installScript(script: String): Int = installScript(level.server, script)
+
+fun installScript(server: MinecraftServer, script: String): Int {
   val id = nextId.getAndIncrement()
   TestApi.states[id] = ScriptState()
 
-  val dir = level.server.getWorldPath(LevelResource.ROOT).resolve("computercraft/computer/$id")
+  val dir = server.getWorldPath(LevelResource.ROOT).resolve("computercraft/computer/$id")
   Files.createDirectories(dir)
   dir.resolve("startup.lua").writeText(
     """
