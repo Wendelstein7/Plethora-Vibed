@@ -440,7 +440,7 @@ class ClientTests : FabricClientGameTest {
     }
   }
 
-  private class Pixels(val name: String, val image: NativeImage, val failures: MutableList<String>) {
+  class Pixels(val name: String, val image: NativeImage, val failures: MutableList<String>) {
     fun pixel(x: Int, y: Int, expected: Int, what: String, tolerance: Int = 24) {
       val actual = image.getPixel(x, y)
       val matches = listOf(16, 8, 0).all { abs((actual shr it and 0xFF) - (expected shr it and 0xFF)) <= tolerance }

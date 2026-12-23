@@ -21,7 +21,10 @@
       "io.sc3.plethora.test.UpgradeTests"
     ],
     "fabric-client-gametest": [
-      "io.sc3.plethora.test.client.ClientTests"
+      "io.sc3.plethora.test.client.ClientTests",
+      "io.sc3.plethora.test.client.ManipulatorTests",
+      "io.sc3.plethora.test.client.NeuralScreenTests",
+      "io.sc3.plethora.test.client.SituationTests"
     ]
   },
   "depends": {
