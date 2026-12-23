@@ -219,6 +219,18 @@ class ServerProgramTests {
     succeedAfter(script) { assertItemEntityCountIs(ModItems.LASER_MODULE, MANIPULATOR, 3.0, 1) }
   }
 
+  /** The manipulator keeps working if one of two modules of the same kind is removed. */
+  @GameTest(maxTicks = 400)
+  fun sameModules(helper: GameTestHelper) = with(helper) {
+    placeFloor()
+    val cow = spawnWithNoFreeWill(EntityTypes.COW, BlockPos(5, 1, 5))
+    placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_2, ModItems.SENSOR_MODULE, ModItems.SENSOR_MODULE)
+    val script = placeComputer(COMPUTER, "local cow = '${cow.uuid}'\n${script("same_modules")}")
+    onSignal(script, "remove") { useManipulator(MANIPULATOR, 0) }
+    onSignal(script, "insert") { useManipulator(MANIPULATOR, 0, ItemStack(ModItems.SENSOR_MODULE)) }
+    succeedAfter(script)
+  }
+
   /** Add a player to the server, with the items that they had when they left. */
   private fun GameTestHelper.join(profile: GameProfile, previous: ServerPlayer?): ServerPlayer {
     val cookie = CommonListenerCookie.createInitial(profile, false)

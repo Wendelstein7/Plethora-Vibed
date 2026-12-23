@@ -1,0 +1,12 @@
+-- The manipulator has two sensors. It should still work after one of them is taken out.
+local p = peripheral.find("manipulator")
+expect(#p.listModules(), 1, "listModules")
+expect(p.getMetaByID(cow).name, "Cow", "both sensors")
+test.put("remove", true)
+sleep(0.5)
+p = peripheral.find("manipulator")
+expect(p.getMetaByID(cow).name, "Cow", "one sensor")
+test.put("insert", true)
+sleep(0.5)
+p = peripheral.find("manipulator")
+expect(p.getMetaByID(cow).name, "Cow", "both sensors again")
