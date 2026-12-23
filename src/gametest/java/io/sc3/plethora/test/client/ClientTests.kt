@@ -105,6 +105,9 @@ class ClientTests : FabricClientGameTest {
         canvas(250, 60, 0xFFFFFF, "closing side of the line loop")
         canvas(250, 100, 0xFFFFFF, "horizontal side of the line loop")
         canvas(330, 95, 0x8800FF, "group")
+        canvas(395, 80, 0x800000, "side of the thick line loop")
+        canvas(392, 103, 0x800000, "outside of the thick line loop's corner")
+        canvas(398, 97, 0x800000, "inside of the thick line loop's corner")
         canvas(336, 18, 0x5F9040, "item", tolerance = 60)
       }
     }

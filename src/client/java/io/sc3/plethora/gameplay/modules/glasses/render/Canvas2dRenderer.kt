@@ -39,12 +39,9 @@ class Canvas2dRenderer(private val canvas: CanvasClient, private val surface: Su
         val size = obj.scale.toDouble()
         rectangle(obj.position.x - size / 2, obj.position.y - size / 2, size, size, obj.argb)
       }
-      is Line2d -> lines(listOf(obj.getPoint(0), obj.getPoint(1)), obj.scale, obj.argb)
+      is Line2d -> line(obj.getPoint(0), obj.getPoint(1), obj.scale, obj.argb)
       is Triangle2d -> polygon(obj, obj.argb)
-      is LineLoop2d -> {
-        val points = obj.points()
-        if (points.size >= 2) lines(points + points.first(), obj.scale, obj.argb)
-      }
+      is LineLoop2d -> lineLoop(obj.points(), obj.scale, obj.argb)
       is Polygon2d -> polygon(obj, obj.argb)
       is Text2d -> text(obj)
       is Item2d -> at(obj.position, obj.scale) { surface.item(ItemStack(obj.item)) }
@@ -84,24 +81,59 @@ class Canvas2dRenderer(private val canvas: CanvasClient, private val surface: Su
     quads(vertices, color)
   }
 
-  /** Draw lines between consecutive points. */
-  private fun lines(points: List<Vec2d>, width: Float, color: Int) {
-    val vertices = FloatArray((points.size - 1) * 8)
-    for (i in 0 until points.size - 1) {
-      val start = points[i]; val end = points[i + 1]
-      val dx = end.x - start.x; val dy = end.y - start.y
-      val length = hypot(dx, dy)
-      if (length == 0.0) continue
-
-      // The offset from the middle of the line to its edge
-      val x = -dy / length * width / 2; val y = dx / length * width / 2
-      vertices[i * 8 + 0] = (start.x - x).toFloat(); vertices[i * 8 + 1] = (start.y - y).toFloat()
-      vertices[i * 8 + 2] = (start.x + x).toFloat(); vertices[i * 8 + 3] = (start.y + y).toFloat()
-      vertices[i * 8 + 4] = (end.x + x).toFloat(); vertices[i * 8 + 5] = (end.y + y).toFloat()
-      vertices[i * 8 + 6] = (end.x - x).toFloat(); vertices[i * 8 + 7] = (end.y - y).toFloat()
-    }
-    quads(vertices, color)
+  private fun line(start: Vec2d, end: Vec2d, width: Float, color: Int) {
+    val offset = normal(start, end) * (width / 2.0)
+    if (start != end) quads(floats(start - offset, start + offset, end + offset, end - offset), color)
   }
+
+  /**
+   * Draw lines between consecutive points, and from the last point back to the first.
+   *
+   * Lines share their corners, so there are no gaps between thick lines, and translucent ones don't overlap.
+   */
+  private fun lineLoop(allPoints: List<Vec2d>, width: Float, color: Int) {
+    val points = allPoints.filterIndexed { i, point -> point != allPoints[(i + 1) % allPoints.size] }
+    if (points.size < 2) return
+    if (points.size == 2) return line(points[0], points[1], width, color)
+
+    val size = points.size
+    val half = width / 2.0
+    val normals = List(size) { normal(points[it], points[(it + 1) % size]) }
+
+    // For each point, the offset from the middle of the line to its edge. This is null if the corner is so sharp that
+    // it'd stick out too far, in which case we cut it off instead.
+    val corners = List(size) { i ->
+      val sum = normals[(i + size - 1) % size] + normals[i]
+      val lengthSqr = sum.x * sum.x + sum.y * sum.y
+      if (lengthSqr > MIN_CORNER) sum * (width / lengthSqr) else null
+    }
+
+    val vertices = ArrayList<Vec2d>(size * 4)
+    for (i in 0 until size) {
+      val start = points[i]; val end = points[(i + 1) % size]
+      val straight = normals[i] * half
+      val startOffset = corners[i] ?: straight; val endOffset = corners[(i + 1) % size] ?: straight
+      vertices += listOf(start - startOffset, start + startOffset, end + endOffset, end - endOffset)
+
+      if (corners[i] == null) {
+        // Fill the gap on the outside of the corner
+        val previous = normals[(i + size - 1) % size]
+        val side = if (previous.x * normals[i].y - previous.y * normals[i].x > 0) -half else half
+        vertices += listOf(start, start + previous * side, start + normals[i] * side, start)
+      }
+    }
+    quads(floats(*vertices.toTypedArray()), color)
+  }
+
+  /** The direction perpendicular to a line, with a length of 1. */
+  private fun normal(start: Vec2d, end: Vec2d): Vec2d {
+    val dx = end.x - start.x; val dy = end.y - start.y
+    val length = hypot(dx, dy)
+    return if (length == 0.0) Vec2d.ZERO else Vec2d(-dy / length, dx / length)
+  }
+
+  private fun floats(vararg points: Vec2d) =
+    FloatArray(points.size * 2) { i -> (if (i % 2 == 0) points[i / 2].x else points[i / 2].y).toFloat() }
 
   private fun quads(vertices: FloatArray, color: Int) {
     if (color ushr 24 != 0 && vertices.all { it.isFinite() }) surface.quads(vertices, color)
@@ -132,4 +164,13 @@ class Canvas2dRenderer(private val canvas: CanvasClient, private val surface: Su
   }
 
   private fun MultiPoint2d.points() = List(vertices, ::getPoint)
+
+  private operator fun Vec2d.plus(other: Vec2d) = Vec2d(x + other.x, y + other.y)
+  private operator fun Vec2d.minus(other: Vec2d) = Vec2d(x - other.x, y - other.y)
+  private operator fun Vec2d.times(scale: Double) = Vec2d(x * scale, y * scale)
+
+  companion object {
+    /** Corners may stick out at most 4 times as far as the edge of the line, this is (2 / 4)². */
+    private const val MIN_CORNER = 0.25
+  }
 }
