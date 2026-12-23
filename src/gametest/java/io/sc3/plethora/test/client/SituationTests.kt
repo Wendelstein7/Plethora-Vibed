@@ -306,6 +306,8 @@ class SituationTests : FabricClientGameTest {
       input.pressKey(InputConstants.KEY_F1)
       screenshot("shown_hud") { mark2d(); mark3d() }
 
+      command("gamemode spectator @a")
+      screenshot("spectator") { mark2d(); mark3d() }
       command("gamemode survival @a", "tp @a 0.5 -60 0.5 0 0")
       screenshot("survival") { mark2d(); mark3d() }
 
