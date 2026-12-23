@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.redstone.Orientation
@@ -28,6 +29,11 @@ class RedstoneIntegratorBlock(settings: Properties) : BaseBlockWithEntity(settin
                                notify: Boolean) {
     super.neighborChanged(state, world, pos, block, orientation, notify)
     getIntegrator(world, pos)?.updateInput()
+  }
+
+  override fun affectNeighborsAfterRemoval(state: BlockState, world: ServerLevel, pos: BlockPos, movedByPiston: Boolean) {
+    // We also power blocks through those next to us, which would otherwise never notice that we're gone.
+    for (dir in Direction.entries) world.updateNeighborsAt(pos.relative(dir), this)
   }
 
   override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity =

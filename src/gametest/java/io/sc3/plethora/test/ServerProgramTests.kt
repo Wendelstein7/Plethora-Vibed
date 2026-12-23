@@ -683,6 +683,29 @@ class ServerProgramTests {
     succeedAfter(placeComputer(COMPUTER, script("busy_manipulator")))
   }
 
+  /** Signals which go through another block are turned off as well when an integrator is broken. */
+  @GameTest(maxTicks = 200)
+  fun brokenIntegrator(helper: GameTestHelper) = with(helper) {
+    val stone = MANIPULATOR.east()
+    val lamps = listOf(MANIPULATOR.north(), stone.east())
+    setBlock(MANIPULATOR, ModBlocks.REDSTONE_INTEGRATOR)
+    setBlock(stone, Blocks.STONE)
+    for (lamp in lamps) setBlock(lamp, Blocks.REDSTONE_LAMP)
+    val script = placeComputer(COMPUTER, """
+      local p = peripheral.find("redstone_integrator")
+      p.setOutput("east", true)
+      p.setOutput("north", true)
+      sleep(0.2)
+      test.put("on", true)
+      sleep(1)
+    """)
+    onSignal(script, "on") {
+      for (lamp in lamps) assertBlockProperty(lamp, RedstoneLampBlock.LIT, true)
+      level.destroyBlock(absolutePos(MANIPULATOR), false)
+    }
+    succeedAfter(script) { for (lamp in lamps) assertBlockProperty(lamp, RedstoneLampBlock.LIT, false) }
+  }
+
   /** Manipulators have no owner if they weren't placed by a player. */
   @GameTest(maxTicks = 200)
   fun laserWithoutOwner(helper: GameTestHelper) = with(helper) {
