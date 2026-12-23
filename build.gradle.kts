@@ -136,6 +136,7 @@ dependencies {
   include("me.shedaniel.cloth", "cloth-config-fabric", clothConfigVersion)
 
   "clientImplementation"("com.terraformersmc:modmenu:$modMenuVersion")
+  "gametestCompileOnly"("com.terraformersmc:modmenu:$modMenuVersion")
 
   // Mods which are needed to run the final jar, see runProductionClientGameTest
   productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:$fabricVersion") { isTransitive = false }

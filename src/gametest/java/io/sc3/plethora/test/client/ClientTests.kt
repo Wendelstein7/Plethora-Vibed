@@ -17,11 +17,14 @@ import io.sc3.plethora.gameplay.registry.Registration.ModItems
 import io.sc3.plethora.test.TestApi
 import io.sc3.plethora.test.installScript
 import io.sc3.plethora.test.script
+import io.sc3.plethora.util.config.ModMenuIntegration
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.CameraType
+import net.minecraft.client.gui.screens.TitleScreen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.Item
@@ -68,6 +71,7 @@ class ClientTests : FabricClientGameTest {
       oreXray()
       radar()
       statusHud()
+      if (FabricLoader.getInstance().isModLoaded("modmenu")) configScreen()
 
       if (failures.isNotEmpty()) throw AssertionError(failures.joinToString("\n"))
     }
@@ -387,6 +391,16 @@ class ClientTests : FabricClientGameTest {
       screenshot("status_hud_changed", settle = 10)
       stage("stop")
       command("gamemode creative @a", "kill @e[type=!player]")
+    }
+
+    /** Open the config screen, change an option and save it. */
+    private fun configScreen() {
+      context.setScreen { ModMenuIntegration.modConfigScreenFactory.create(TitleScreen()) }
+      screenshot("config", settle = 20)
+      context.clickScreenButton("text.cloth-config.save_and_done")
+      context.waitTicks(5)
+      context.runOnClient<RuntimeException> { check(it.gui.screen() is TitleScreen) { "Config screen is still open: ${it.gui.screen()}" }
+        it.gui.setScreen(null) }
     }
 
     // endregion
