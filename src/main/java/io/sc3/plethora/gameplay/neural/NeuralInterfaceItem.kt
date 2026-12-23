@@ -52,6 +52,9 @@ class NeuralInterfaceItem(settings: Properties) : BaseItem("neuralInterface", se
     }
   }
 
+  /** Put on the neural interface when right-clicking with it. */
+  override fun canEquipFromUse(stack: ItemStack, entity: LivingEntity) = true
+
   override fun tick(stack: ItemStack, slot: TrinketSlotAccess, entity: LivingEntity) {
     if (entity.level().isClientSide) return
 

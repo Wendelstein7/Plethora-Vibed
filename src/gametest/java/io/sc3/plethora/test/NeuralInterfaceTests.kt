@@ -19,6 +19,7 @@ import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.RegistryOps
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.DyeColor
@@ -76,6 +77,21 @@ class NeuralInterfaceTests {
       checks()
       run.first.remove()
     }
+
+  /** Right-clicking with a neural interface should put it on. */
+  @GameTest
+  fun equipOnUse(helper: GameTestHelper) = with(helper) {
+    val player = makeMockServerPlayerInLevel()
+    player.setGameMode(GameType.SURVIVAL)
+    val stack = ItemStack(ModItems.NEURAL_INTERFACE)
+    player.setItemInHand(InteractionHand.MAIN_HAND, stack)
+    player.gameMode.useItem(player, level, stack, InteractionHand.MAIN_HAND)
+
+    check(NeuralHelpers.getStack(player).isPresent, "Neural interface is not worn")
+    check(player.mainHandItem.isEmpty, "Neural interface is still in the player's hand")
+    level.server.playerList.remove(player)
+    succeed()
+  }
 
   @GameTest(maxTicks = 300)
   fun modules(helper: GameTestHelper) = with(helper) {
