@@ -677,6 +677,12 @@ class ServerProgramTests {
     )
   }
 
+  @GameTest(maxTicks = 700)
+  fun busyManipulator(helper: GameTestHelper) = with(helper) {
+    placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_2, ModItems.SCANNER_MODULE, ModItems.LASER_MODULE)
+    succeedAfter(placeComputer(COMPUTER, script("busy_manipulator")))
+  }
+
   /** Manipulators have no owner if they weren't placed by a player. */
   @GameTest(maxTicks = 200)
   fun laserWithoutOwner(helper: GameTestHelper) = with(helper) {

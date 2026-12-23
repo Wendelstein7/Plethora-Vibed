@@ -29,7 +29,9 @@ public class TaskRunner { // TODO: Implements ITickable?
 
         int i = 0;
         while (tasks.hasNext()) {
-            if (tasks.next().update()) tasks.remove();
+            // Only count the tasks which are done. Those which are waiting (such as for energy) should not block others.
+            if (!tasks.next().update()) continue;
+            tasks.remove();
             if (i++ > MAX_TASKS_TICK) break;
         }
     }
