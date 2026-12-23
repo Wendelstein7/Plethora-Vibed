@@ -1,7 +1,7 @@
 # Plethora-Fabric
 
-Plethora is a ComputerCraft/CC:Tweaked peripheral provider for Minecraft 1.20.1. Plethora-Fabric is a port of 
-[Plethora](https://github.com/SquidDev-CC/plethora) for Fabric 1.20.1. It aims to provide both metadata and
+Plethora is a ComputerCraft/CC:Tweaked peripheral provider for Minecraft 26.3. Plethora-Fabric is a port of 
+[Plethora](https://github.com/SquidDev-CC/plethora) for Fabric. It aims to provide both metadata and
 peripherals for vanilla Minecraft and (*TODO*) mainstream mods.
 
 Plethora also adds a series of "modules" to the game. These modules can be used by the player with varying success.
@@ -26,11 +26,23 @@ as much of the original mod as possible. For a detailed list of differences to t
 to migrate your code, see the changes list at [docs.sc3.io](https://docs.sc3.io/features/plethora.html).
 
 ## Requirements
-- Minecraft 1.20.1
+- Minecraft 26.3
 - [Fabric](https://fabricmc.net/use/installer)
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - [CC: Tweaked](https://modrinth.com/mod/cc-tweaked)
-- [Trinkets](https://modrinth.com/mod/trinkets)
+- [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)
+- [Trinkets Updated](https://modrinth.com/mod/trinkets-updated)
+
+Worlds, items and configs from Plethora for Minecraft 1.20.1 are not converted.
+
+## Building
+Building requires JDK 25.
+
+- `./gradlew build`: build the mod, which can then be found in `build/final`.
+- `./gradlew runGameTest`: run the server tests.
+- `./gradlew runClientGameTest`: run the client tests. These save screenshots to `build/run/clientGameTest/screenshots`.
+- `./gradlew runProductionClientGameTest`: run the client tests against the final jar.
+- `./gradlew runDatagen`: regenerate the files in `src/generated`.
 
 ## Documentation
 There is pretty comprehensive documentation on [the Plethora website](https://squiddev-cc.github.io/plethora/). This

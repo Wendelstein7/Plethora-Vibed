@@ -1,3 +1,4 @@
+import net.fabricmc.loom.task.prod.ClientProductionRunTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -135,6 +136,13 @@ dependencies {
   include("me.shedaniel.cloth", "cloth-config-fabric", clothConfigVersion)
 
   "clientImplementation"("com.terraformersmc:modmenu:$modMenuVersion")
+
+  // Mods which are needed to run the final jar, see runProductionClientGameTest
+  productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:$fabricVersion") { isTransitive = false }
+  productionRuntimeMods(fabricApi.module("fabric-client-gametest-api-v1", fabricVersion))
+  productionRuntimeMods("net.fabricmc:fabric-language-kotlin:$fabricKotlinVersion") { isTransitive = false }
+  productionRuntimeMods("cc.tweaked:cc-tweaked-$ccMcVersion-fabric:$ccVersion") { isTransitive = false }
+  productionRuntimeMods("eu.pb4:trinkets:$trinketsVersion") { isTransitive = false }
 }
 
 tasks {
@@ -160,6 +168,19 @@ tasks {
     }
 
     destinationDirectory = layout.buildDirectory.dir("final")
+  }
+
+  val gametestJar by registering(Jar::class) {
+    from(sourceSets["gametest"].output)
+    archiveClassifier = "gametest"
+  }
+
+  // Runs the client tests using the final jar, launching the game in the same way as a normal launcher.
+  register<ClientProductionRunTask>("runProductionClientGameTest") {
+    group = "verification"
+    mods.from(gametestJar)
+    jvmArgs.add("-Dfabric.client.gametest")
+    runDir = layout.buildDirectory.dir("run/productionClientGameTest")
   }
 }
 
