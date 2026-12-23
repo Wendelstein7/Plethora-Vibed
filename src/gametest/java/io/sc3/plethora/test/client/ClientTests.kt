@@ -435,6 +435,7 @@ class ClientTests : FabricClientGameTest {
     private fun screenshot(name: String, settle: Int = 5, checks: Pixels.() -> Unit = {}) {
       context.waitTicks(settle)
       world.connection.waitForChunksRender()
+      context.runOnClient<RuntimeException> { it.gui.toastManager().clear() } // These would cover our canvas
       val path = context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix())
       Files.newInputStream(path).use(NativeImage::read).use { Pixels(name, it, failures).checks() }
     }

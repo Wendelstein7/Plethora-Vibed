@@ -50,6 +50,7 @@ for name, id in pairs(ids) do expect(found[id] and found[id].id, id, "sense " ..
 expect(found[ids.sheep].x, 3, "sense x")
 expect(found[ids.sheep].yaw, 90, "sense yaw")
 
+expectError("string expected, got nil", p.getMetaByName)
 expectError("Invalid UUID", p.getMetaByID, "not a uuid")
 expect(p.getMetaByID("00000000-0000-0000-0000-000000000000"), nil, "unknown UUID")
 

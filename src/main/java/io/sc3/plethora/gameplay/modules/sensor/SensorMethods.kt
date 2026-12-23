@@ -2,7 +2,6 @@ package io.sc3.plethora.gameplay.modules.sensor
 
 import dan200.computercraft.api.lua.IArguments
 import dan200.computercraft.api.lua.LuaException
-import io.sc3.plethora.Plethora
 import io.sc3.plethora.api.IWorldLocation
 import io.sc3.plethora.api.method.ContextKeys
 import io.sc3.plethora.api.method.FutureMethodResult
@@ -76,21 +75,16 @@ object SensorMethods {
     ::getMetaByName
   )
   private fun getMetaByName(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
-    try {
-      val ctx = getContext(unbaked)
-      val radius = ctx.range.range
+    val ctx = getContext(unbaked)
+    val radius = ctx.range.range
 
-      val entity = findEntityByName(ctx.loc, radius.toDouble(), args.getString(0))
-        ?: return FutureMethodResult.empty()
+    val entity = findEntityByName(ctx.loc, radius.toDouble(), args.getString(0))
+      ?: return FutureMethodResult.empty()
 
-      return FutureMethodResult.result(ctx.context.makeChild(
-        entity,
-        Reference.bounded(entity, ctx.loc, radius)
-      ).meta)
-    } catch (e: Exception) {
-      Plethora.log.error("Error in getMetaByName", e)
-      throw LuaException("Unknown error in getMetaByName")
-    }
+    return FutureMethodResult.result(ctx.context.makeChild(
+      entity,
+      Reference.bounded(entity, ctx.loc, radius)
+    ).meta)
   }
 
   private fun getContext(unbaked: IUnbakedContext<IModuleContainer>): SensorMethodContext {

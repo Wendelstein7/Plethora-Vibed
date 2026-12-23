@@ -2,7 +2,6 @@ package io.sc3.plethora.integration
 
 import io.sc3.plethora.api.method.FutureMethodResult
 import net.fabricmc.fabric.api.entity.FakePlayer
-import net.minecraft.world.item.trading.Merchant
 import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.fabricmc.fabric.api.event.player.UseEntityCallback
 import net.minecraft.world.entity.Entity
@@ -18,6 +17,7 @@ import net.minecraft.world.phys.HitResult
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.phys.Vec3
+import net.minecraft.world.item.trading.Merchant
 import net.minecraft.world.level.Level
 
 object PlayerInteractionHelpers {

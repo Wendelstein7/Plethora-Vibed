@@ -28,8 +28,8 @@ object CoreMethods {
   )
   private fun hasModule(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
     val container = unbaked.bake().target
-    val module = args.getString(0)
-    return FutureMethodResult.result(container.hasModule(Identifier.parse(module)))
+    val module = Identifier.tryParse(args.getString(0))
+    return FutureMethodResult.result(module != null && container.hasModule(module))
   }
 
   val FILTER_MODULES = BasicMethod.of(
@@ -42,8 +42,8 @@ object CoreMethods {
     val newModules = mutableSetOf<Identifier>()
 
     for (i in 0 until args.count()) {
-      val module = Identifier.parse(args.getString(i))
-      if (oldModules.contains(module)) newModules.add(module)
+      val module = Identifier.tryParse(args.getString(i))
+      if (module != null && oldModules.contains(module)) newModules.add(module)
     }
 
     if (newModules.isEmpty()) {
