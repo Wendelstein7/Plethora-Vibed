@@ -83,7 +83,9 @@ public class ComputerAccessExecutor implements IResultExecutor {
 	}
 
 	private static final class ComputerTaskCallback implements ILuaCallback {
-		private final MethodResult pull = MethodResult.pullEvent(EVENT_NAME, this);
+		// This must not filter on EVENT_NAME: if the peripheral is detached, our event is never queued and we have to be
+		// woken up by the peripheral_detach event instead.
+		private final MethodResult pull = MethodResult.pullEvent(null, this);
 		private final long taskId;
 		private final Task originalTask;
 		private TaskBody assertAttached;
@@ -97,10 +99,11 @@ public class ComputerAccessExecutor implements IResultExecutor {
 		@Nonnull
 		@Override
 		public MethodResult resume(Object[] response) throws LuaException {
-			if (response.length < 2 || !(response[1] instanceof Number id)) return pull;
+			assertAttached.run();
+
+			if (response.length < 2 || !EVENT_NAME.equals(response[0]) || !(response[1] instanceof Number id)) return pull;
 			if (id.longValue() != taskId) return pull;
 
-			assertAttached.run();
 			if (!originalTask.isDone()) return pull;
 
 			if (originalTask.error != null) throw originalTask.error;
