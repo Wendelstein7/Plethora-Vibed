@@ -17,6 +17,11 @@ stages["2d"] = function(ni)
   c.addRectangle(380, 45, 125, 70, 0x000000FF)
   c.addLines({ 395, 60 }, { 395, 100 }, { 435, 100 }, { 435, 60 }, 0xFF000080, 10)
   c.addLines({ 460, 60 }, { 465, 105 }, { 470, 60 }, 0x00FF0080, 4)
+  -- Shapes are drawn no matter the order of their points, or if their size is negative
+  c.addTriangle({ 130, 120 }, { 150, 160 }, { 110, 160 }, 0x0000FFFF)
+  c.addPolygon({ 180, 120 }, { 215, 140 }, { 205, 165 }, { 175, 165 }, { 165, 140 }, 0xFF8800FF)
+  c.addLines({ 260, 120 }, { 270, 160 }, { 230, 160 }, { 240, 120 }, 0xFFFFFFFF, 2)
+  c.addRectangle(100, 160, -60, -30, 0xFF0000FF)
   c.addItem({ 290, 10 }, "minecraft:diamond_sword", 1)
   c.addItem({ 320, 10 }, "minecraft:grass_block", 2)
   local g = c.addGroup({ 300, 60 })
@@ -132,9 +137,27 @@ stages.keys = function()
   test.put("keys", table.concat(out, "|"))
 end
 
-test.put("ready", true)
-while true do
-  local _, stage = os.pullEvent("stage")
-  stages[stage](peripheral.wrap("back"))
-  test.put("stage_" .. stage, true)
+-- Programs which keep running in the background. These are files which return a function, to be called repeatedly.
+local update
+for _, name in ipairs { "ore_xray", "radar", "status_hud" } do
+  stages[name] = function() update = dofile("/" .. name .. ".lua") update() end
 end
+stages.stop = function(ni) update = nil stages.clear(ni) end
+
+test.put("ready", true)
+parallel.waitForAny(function()
+  while true do
+    local _, stage = os.pullEvent("stage")
+    stages[stage](peripheral.wrap("back"))
+    test.put("stage_" .. stage, true)
+  end
+end, function()
+  while true do
+    local current = update
+    if current then
+      local ok, err = pcall(current)
+      if not ok and update == current then error(err, 0) end -- Ignore errors if we were stopped halfway through
+    end
+    sleep(0)
+  end
+end)

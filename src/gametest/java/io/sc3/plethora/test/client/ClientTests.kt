@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.minecraft.client.CameraType
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import org.spongepowered.asm.mixin.MixinEnvironment
 import java.nio.file.Files
@@ -63,6 +64,9 @@ class ClientTests : FabricClientGameTest {
       weirdValues()
       stress()
       kinetic()
+      oreXray()
+      radar()
+      statusHud()
 
       if (failures.isNotEmpty()) throw AssertionError(failures.joinToString("\n"))
     }
@@ -82,7 +86,7 @@ class ClientTests : FabricClientGameTest {
 
       server.runOnServer<RuntimeException> { server ->
         val player = server.playerList.players.first()
-        computer = installScript(server, script("client"))
+        computer = installScript(server, script("client"), "ore_xray", "radar", "status_hud")
 
         val stack = ItemStack(ModItems.NEURAL_INTERFACE)
         stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(computer))
@@ -111,6 +115,10 @@ class ClientTests : FabricClientGameTest {
         canvas(250, 60, 0xFFFFFF, "closing side of the line loop")
         canvas(250, 100, 0xFFFFFF, "horizontal side of the line loop")
         canvas(330, 95, 0x8800FF, "group")
+        canvas(130, 150, 0x0000FF, "reversed triangle")
+        canvas(190, 150, 0xFF8800, "reversed polygon")
+        canvas(250, 160, 0xFFFFFF, "reversed line loop")
+        canvas(70, 145, 0xFF0000, "rectangle with a negative size")
         canvas(395, 80, 0x800000, "side of the thick line loop")
         canvas(392, 103, 0x800000, "outside of the thick line loop's corner")
         canvas(398, 97, 0x800000, "inside of the thick line loop's corner")
@@ -211,7 +219,7 @@ class ClientTests : FabricClientGameTest {
         button.onPress(KeyEvent(InputConstants.KEY_RETURN, InputConstants.KEY_RETURN, 0))
       }
       screenshot("screen_neural_modules")
-      context.setScreen { null }
+      context.runOnClient<RuntimeException> { it.player!!.closeContainer() }
       context.waitTicks(5)
     }
 
@@ -278,6 +286,92 @@ class ClientTests : FabricClientGameTest {
       val end = context.computeOnClient<Double, RuntimeException> { it.player!!.y }
       check(end > start + 2) { "Player was not launched: went from $start to $end" }
       context.waitTicks(40)
+    }
+
+    /** Replace all modules of the neural interface. */
+    private fun modules(vararg modules: Item) {
+      onPlayer { player ->
+        val inventory = NeuralInterfaceInventory(NeuralHelpers.getStack(player).get(), player.registryAccess())
+        for (i in 0 until 5) {
+          inventory.setItem(NeuralHelpers.PERIPHERAL_SIZE + i, modules.getOrNull(i)?.let(::ItemStack) ?: ItemStack.EMPTY)
+        }
+      }
+      context.waitTicks(5)
+    }
+
+    /** A program which shows ores inside a mountain. */
+    private fun oreXray() {
+      modules(ModItems.GLASSES_MODULE, ModItems.SCANNER_MODULE, ModItems.SENSOR_MODULE, ModItems.INTROSPECTION_MODULE)
+      command(
+        "gamemode creative @a", "kill @e[type=!player]", "tp @a 0.5 -60 0.5 0 0",
+        "fill -7 -60 4 7 -53 14 stone", "fill -7 -60 10 7 -53 14 deepslate",
+        "setblock 0 -59 8 diamond_ore", "setblock 4 -58 7 iron_ore", "setblock -3 -57 7 gold_ore",
+        "setblock -2 -60 6 redstone_ore", "setblock 5 -56 8 emerald_ore", "fill -6 -55 6 -4 -55 6 coal_ore",
+        "setblock 2 -56 5 deepslate_lapis_ore", "setblock 6 -60 5 copper_ore"
+      )
+      stage("ore_xray", settle = 10)
+      screenshot("ore_xray")
+
+      // Look straight at some ores, all of which are inside the mountain. The box should be right on top of them.
+      fun lookAt(x: Double, y: Double, z: Double, colour: Int, what: String) {
+        command("execute as @a at @s anchored eyes run tp @s ~ ~ ~ facing $x $y $z")
+        screenshot("ore_xray_$what", settle = 10) {
+          for ((dx, dy) in listOf(10 to 10, -10 to 10, 10 to -10, -10 to -10)) {
+            pixel(image.width / 2 + dx, image.height / 2 + dy, colour, what, tolerance = 60)
+          }
+        }
+      }
+      lookAt(0.5, -58.5, 8.5, 0x43AEAE, "diamond")
+      lookAt(4.5, -57.5, 7.5, 0xAA9383, "iron")
+      lookAt(-2.5, -56.5, 7.5, 0xBEB65B, "gold")
+
+      // It should follow the player when they move to somewhere else, also when that isn't the middle of a block
+      command("tp @a 3.2 -60 1.9 0 0")
+      lookAt(0.5, -58.5, 8.5, 0x43AEAE, "diamond_after_moving")
+
+      command("setblock 0 -59 8 stone")
+      context.waitTicks(10)
+      screenshot("ore_xray_mined")
+      stage("stop")
+    }
+
+    private fun radar() {
+      command(
+        "fill -7 -60 4 7 -53 14 air", "tp @a 0.5 -60 0.5 0 0",
+        "summon husk 0.5 -60 8.5 {NoAI:1b}", "summon cow 8.5 -60 0.5 {NoAI:1b,CustomName:\"Bessie\"}",
+        "summon sheep -5.5 -60 6.5 {NoAI:1b}", "summon creeper 3.5 -60 -5.5 {NoAI:1b}"
+      )
+      stage("radar", settle = 10)
+      // The radar is 64x64, centred at 472, 40. We look south, so a mob in the south is at the top.
+      screenshot("radar") {
+        canvas(472, 24, 0xFF0000, "husk in front of us", tolerance = 60)
+        canvas(456, 40, 0x00FF00, "cow to our left", tolerance = 60)
+        canvas(466, 51, 0xFF0000, "creeper behind us", tolerance = 60)
+        canvas(490, 55, 0x2E4E40, "background", tolerance = 60)
+      }
+      command("tp @a 0.5 -60 0.5 -90 0") // Now we look east
+      screenshot("radar_turned", settle = 10) {
+        canvas(488, 40, 0xFF0000, "husk to our right", tolerance = 60)
+        canvas(472, 24, 0x00FF00, "cow in front of us", tolerance = 60)
+      }
+      command("kill @e[type=husk]")
+      screenshot("radar_killed", settle = 30)
+      stage("stop")
+    }
+
+    private fun statusHud() {
+      command(
+        "tp @a 0.5 -60 0.5 0 0", "gamemode survival @a", "damage @p 7",
+        "item replace entity @a armor.head with diamond_helmet", "item replace entity @a armor.chest with elytra",
+        "item replace entity @a armor.feet with golden_boots",
+        "item replace entity @a hotbar.0 with diamond_sword[damage=780]"
+      )
+      stage("status_hud", settle = 10)
+      screenshot("status_hud")
+      command("item replace entity @a hotbar.0 with bread 12", "item replace entity @a armor.feet with air")
+      screenshot("status_hud_changed", settle = 10)
+      stage("stop")
+      command("gamemode creative @a", "kill @e[type=!player]")
     }
 
     // endregion

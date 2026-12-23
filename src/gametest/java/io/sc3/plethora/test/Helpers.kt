@@ -53,12 +53,14 @@ fun GameTestHelper.checkEquals(expected: Any?, actual: Any?, what: String) =
 /** Install a script on a new computer, returning its ID. */
 fun GameTestHelper.installScript(script: String): Int = installScript(level.server, script)
 
-fun installScript(server: MinecraftServer, script: String): Int {
+/** Install a script on a new computer, together with some of the scripts in `resources/scripts`. */
+fun installScript(server: MinecraftServer, script: String, vararg files: String): Int {
   val id = nextId.getAndIncrement()
   TestApi.states[id] = ScriptState()
 
   val dir = server.getWorldPath(LevelResource.ROOT).resolve("computercraft/computer/$id")
   Files.createDirectories(dir)
+  for (file in files) dir.resolve("$file.lua").writeText(script(file))
   dir.resolve("startup.lua").writeText(
     """
       |$PRELUDE

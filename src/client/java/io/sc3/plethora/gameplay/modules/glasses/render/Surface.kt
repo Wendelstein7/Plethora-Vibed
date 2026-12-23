@@ -10,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.font.TextRenderable
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
 import net.minecraft.util.LightCoordsUtil
@@ -82,7 +81,7 @@ class GuiSurface(private val graphics: GuiGraphicsExtractor) : Surface {
       }
     }
 
-    override fun pipeline(): RenderPipeline = RenderPipelines.GUI
+    override fun pipeline(): RenderPipeline = OverlayRenderTypes.GUI
     override fun textureSetup(): TextureSetup = TextureSetup.noTexture()
     override fun scissorArea(): ScreenRectangle? = null
     override fun bounds() = bounds

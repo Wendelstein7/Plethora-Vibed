@@ -18,6 +18,9 @@ import java.util.Optional
  * The types without a depth test must be drawn in a pass without a depth buffer, which [OverlayBatch] takes care of.
  */
 object OverlayRenderTypes {
+  /** The same as Minecraft's GUI pipeline, but draws shapes no matter which way round their points are. */
+  val GUI: RenderPipeline = pipeline("canvas_gui", RenderPipelines.GUI_SNIPPET) {}
+
   private val quads = type("overlay_quads", pipeline("overlay_quads", RenderPipelines.DEBUG_FILLED_SNIPPET) {
     withDepthStencilState(Optional.empty())
   })
