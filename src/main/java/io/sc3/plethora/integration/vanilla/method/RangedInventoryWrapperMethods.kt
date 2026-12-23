@@ -52,7 +52,7 @@ object RangedInventoryWrapperMethods {
   )
   private fun drop(unbaked: IUnbakedContext<RangedInventoryWrapper<Player>>, args: IArguments): FutureMethodResult {
     val slot = args.assertIntBetween(0, 1, INVENTORY_SIZE, "Slot out of range (%s)")
-    val limit = args.assertIntBetween(1, 1, Integer.MAX_VALUE, "Limit out of range (%s)")
+    val limit = assertIntBetween(args.optInt(1, Int.MAX_VALUE), 1, Int.MAX_VALUE, "Limit out of range (%s)")
     val direction = args.optString(2, null)
 
     val (context, inventory, player) = unbaked.getInventory()

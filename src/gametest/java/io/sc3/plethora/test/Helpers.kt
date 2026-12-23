@@ -4,27 +4,42 @@ import com.mojang.authlib.GameProfile
 import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.computer.blocks.AbstractComputerBlockEntity
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity
+import dan200.computercraft.shared.util.NonNegativeId
+import eu.pb4.trinkets.api.TrinketsApi
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlock
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlockEntity
+import io.sc3.plethora.gameplay.neural.NeuralHelpers
+import io.sc3.plethora.gameplay.neural.NeuralInterfaceInventory
+import io.sc3.plethora.gameplay.neural.NeuralInterfaceItem
+import io.sc3.plethora.gameplay.registry.Registration.ModItems
+import java.nio.file.Files
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.io.path.writeText
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.storage.LevelResource
 import net.minecraft.world.phys.BlockHitResult
-import java.nio.file.Files
-import java.util.UUID
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.io.path.writeText
+import net.minecraft.world.phys.Vec3
 
 private val nextId = AtomicInteger(5000)
+
+private val PRELUDE = script("prelude")
+
+/** Read one of the scripts in `resources/scripts`. */
+fun script(name: String) = (TestApi::class.java.getResource("/scripts/$name.lua")
+  ?: throw IllegalArgumentException("No such script $name")).readText()
 
 val OWNER = GameProfile(UUID.fromString("d3156e4b-c712-4fd3-87b0-b24b8ca94209"), "PlethoraOwner")
 
@@ -46,11 +61,7 @@ fun installScript(server: MinecraftServer, script: String): Int {
   Files.createDirectories(dir)
   dir.resolve("startup.lua").writeText(
     """
-      |local function expect(actual, expected, what)
-      |  if actual ~= expected then
-      |    error((what or "value") .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual), 2)
-      |  end
-      |end
+      |$PRELUDE
       |local function run() $script
       |end
       |local ok, err = xpcall(run, debug.traceback)
@@ -91,8 +102,11 @@ fun GameTestHelper.placeTurtle(
   configure(turtle)
 }
 
+fun GameTestHelper.placeManipulator(pos: BlockPos, block: Block, vararg modules: Item): ManipulatorBlockEntity =
+  placeManipulator(pos, block, modules.map(::ItemStack))
+
 /** Place a manipulator, and insert each module by right-clicking it. */
-fun GameTestHelper.placeManipulator(pos: BlockPos, block: Block, vararg modules: Item): ManipulatorBlockEntity {
+fun GameTestHelper.placeManipulator(pos: BlockPos, block: Block, modules: List<ItemStack>): ManipulatorBlockEntity {
   setBlock(pos, block.defaultBlockState().setValue(ManipulatorBlock.FACING, Direction.DOWN))
   val be = getBlockEntity(pos, ManipulatorBlockEntity::class.java)
   be.setOwningProfile(OWNER)
@@ -101,13 +115,13 @@ fun GameTestHelper.placeManipulator(pos: BlockPos, block: Block, vararg modules:
   val boxes = be.manipulatorType.boxesFor(Direction.UP)
   modules.forEachIndexed { slot, module ->
     val player = makeMockPlayer(GameType.SURVIVAL)
-    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(module))
+    player.setItemInHand(InteractionHand.MAIN_HAND, module.copy())
 
     val hit = boxes[slot].center.add(absolute.x.toDouble(), absolute.y.toDouble(), absolute.z.toDouble())
     useBlock(pos, player, BlockHitResult(hit, Direction.UP, absolute, true))
 
     check(player.mainHandItem.isEmpty, "$module was not inserted into slot $slot")
-    check(be.getStack(slot).item === module, "Slot $slot does not contain $module")
+    check(be.getStack(slot).item === module.item, "Slot $slot does not contain $module")
   }
 
   return be
@@ -121,3 +135,58 @@ fun GameTestHelper.succeedAfter(vararg scripts: ScriptState, checks: () -> Unit 
   }
   checks()
 }
+
+/** Place a floor, so that entities do not fall out of the test. */
+fun GameTestHelper.placeFloor() {
+  for (pos in BlockPos.betweenClosed(0, 0, 0, 7, 0, 7)) setBlock(pos, Blocks.SMOOTH_STONE)
+}
+
+/** Run a command, with positions being relative to the test. */
+fun GameTestHelper.command(command: String) {
+  val source = level.server.createCommandSourceStack().withLevel(level)
+    .withPosition(Vec3.atLowerCornerOf(absolutePos(BlockPos.ZERO))).withSuppressedOutput()
+  level.server.commands.dispatcher.execute(command, source)
+}
+
+class Wearer(val helper: GameTestHelper, val player: ServerPlayer) {
+  val slot get() = NeuralHelpers.getSlot(player).orElseThrow { AssertionError("Neural interface is not worn") }
+  val stack: ItemStack get() = slot.get()
+  val inventory get() = NeuralInterfaceInventory(stack, player.registryAccess())
+  var active = true
+
+  fun tick() {
+    if (active) (ModItems.NEURAL_INTERFACE as NeuralInterfaceItem).tick(stack, slot, player)
+  }
+
+  fun remove() {
+    active = false
+    player.level().server.playerList.remove(player)
+  }
+}
+
+/** Create a player wearing a neural interface, which runs a script. */
+fun GameTestHelper.wear(script: String, vararg items: Pair<Int, ItemStack>): Pair<Wearer, ScriptState> {
+  val player = makeMockServerPlayerInLevel()
+  player.setGameMode(GameType.SURVIVAL)
+  player.snapTo(absoluteVec(Vec3(2.5, 1.0, 2.5)), 0f, 0f)
+
+  val id = installScript(script)
+  val stack = ItemStack(ModItems.NEURAL_INTERFACE)
+  stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(id))
+  val inventory = NeuralInterfaceInventory(stack, level.registryAccess())
+  for ((slot, item) in items) inventory.setItem(slot, item)
+
+  val face = TrinketsApi.getAttachment(player).inventory["head"]?.get("face")
+    ?: throw assertionException(Component.literal("Player has no face slot"))
+  face.setItem(0, stack)
+
+  val wearer = Wearer(this, player)
+  onEachTick(wearer::tick)
+  return Pair(wearer, TestApi.states[id]!!)
+}
+
+fun GameTestHelper.succeedAfter(run: Pair<Wearer, ScriptState>, checks: () -> Unit = {}) =
+  succeedAfter(run.second) {
+    checks()
+    run.first.remove()
+  }

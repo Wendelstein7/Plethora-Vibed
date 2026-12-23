@@ -17,8 +17,10 @@ object RedstoneIntegratorTicker {
     val it = toTick.iterator()
     while (it.hasNext()) {
       val be = it.next()
-      be.updateOnce()
+      // Remove it before updating: programs may change an output in response to the events this queues, and so add it to
+      // the set again.
       it.remove()
+      be.updateOnce()
     }
   }
 

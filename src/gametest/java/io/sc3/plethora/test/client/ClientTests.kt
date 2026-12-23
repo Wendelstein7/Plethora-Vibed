@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage
 import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.util.NonNegativeId
 import eu.pb4.trinkets.api.TrinketsApi
+import io.sc3.plethora.Plethora
 import io.sc3.plethora.gameplay.client.gui.NeuralInterfaceScreen
 import io.sc3.plethora.gameplay.client.gui.ViewSwapButton
 import io.sc3.plethora.gameplay.neural.NeuralComputerHandler
@@ -14,6 +15,7 @@ import io.sc3.plethora.gameplay.neural.NeuralInterfaceScreenFactory
 import io.sc3.plethora.gameplay.registry.Registration.ModItems
 import io.sc3.plethora.test.TestApi
 import io.sc3.plethora.test.installScript
+import io.sc3.plethora.test.script
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
@@ -57,6 +59,10 @@ class ClientTests : FabricClientGameTest {
       laser()
       neuralInterfaceScreen()
       keyboard()
+      hud()
+      weirdValues()
+      stress()
+      kinetic()
 
       if (failures.isNotEmpty()) throw AssertionError(failures.joinToString("\n"))
     }
@@ -76,7 +82,7 @@ class ClientTests : FabricClientGameTest {
 
       server.runOnServer<RuntimeException> { server ->
         val player = server.playerList.players.first()
-        computer = installScript(server, ClientTests::class.java.getResource("/client_test.lua")!!.readText())
+        computer = installScript(server, script("client"))
 
         val stack = ItemStack(ModItems.NEURAL_INTERFACE)
         stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(computer))
@@ -220,6 +226,58 @@ class ClientTests : FabricClientGameTest {
       context.input.holdKeyFor(InputConstants.KEY_RETURN, 3)
       val keys = waitForValue("keys") as String
       check(keys == "key 71 false|key_up 71|char g|key 257 false|key_up 257") { "Wrong key events: $keys" }
+    }
+
+    /** A program which constantly changes its objects. */
+    private fun hud() {
+      stage("hud", settle = 10)
+      screenshot("hud_program") {
+        canvas(100, 205, 0xFF0000, "bar")
+        canvas(200, 240, 0x00FF00, "dot")
+      }
+    }
+
+    /** Programs can use any number as a position or size, which should not break the client. */
+    private fun weirdValues() {
+      stage("weird", settle = 20)
+      screenshot("weird_values") { canvas(410, 210, 0x00FF00, "rectangle in 200 groups") }
+      stage("clear")
+      screenshot("cleared")
+    }
+
+    private fun stress() {
+      fun fps(): Int {
+        context.waitTicks(40)
+        return context.computeOnClient<Int, RuntimeException> { it.fps }
+      }
+
+      val before = fps()
+      stage("stress")
+      val during = fps()
+      screenshot("stress")
+      stage("clear")
+      Plethora.log.info("Frame rate with an empty canvas: {}, with 2800 objects: {}", before, during)
+    }
+
+    /** Swap some modules while the computer is on, and then control the player with them. */
+    private fun kinetic() {
+      onPlayer { player ->
+        val inventory = NeuralInterfaceInventory(NeuralHelpers.getStack(player).get(), player.registryAccess())
+        inventory.setItem(NeuralHelpers.PERIPHERAL_SIZE + 2, ItemStack(ModItems.KINETIC_MODULE))
+      }
+      context.waitTicks(5)
+
+      stage("look")
+      val (yaw, pitch) = context.computeOnClient<Pair<Float, Float>, RuntimeException> { it.player!!.yRot to it.player!!.xRot }
+      check(abs(yaw + 120) < 0.1 && abs(pitch - 35) < 0.1) { "Player looks at $yaw, $pitch" }
+
+      val start = context.computeOnClient<Double, RuntimeException> { it.player!!.y }
+      sendStage("fly")
+      waitForValue("stage_fly")
+      context.waitTicks(5)
+      val end = context.computeOnClient<Double, RuntimeException> { it.player!!.y }
+      check(end > start + 2) { "Player was not launched: went from $start to $end" }
+      context.waitTicks(40)
     }
 
     // endregion

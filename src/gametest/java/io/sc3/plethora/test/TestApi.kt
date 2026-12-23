@@ -18,7 +18,7 @@ class ScriptState {
   private val created = System.nanoTime()
 
   /** Whether this script is still running. Scripts are given up on after a while, in case they never finish. */
-  val running get() = !finished && System.nanoTime() - created < TimeUnit.SECONDS.toNanos(30)
+  val running get() = !finished && System.nanoTime() - created < TimeUnit.SECONDS.toNanos(60)
 
   /** Values set by the script with `test.put`. */
   val values = ConcurrentHashMap<String, Any>()

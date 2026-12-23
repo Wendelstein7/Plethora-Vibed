@@ -14,7 +14,9 @@
     "fabric-gametest": [
       "io.sc3.plethora.test.BlockTests",
       "io.sc3.plethora.test.LaserTests",
+      "io.sc3.plethora.test.LuaApiTests",
       "io.sc3.plethora.test.NeuralInterfaceTests",
+      "io.sc3.plethora.test.ProgramTests",
       "io.sc3.plethora.test.RecipeTests",
       "io.sc3.plethora.test.UpgradeTests"
     ],

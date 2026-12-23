@@ -17,6 +17,7 @@ import io.sc3.plethora.gameplay.modules.glasses.objects.object2d.Triangle2d
 import io.sc3.plethora.util.Vec2d
 import net.minecraft.client.Minecraft
 import net.minecraft.world.item.ItemStack
+import org.joml.Matrix3x2f
 import kotlin.math.hypot
 
 /** The colour of this object as 0xAARRGGBB, rather than the 0xRRGGBBAA used by our Lua API. */
@@ -27,7 +28,14 @@ internal val ColourableObject.argb
 class Canvas2dRenderer(private val canvas: CanvasClient, private val surface: Surface) {
   private val pose = surface.pose
 
-  fun drawChildren(id: Int) = canvas.forEachChild(id, ::draw)
+  private var depth = 0
+
+  fun drawChildren(id: Int) {
+    if (depth >= MAX_DEPTH) return
+    depth++
+    canvas.forEachChild(id, ::draw)
+    depth--
+  }
 
   private fun draw(obj: BaseObject) {
     when (obj) {
@@ -51,11 +59,13 @@ class Canvas2dRenderer(private val canvas: CanvasClient, private val surface: Su
   }
 
   private inline fun at(position: Vec2d, scale: Float, block: () -> Unit) {
-    pose.pushMatrix()
+    // Minecraft's stack only has room for a few matrices, while groups can be nested a lot more. Remember the previous
+    // one ourselves instead.
+    val previous = Matrix3x2f(pose)
     pose.translate(position.x.toFloat(), position.y.toFloat())
     pose.scale(scale)
     block()
-    pose.popMatrix()
+    pose.set(previous)
   }
 
   private fun rectangle(x: Double, y: Double, width: Double, height: Double, color: Int) {
@@ -149,10 +159,10 @@ class Canvas2dRenderer(private val canvas: CanvasClient, private val surface: Su
         var x = 0
         for (section in line) {
           if (section.isNotEmpty()) {
-            pose.pushMatrix()
+            val previous = Matrix3x2f(pose)
             pose.translate(x.toFloat(), i * obj.lineHeight.toFloat())
             surface.text(section, color, obj.dropShadow)
-            pose.popMatrix()
+            pose.set(previous)
             x += font.width(section)
           }
 
@@ -170,6 +180,9 @@ class Canvas2dRenderer(private val canvas: CanvasClient, private val surface: Su
   private operator fun Vec2d.times(scale: Double) = Vec2d(x * scale, y * scale)
 
   companion object {
+    /** Groups nested deeper than this are not drawn, as drawing too many would overflow the stack. */
+    private const val MAX_DEPTH = 512
+
     /** Corners may stick out at most 4 times as far as the edge of the line, this is (2 / 4)². */
     private const val MIN_CORNER = 0.25
   }

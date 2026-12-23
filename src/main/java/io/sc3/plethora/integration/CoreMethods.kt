@@ -36,7 +36,7 @@ object CoreMethods {
     "filterModules", "function(names:string...):table|nil -- Gets the methods which require these modules",
     ::filterModules
   )
-  private fun filterModules(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult? {
+  private fun filterModules(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
     val context = unbaked.bake()
     val oldModules = context.target.modules
     val newModules = mutableSetOf<Identifier>()
@@ -47,7 +47,7 @@ object CoreMethods {
     }
 
     if (newModules.isEmpty()) {
-      return null
+      return FutureMethodResult.result(null)
     }
 
     val obj = context

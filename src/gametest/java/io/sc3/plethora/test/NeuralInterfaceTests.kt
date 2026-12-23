@@ -35,49 +35,6 @@ import net.minecraft.world.level.block.entity.BannerPatterns
 import net.minecraft.world.phys.Vec3
 
 class NeuralInterfaceTests {
-  private class Wearer(val helper: GameTestHelper, val player: ServerPlayer) {
-    val slot get() = NeuralHelpers.getSlot(player).orElseThrow { AssertionError("Neural interface is not worn") }
-    val stack: ItemStack get() = slot.get()
-    val inventory get() = NeuralInterfaceInventory(stack, player.registryAccess())
-    var active = true
-
-    fun tick() {
-      if (active) (ModItems.NEURAL_INTERFACE as NeuralInterfaceItem).tick(stack, slot, player)
-    }
-
-    fun remove() {
-      active = false
-      player.level().server.playerList.remove(player)
-    }
-  }
-
-  /** Create a player wearing a neural interface, which runs a script. */
-  private fun GameTestHelper.wear(script: String, vararg items: Pair<Int, ItemStack>): Pair<Wearer, ScriptState> {
-    val player = makeMockServerPlayerInLevel()
-    player.setGameMode(GameType.SURVIVAL)
-    player.snapTo(absoluteVec(Vec3(2.5, 1.0, 2.5)), 0f, 0f)
-
-    val id = installScript(script)
-    val stack = ItemStack(ModItems.NEURAL_INTERFACE)
-    stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(id))
-    val inventory = NeuralInterfaceInventory(stack, level.registryAccess())
-    for ((slot, item) in items) inventory.setItem(slot, item)
-
-    val face = TrinketsApi.getAttachment(player).inventory["head"]?.get("face")
-      ?: throw assertionException(Component.literal("Player has no face slot"))
-    face.setItem(0, stack)
-
-    val wearer = Wearer(this, player)
-    onEachTick(wearer::tick)
-    return Pair(wearer, TestApi.states[id]!!)
-  }
-
-  private fun GameTestHelper.succeedAfter(run: Pair<Wearer, ScriptState>, checks: () -> Unit = {}) =
-    succeedAfter(run.second) {
-      checks()
-      run.first.remove()
-    }
-
   /** Right-clicking with a neural interface should put it on. */
   @GameTest
   fun equipOnUse(helper: GameTestHelper) = with(helper) {

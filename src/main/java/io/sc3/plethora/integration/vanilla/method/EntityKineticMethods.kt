@@ -40,6 +40,8 @@ object EntityKineticMethods {
 
     if (entity is ServerPlayer) {
       entity.connection.teleport(PositionMoveRotation(Vec3.ZERO, Vec3.ZERO, yaw, pitch), LOOK_FLAGS)
+      // Methods such as use() go by the direction of the head. This would otherwise only follow once the client responds.
+      entity.setYHeadRot(yaw)
     } else {
       entity.yRot = yaw
       entity.setYBodyRot(yaw)

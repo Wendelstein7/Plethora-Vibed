@@ -26,6 +26,8 @@ class RedstoneIntegratorBlockEntity(
   val bundledInputs = IntArray(6)
   val bundledOutputs = IntArray(6)
 
+  /** Outputs are set from the computer thread, at any point during a tick. */
+  @Volatile
   private var outputDirty = false
   private var inputDirty = false
 
@@ -48,9 +50,9 @@ class RedstoneIntegratorBlockEntity(
         changed = true
       }
 
-      val newBundled = BundledRedstone.getOutput(world, offset, offsetSide).toShort()
-      if (bundledInputs[dirIdx] != newBundled.toInt()) {
-        bundledInputs[dirIdx] = newBundled.toInt()
+      val newBundled = BundledRedstone.getOutput(world, offset, offsetSide) and 0xFFFF
+      if (bundledInputs[dirIdx] != newBundled) {
+        bundledInputs[dirIdx] = newBundled
         changed = true
       }
     }
@@ -63,10 +65,14 @@ class RedstoneIntegratorBlockEntity(
     if (world.isClientSide() || isRemoved || !world.hasChunkAt(worldPosition)) return
 
     if (outputDirty) {
+      // Clear this first, in case the outputs change again while we're updating our neighbours.
+      outputDirty = false
       for (dir in Direction.entries) {
         propagateRedstoneOutput(world, worldPosition, dir)
       }
-      outputDirty = false
+
+      // Our own signal can come back to us through solid blocks. These won't tell us when it changes.
+      updateInput()
     }
 
     if (inputDirty) {
@@ -92,10 +98,8 @@ class RedstoneIntegratorBlockEntity(
   }
 
   fun enqueueOutputTick() {
-    if (!outputDirty) {
-      outputDirty = true
-      RedstoneIntegratorTicker.enqueueTick(this)
-    }
+    outputDirty = true
+    RedstoneIntegratorTicker.enqueueTick(this)
   }
 
   override fun onChunkLoaded() {
