@@ -2,7 +2,7 @@ package io.sc3.plethora.core.wrapper
 
 import dan200.computercraft.api.lua.IArguments
 import dan200.computercraft.api.lua.LuaException
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import io.sc3.plethora.api.method.FutureMethodResult
 import io.sc3.plethora.api.method.IMethod
 import io.sc3.plethora.api.method.IPartialContext
@@ -21,7 +21,7 @@ internal class MethodInstance<T>(
   val worldThread: Boolean,
   private val requiredContext: Array<ContextInfo>,
   val totalContext: Int,
-  val modules: Array<ResourceLocation>?,
+  val modules: Array<Identifier>?,
   private val markerIfaces: Array<Class<*>>?,
   private val subtarget: Class<*>
 ) : RegisteredMethod<T>(
@@ -81,7 +81,7 @@ internal class MethodInstance<T>(
   }
 
   @Nonnull
-  override fun getModules(): Collection<ResourceLocation> =
+  override fun getModules(): Collection<Identifier> =
     if (modules == null) emptyList() else listOf(*modules)
 
   internal class ContextInfo(val key: Array<String>?, @param:Nonnull val klass: Class<*>)

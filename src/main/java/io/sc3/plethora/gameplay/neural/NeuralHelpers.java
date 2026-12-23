@@ -2,19 +2,20 @@ package io.sc3.plethora.gameplay.neural;
 
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.peripheral.IDynamicPeripheral;
-import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.impl.PocketUpgrades;
-import dev.emi.trinkets.api.SlotReference;
-import dev.emi.trinkets.api.TrinketsApi;
+import dan200.computercraft.impl.UpgradeData;
+import eu.pb4.trinkets.api.TrinketSlotAccess;
+import eu.pb4.trinkets.api.TrinketsApi;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Tuple;
+import net.minecraft.resources.Identifier;
+import io.sc3.plethora.util.Tuple;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import org.jetbrains.annotations.Nullable;
 import io.sc3.plethora.api.EntityWorldLocation;
@@ -47,44 +48,38 @@ public class NeuralHelpers {
 
     public static final int BACK = 2;
 
-    public static Optional<Tuple<SlotReference, ItemStack>> getSlot(LivingEntity entity) {
-        return TrinketsApi.getTrinketComponent(entity)
-            .flatMap(c -> c.getEquipped(Registration.ModItems.NEURAL_INTERFACE)
-                .stream().findFirst());
+    public static Optional<TrinketSlotAccess> getSlot(LivingEntity entity) {
+        return TrinketsApi.getAttachment(entity).findFirst(Registration.ModItems.NEURAL_INTERFACE);
     }
 
     public static Optional<ItemStack> getStack(LivingEntity entity) {
-        var slotPair = getSlot(entity);
-        return slotPair.map(Tuple::getB).filter(stack -> !stack.isEmpty());
+        return getSlot(entity).map(TrinketSlotAccess::get).filter(stack -> !stack.isEmpty());
     }
 
-    public static boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+    /** Get the pocket upgrade for an item, if there is one. */
+    @Nullable
+    public static UpgradeData<IPocketUpgrade> getUpgrade(HolderLookup.Provider registries, @Nonnull ItemStack stack) {
+        return stack.isEmpty() ? null : PocketUpgrades.instance().get(registries, stack);
+    }
+
+    public static boolean isItemValid(HolderLookup.Provider registries, int slot, @Nonnull ItemStack stack) {
         if (stack.isEmpty()) return false;
 
         if (slot < PERIPHERAL_SIZE) {
             // Check if the item stack is a peripheral by checking if it is included in the allowed peripherals list and
             // is registered as a pocket computer upgrade. This may be made more extensible in the future.
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-            var upgrade = PocketUpgrades.instance().get(stack);
-            return upgrade != null && config.neuralInterface.peripheralItemIds.contains(id.toString());
+            Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            return getUpgrade(registries, stack) != null
+                && config.neuralInterface.peripheralItemIds.contains(id.toString());
         } else {
             return stack.getItem() instanceof ModuleItem;
         }
     }
 
-    public static IPeripheral buildPeripheral(@Nonnull NeuralPocketAccess access, @Nonnull ItemStack stack) {
-        if (stack.isEmpty()) return null;
-
-        var upgrade = PocketUpgrades.instance().get(stack);
-        if (upgrade == null) return null;
-
-        return upgrade.upgrade().createPeripheral(access);
-    }
-
     public static IDynamicPeripheral buildModules(final NeuralComputer computer,
                                                   final NonNullList<ItemStack> inventory, Entity owner) {
         final NonNullList<ItemStack> stacks = NonNullList.withSize(MODULE_SIZE, ItemStack.EMPTY);
-        Set<ResourceLocation> modules = new HashSet<>();
+        Set<Identifier> modules = new HashSet<>();
         Set<Tuple<IModuleHandler, ItemStack>> moduleHandlers = new HashSet<>();
         final int moduleHash = computer.getModuleHash();
 
@@ -96,7 +91,7 @@ public class NeuralHelpers {
 
             if (!(stack.getItem() instanceof IModuleHandler moduleHandler)) continue;
 
-            ResourceLocation module = moduleHandler.getModule();
+            Identifier module = moduleHandler.getModule();
             // TODO: Check module blacklist
 
             modules.add(module);
@@ -106,7 +101,7 @@ public class NeuralHelpers {
         if (modules.isEmpty()) return null;
 
         final IModuleContainer container = new BasicModuleContainer(modules);
-        Map<ResourceLocation, NeuralAccess> accessMap = new HashMap<>();
+        Map<Identifier, NeuralAccess> accessMap = new HashMap<>();
 
         ICostHandler cost = CostHelpers.getCostHandler(owner);
         IReference<IModuleContainer> containerRef = new ConstantReference<IModuleContainer>() {
@@ -142,7 +137,7 @@ public class NeuralHelpers {
             .addContext(ContextKeys.ORIGIN, owner, entity(owner));
 
         for (Tuple<IModuleHandler, ItemStack> handler : moduleHandlers) {
-            ResourceLocation module = handler.getA().getModule();
+            Identifier module = handler.getA().getModule();
             NeuralAccess access = accessMap.get(module);
             if (access == null) {
                 accessMap.put(module, access = new NeuralAccess(owner, computer, handler.getA(), container));
@@ -167,7 +162,7 @@ public class NeuralHelpers {
 
         private final Entity owner;
         private final NeuralComputer computer;
-        private final ResourceLocation module;
+        private final Identifier module;
         private final IModuleContainer container;
         private final IWorldLocation location;
 
@@ -206,7 +201,7 @@ public class NeuralHelpers {
         @Nonnull
         @Override
         public MinecraftServer getServer() {
-            return Objects.requireNonNull(owner.getServer());
+            return Objects.requireNonNull(owner.level().getServer());
         }
 
         @Override

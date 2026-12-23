@@ -2,7 +2,7 @@ package io.sc3.plethora
 
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.loader.api.FabricLoader
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import org.slf4j.LoggerFactory
 import io.sc3.plethora.core.PlethoraCore
 import io.sc3.plethora.gameplay.registry.Registration
@@ -12,9 +12,9 @@ import io.sc3.plethora.util.config.ConfigValidator.validate
 import io.sc3.plethora.util.config.PlethoraConfig
 
 object Plethora : ModInitializer {
-  internal const val modId = "plethora"
+  const val modId = "plethora"
   @JvmStatic
-  internal fun ModId(value: String) = ResourceLocation(modId, value)
+  fun ModId(value: String) = Identifier.fromNamespaceAndPath(modId, value)
 
   @JvmField
   val log = LoggerFactory.getLogger("Plethora")!!

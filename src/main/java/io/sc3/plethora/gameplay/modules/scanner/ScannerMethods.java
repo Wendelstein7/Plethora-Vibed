@@ -14,7 +14,7 @@ import io.sc3.plethora.gameplay.modules.RangeInfo;
 import io.sc3.plethora.integration.vanilla.meta.block.BlockStateMeta;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -60,7 +60,7 @@ public class ScannerMethods {
                     data.put("y", oY - y);
                     data.put("z", oZ - z);
 
-                    ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.getBlock());
+                    Identifier name = BuiltInRegistries.BLOCK.getKey(block.getBlock());
                     data.put("name", name.toString());
 
                     BlockStateMeta.fillBasicMeta(data, block);

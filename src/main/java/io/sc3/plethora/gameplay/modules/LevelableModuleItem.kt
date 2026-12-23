@@ -2,12 +2,13 @@ package io.sc3.plethora.gameplay.modules
 
 import io.sc3.plethora.api.method.IContextBuilder
 import io.sc3.plethora.api.module.IModuleAccess
-import net.fabricmc.fabric.api.util.NbtType
+import io.sc3.plethora.gameplay.registry.ModDataComponents.MODULE_LEVEL
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.ItemStack
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Component.translatable
-import net.minecraft.world.level.Level
+import net.minecraft.world.item.component.TooltipDisplay
+import java.util.function.Consumer
 import kotlin.math.ceil
 import kotlin.math.pow
 
@@ -16,14 +17,17 @@ abstract class LevelableModuleItem(itemName: String, settings: Properties) : Mod
   abstract val maxRange: Int
   abstract val levelCost: Int
 
-  override fun appendHoverText(stack: ItemStack, world: Level?, tooltip: MutableList<Component>, context: TooltipFlag) {
-    super.appendHoverText(stack, world, tooltip, context)
+  @Deprecated("Deprecated in Java")
+  override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay,
+                               tooltip: Consumer<Component>, flag: TooltipFlag) {
+    @Suppress("DEPRECATION")
+    super.appendHoverText(stack, context, display, tooltip, flag)
 
     val level = getLevel(stack)
     if (level < 0) return
 
     val range = getEffectiveRange(stack)
-    tooltip.add(translatable("item.plethora.module.level", level, range))
+    tooltip.accept(translatable("item.plethora.module.level", level, range))
   }
 
   override fun isFoil(stack: ItemStack) =
@@ -40,15 +44,7 @@ abstract class LevelableModuleItem(itemName: String, settings: Properties) : Mod
 
   companion object {
     @JvmStatic
-    fun getLevel(stack: ItemStack?): Int {
-      if (stack == null || stack.isEmpty) return 0
-      val nbt = stack.tag
-      return if (nbt != null && nbt.contains("level", NbtType.NUMBER)) {
-        nbt.getInt("level")
-      } else {
-        0
-      }
-    }
+    fun getLevel(stack: ItemStack?): Int = stack?.get(MODULE_LEVEL) ?: 0
 
     fun getEffectiveRange(baseRange: Int, maxRange: Int, level: Int): Int {
       return if (maxRange <= baseRange || level <= 0) {

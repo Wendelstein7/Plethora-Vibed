@@ -63,7 +63,7 @@ object EntityMeta : BaseMetaProvider<Entity>(
       "yaw"   to Helpers.normaliseAngle(entity.yRot.toDouble())
     )
 
-    if (location != null && location.world === entity.commandSenderWorld) {
+    if (location != null && location.world === entity.level()) {
       val pos = entity.eyePosition.subtract(location.loc)
       result["x"] = pos.x
       result["y"] = pos.y

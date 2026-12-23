@@ -9,12 +9,13 @@ import io.sc3.plethora.integration.vanilla.meta.blockentity.lines
 import io.sc3.plethora.integration.vanilla.meta.blockentity.withMessages
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.SignBlockEntity
+import net.minecraft.world.level.block.entity.SignTextSlot
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import java.nio.charset.StandardCharsets
 
 object SignGenericPeripheral : GenericPeripheral {
-  override fun id() = ResourceLocation("sign").toString()
+  override fun id() = Identifier.parse("sign").toString()
 
   @LuaFunction(mainThread = true)
   @JvmStatic
@@ -31,13 +32,12 @@ object SignGenericPeripheral : GenericPeripheral {
         throw LuaException("Expected length <= 384 for argument (${it + 1}), got ${line.length}")
       }
 
-      Component.nullToEmpty(line)
+      Component.literal(line)
     }
 
-    val front = sign.frontText.withMessages(lines.subList(0, 4))
-    val back = sign.backText.withMessages(lines.subList(4, 8))
-    sign.setText(front, true) // calls updateListeners and markDirty twice
-    sign.setText(back, false)
+    // calls updateListeners and markDirty twice
+    sign.updateText({ it.withMessages(lines.subList(0, 4)) }, SignTextSlot.FRONT)
+    sign.updateText({ it.withMessages(lines.subList(4, 8)) }, SignTextSlot.BACK)
 
     val world = sign.level ?: return
     val pos = sign.blockPos

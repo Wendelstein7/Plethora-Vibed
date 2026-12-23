@@ -25,7 +25,7 @@ public class IntrospectionContextHelpers {
         // Try to get the canvas from any Entity or WorldLocation in the context
         MinecraftServer server = null;
         Entity anyEntity = fromContext(ctx, Entity.class);
-        if (anyEntity != null) server = anyEntity.getServer();
+        if (anyEntity != null) server = anyEntity.level().getServer();
         WorldLocation anyLocation = fromContext(ctx, WorldLocation.class);
         if (server == null && anyLocation != null) server = anyLocation.getWorld().getServer();
 

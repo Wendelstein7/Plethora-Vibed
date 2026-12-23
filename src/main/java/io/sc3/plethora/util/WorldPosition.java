@@ -1,10 +1,9 @@
 package io.sc3.plethora.util;
 
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
@@ -15,6 +14,11 @@ import java.lang.ref.WeakReference;
 import java.util.Objects;
 
 public final class WorldPosition {
+    public static final Codec<WorldPosition> CODEC = RecordCodecBuilder.create(i -> i.group(
+        Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter(WorldPosition::getWorldKey),
+        Vec3.CODEC.fieldOf("pos").forGetter(WorldPosition::getPos)
+    ).apply(i, WorldPosition::new));
+
     private final ResourceKey<Level> worldKey;
     private WeakReference<Level> world;
     private final Vec3 pos;
@@ -71,21 +75,5 @@ public final class WorldPosition {
     @Nonnull
     public Vec3 getPos() {
         return pos;
-    }
-
-    public CompoundTag serializeNbt() {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("dim", worldKey.toString());
-        tag.putDouble("x", pos.x);
-        tag.putDouble("y", pos.y);
-        tag.putDouble("z", pos.z);
-        return tag;
-    }
-
-    public static WorldPosition deserializeNbt(CompoundTag nbt) {
-        return new WorldPosition(
-            ResourceKey.create(Registries.DIMENSION, new ResourceLocation(nbt.getString("worldKey"))),
-            new Vec3(nbt.getDouble("x"), nbt.getDouble("y"), nbt.getDouble("z"))
-        );
     }
 }

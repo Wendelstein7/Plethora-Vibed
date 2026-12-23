@@ -26,7 +26,7 @@ public class BoundedEntityReference<T extends Entity> extends EntityReference<T>
 	public T get() throws LuaException {
 		T entity = super.get();
 
-		if (entity.getCommandSenderWorld() != location.getWorld()) throw new LuaException("The entity has gone");
+		if (entity.level() != location.getWorld()) throw new LuaException("The entity has gone");
 
 		Vec3 pos = entity.position().subtract(location.getLoc());
 		if (

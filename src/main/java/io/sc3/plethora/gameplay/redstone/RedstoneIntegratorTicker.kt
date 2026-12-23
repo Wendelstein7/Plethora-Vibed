@@ -1,7 +1,7 @@
 package io.sc3.plethora.gameplay.redstone
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents
 import net.minecraft.server.level.ServerLevel
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -23,7 +23,6 @@ object RedstoneIntegratorTicker {
   }
 
   fun handleUnload(eventWorld: ServerLevel) {
-    if (eventWorld.isClientSide) return
     val it = toTick.iterator()
     while (it.hasNext()) {
       val world = it.next().level
@@ -34,6 +33,6 @@ object RedstoneIntegratorTicker {
   @JvmStatic
   fun registerEvents() {
     ServerTickEvents.START_SERVER_TICK.register { handleTick() }
-    ServerWorldEvents.UNLOAD.register { _, world -> handleUnload(world) }
+    ServerLevelEvents.UNLOAD.register { _, world -> handleUnload(world) }
   }
 }

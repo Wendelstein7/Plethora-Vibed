@@ -1,16 +1,18 @@
 package io.sc3.plethora.gameplay.modules.kinetic;
 
 import dan200.computercraft.api.turtle.*;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.util.Tuple;
+import dan200.computercraft.api.upgrades.MutableUpgradeHandle;
+import dan200.computercraft.api.upgrades.UpgradeType;
+import net.minecraft.world.item.Item;
+import io.sc3.plethora.util.Tuple;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.Direction;
 import io.sc3.plethora.api.IPlayerOwnable;
-import io.sc3.plethora.api.module.IModuleHandler;
 import io.sc3.plethora.core.TurtleUpgradeModule;
 import io.sc3.plethora.gameplay.PlethoraFakePlayer;
+import io.sc3.plethora.gameplay.registry.Registration.ModTurtleUpgradeTypes;
 import io.sc3.plethora.integration.PlayerInteractionHelpers;
 import io.sc3.plethora.integration.computercraft.TurtleFakePlayerProvider;
 import io.sc3.plethora.util.PlayerHelpers;
@@ -18,19 +20,25 @@ import io.sc3.plethora.util.PlayerHelpers;
 import javax.annotation.Nonnull;
 
 public class KineticTurtleUpgrade extends TurtleUpgradeModule {
-    public KineticTurtleUpgrade(@Nonnull ItemStack stack, @Nonnull IModuleHandler handler, @Nonnull String adjective) {
-        super(stack, handler, adjective);
+    public KineticTurtleUpgrade(@Nonnull Item item) {
+        super(item);
     }
 
     @Nonnull
     @Override
-    public TurtleUpgradeType getType() {
+    public UpgradeType<? extends ITurtleUpgrade> getType() {
+        return ModTurtleUpgradeTypes.KINETIC_AUGMENT;
+    }
+
+    @Nonnull
+    @Override
+    public TurtleUpgradeType getUpgradeType() {
         return TurtleUpgradeType.BOTH;
     }
 
     @Nonnull
     @Override
-    public TurtleCommandResult useTool(@Nonnull ITurtleAccess turtle, @Nonnull TurtleSide side, @Nonnull TurtleVerb verb, @Nonnull Direction direction) {
+    public TurtleCommandResult useTool(@Nonnull ITurtleAccess turtle, @Nonnull TurtleSide side, @Nonnull MutableUpgradeHandle<ITurtleUpgrade> handle, @Nonnull TurtleVerb verb, @Nonnull Direction direction) {
         // TODO: Check module blacklist
 
         IPlayerOwnable ownable = new TurtlePlayerOwnable(turtle);

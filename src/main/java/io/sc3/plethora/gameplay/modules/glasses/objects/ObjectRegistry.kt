@@ -1,5 +1,9 @@
 package io.sc3.plethora.gameplay.modules.glasses.objects
 
+import io.netty.buffer.ByteBufUtil
+import io.netty.buffer.Unpooled
+import io.sc3.plethora.util.ext.readList
+import io.sc3.plethora.util.ext.writeList
 import net.minecraft.network.FriendlyByteBuf
 import io.sc3.plethora.gameplay.modules.glasses.objects.BaseObject.Factory
 import io.sc3.plethora.gameplay.modules.glasses.objects.object2d.*
@@ -67,6 +71,23 @@ object ObjectRegistry {
     obj.readInitial(buf)
     return obj
   }
+
+  /** Take a snapshot of some objects, which can be sent to the client. */
+  fun serialise(objects: Collection<BaseObject>): ByteArray {
+    val buf = FriendlyByteBuf(Unpooled.buffer())
+    try {
+      buf.writeList(objects) { write(buf, it) }
+      return ByteBufUtil.getBytes(buf)
+    } finally {
+      buf.release()
+    }
+  }
+
+  /** Read objects written by [serialise]. They are sorted by ID to guarantee parents come before their children. */
+  fun deserialise(bytes: ByteArray): List<BaseObject> =
+    FriendlyByteBuf(Unpooled.wrappedBuffer(bytes)).let { buf ->
+      buf.readList { read(buf) }.apply { sortWith(BaseObject.SORTING_ORDER) }
+    }
 
   @JvmStatic
   fun write(buf: FriendlyByteBuf, obj: BaseObject) {

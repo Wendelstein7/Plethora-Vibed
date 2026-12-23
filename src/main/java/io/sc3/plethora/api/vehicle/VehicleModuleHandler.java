@@ -1,7 +1,7 @@
 package io.sc3.plethora.api.vehicle;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import io.sc3.plethora.api.module.BasicModuleHandler;
 
 /**
@@ -10,7 +10,7 @@ import io.sc3.plethora.api.module.BasicModuleHandler;
 public class VehicleModuleHandler extends BasicModuleHandler {
 	private IVehicleUpgradeHandler handler;
 
-	public VehicleModuleHandler(ResourceLocation id, Item item) {
+	public VehicleModuleHandler(Identifier id, Item item) {
 		super(id, item);
 	}
 

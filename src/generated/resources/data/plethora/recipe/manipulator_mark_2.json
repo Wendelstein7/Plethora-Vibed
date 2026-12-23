@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "#c:ingots/gold",
+    "I": "#c:ingots/iron",
+    "M": "plethora:manipulator_mark_1",
+    "R": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "CCC",
+    "RMR",
+    "III"
+  ],
+  "result": {
+    "id": "plethora:manipulator_mark_2"
+  }
+}

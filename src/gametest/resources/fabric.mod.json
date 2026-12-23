@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "plethora-test",
+  "version": "1.0.0",
+  "name": "Plethora tests",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      {
+        "adapter": "kotlin",
+        "value": "io.sc3.plethora.test.TestMod"
+      }
+    ],
+    "fabric-gametest": [
+      "io.sc3.plethora.test.BlockTests",
+      "io.sc3.plethora.test.LaserTests",
+      "io.sc3.plethora.test.NeuralInterfaceTests",
+      "io.sc3.plethora.test.RecipeTests",
+      "io.sc3.plethora.test.UpgradeTests"
+    ]
+  },
+  "depends": {
+    "plethora": "*"
+  }
+}

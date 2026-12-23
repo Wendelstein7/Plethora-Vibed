@@ -1,21 +1,17 @@
 package io.sc3.plethora.gameplay.modules.laser
 
-import dan200.computercraft.api.client.TransformedModel
 import io.sc3.plethora.Plethora
 import io.sc3.plethora.api.module.IModuleHandler
 import io.sc3.plethora.gameplay.modules.ModuleItem
 import io.sc3.plethora.gameplay.registry.PlethoraModules
-import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionHand
-import net.minecraft.resources.ResourceLocation
-import net.minecraft.world.InteractionResultHolder
-import net.minecraft.world.item.UseAnim
-import com.mojang.math.Transformation
-import com.mojang.math.Axis
+import net.minecraft.resources.Identifier
+import net.minecraft.world.item.ItemUseAnimation
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 
 private const val MAX_TICKS = 72000
@@ -33,21 +29,19 @@ class LaserModuleItem(settings: Properties) : ModuleItem("laser", settings), IMo
   private val cfg
     get() = Plethora.config.laser
 
-  override fun getModule(): ResourceLocation = PlethoraModules.LASER_M
+  override fun getModule(): Identifier = PlethoraModules.LASER_M
 
-  override fun getUseAnimation(stack: ItemStack): UseAnim = UseAnim.BOW
-  override fun getUseDuration(stack: ItemStack) = MAX_TICKS
+  override fun getUseAnimation(stack: ItemStack): ItemUseAnimation = ItemUseAnimation.BOW
+  override fun getUseDuration(stack: ItemStack, entity: LivingEntity) = MAX_TICKS
 
-  override fun use(world: Level, player: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
-    val stack = player.getItemInHand(hand)
-
+  override fun use(world: Level, player: Player, hand: InteractionHand): InteractionResult {
     // TODO: Check module blacklist here
     player.startUsingItem(hand)
-    return InteractionResultHolder(InteractionResult.SUCCESS, stack)
+    return InteractionResult.CONSUME
   }
 
-  override fun releaseUsing(stack: ItemStack, world: Level, player: LivingEntity, remainingUseTicks: Int) {
-    if (world.isClientSide) return
+  override fun releaseUsing(stack: ItemStack, world: Level, player: LivingEntity, remainingUseTicks: Int): Boolean {
+    if (world !is ServerLevel) return true
     // TODO: Check module blacklist here
 
     // Get the number of ticks the laser has been used for
@@ -60,22 +54,6 @@ class LaserModuleItem(settings: Properties) : ModuleItem("laser", settings), IMo
     val potency = ticks / USE_TICKS * (cfg.maximumPotency - cfg.minimumPotency) + cfg.minimumPotency
 
     world.addFreshEntity(LaserEntity(world, player, inaccuracy.toFloat(), potency.toFloat()))
-  }
-
-  override fun getModel(): TransformedModel {
-    // Flip the laser so it points forwards on turtles
-    return TransformedModel.of(defaultInstance, transform)
-  }
-
-  companion object {
-    private val transform by lazy {
-      val matrices = PoseStack()
-      matrices.pushPose()
-      matrices.translate(0.5, 0.5, 0.5)
-      matrices.mulPose(Axis.YP.rotationDegrees(180f))
-      matrices.translate(-0.5, -0.5, -0.5)
-
-      Transformation(matrices.last().pose())
-    }
+    return true
   }
 }

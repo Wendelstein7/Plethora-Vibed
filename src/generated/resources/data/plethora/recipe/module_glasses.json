@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:iron_helmet",
+    "G": "computercraft:monitor_advanced",
+    "I": "#c:ingots/iron",
+    "M": "computercraft:wireless_modem_normal"
+  },
+  "pattern": [
+    "MIM",
+    "GGG",
+    "IAI"
+  ],
+  "result": {
+    "id": "plethora:module_glasses"
+  }
+}

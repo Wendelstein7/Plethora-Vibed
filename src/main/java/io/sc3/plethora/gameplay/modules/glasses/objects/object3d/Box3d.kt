@@ -1,6 +1,5 @@
 package io.sc3.plethora.gameplay.modules.glasses.objects.object3d
 
-import com.mojang.blaze3d.systems.RenderSystem
 import dan200.computercraft.api.lua.IArguments
 import io.sc3.plethora.api.method.ArgumentExt.getVec3d
 import io.sc3.plethora.api.method.BasicMethod
@@ -8,17 +7,10 @@ import io.sc3.plethora.api.method.FutureMethodResult
 import io.sc3.plethora.api.method.IUnbakedContext
 import io.sc3.plethora.api.method.toResult
 import io.sc3.plethora.core.ContextHelpers.safeFromTarget
-import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClient
 import io.sc3.plethora.gameplay.modules.glasses.objects.ColourableObject
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.BOX_3D
 import io.sc3.plethora.util.ByteBufUtils
 import io.sc3.plethora.util.DirtyingProperty
-import net.minecraft.client.gui.GuiGraphics
-import com.mojang.blaze3d.vertex.BufferUploader
-import com.mojang.blaze3d.vertex.Tesselator
-import net.minecraft.client.renderer.MultiBufferSource
-import com.mojang.blaze3d.vertex.VertexFormat
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.world.phys.Vec3
 
@@ -62,62 +54,6 @@ class Box3d(
     buf.writeBoolean(hasDepthTest)
   }
 
-  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
-    setupFlat()
-
-    if (hasDepthTest) {
-      RenderSystem.enableDepthTest()
-    } else {
-      RenderSystem.disableDepthTest()
-    }
-
-    val minX = position.x.toFloat(); val minY = position.y.toFloat(); val minZ = position.z.toFloat()
-    val maxX = (minX + width).toFloat(); val maxY = (minY + height).toFloat(); val maxZ = (minZ + depth).toFloat()
-
-    val matrices = ctx.pose()
-    val buffer = Tesselator.getInstance().builder
-    val matrix = matrices.last().pose()
-
-    buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR)
-
-    // Down
-    buffer.vertex(matrix, minX, minY, minZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, minY, minZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, minY, maxZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, minX, minY, maxZ).color(red, green, blue, alpha).endVertex()
-
-    // Up
-    buffer.vertex(matrix, minX, maxY, minZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, minX, maxY, maxZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, maxY, minZ).color(red, green, blue, alpha).endVertex()
-
-    // North
-    buffer.vertex(matrix, minX, minY, minZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, minX, maxY, minZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, maxY, minZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, minY, minZ).color(red, green, blue, alpha).endVertex()
-
-    // South
-    buffer.vertex(matrix, minX, minY, maxZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, minY, maxZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, minX, maxY, maxZ).color(red, green, blue, alpha).endVertex()
-
-    // East
-    buffer.vertex(matrix, maxX, minY, minZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, maxY, minZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, minY, maxZ).color(red, green, blue, alpha).endVertex()
-
-    // West
-    buffer.vertex(matrix, minX, minY, minZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, minX, minY, maxZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, minX, maxY, maxZ).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, minX, maxY, minZ).color(red, green, blue, alpha).endVertex()
-
-    BufferUploader.drawWithShader(buffer.end())
-  }
 
   companion object {
     val GET_SIZE = BasicMethod.of(

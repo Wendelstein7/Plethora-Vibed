@@ -4,7 +4,6 @@ import dan200.computercraft.shared.computer.core.ComputerFamily.ADVANCED
 import dan200.computercraft.shared.computer.core.ServerComputer
 import dan200.computercraft.shared.computer.inventory.AbstractComputerMenu
 import dan200.computercraft.shared.network.container.ComputerContainerData
-import io.sc3.plethora.gameplay.client.gui.NeuralInterfaceScreen.Companion.BORDER
 import io.sc3.plethora.gameplay.neural.NeuralHelpers.INV_SIZE
 import io.sc3.plethora.gameplay.registry.Registration.ModScreens.NEURAL_INTERFACE_HANDLER_TYPE
 import io.sc3.plethora.util.Vec2i
@@ -20,7 +19,7 @@ import java.util.function.Predicate
 class NeuralInterfaceScreenHandler private constructor(
   syncId: Int,
   playerInv: Inventory,
-  private val neuralInv: Container,
+  neuralInv: Container,
   canUse: Predicate<Player>,
   computer: ServerComputer?,
   data: ComputerContainerData?,
@@ -43,18 +42,10 @@ class NeuralInterfaceScreenHandler private constructor(
     for (x in 0 until 9) {
       addSlot(Slot(playerInv, x, MAIN_START_X + x * S, START_Y + 54 + 5))
     }
-
-    neuralInv.startOpen(playerInv.player)
   }
 
   private fun addSlots(inv: Container, offset: Int, length: Int): List<Slot> =
     (0 until length).map { NeuralSlot(inv, offset + it, 0, 0) }.onEach(::addSlot)
-
-  override fun removed(player: Player) {
-    super.removed(player)
-    // Ensure the inventory is saved
-    neuralInv.stopOpen(player)
-  }
 
   override fun quickMoveStack(player: Player, index: Int): ItemStack {
     val slot = slots[index]
@@ -94,6 +85,8 @@ class NeuralInterfaceScreenHandler private constructor(
   }
 
   companion object {
+    /** The width of the border around the terminal. */
+    const val BORDER = 8
     const val START_Y = 134
 
     private const val MAIN_START_X = BORDER + SIDEBAR_WIDTH
@@ -119,8 +112,8 @@ class NeuralInterfaceScreenHandler private constructor(
     @JvmStatic
     fun of(syncId: Int, playerInv: Inventory, parent: LivingEntity, stack: ItemStack, computer: ServerComputer) =
       NeuralInterfaceScreenHandler(
-        syncId, playerInv, NeuralInterfaceInventory(stack),
-        { it.isAlive && parent.isAlive && NeuralHelpers.getStack(parent).map { it == stack }.orElse(false) },
+        syncId, playerInv, NeuralInterfaceInventory(stack, playerInv.player.registryAccess()),
+        { it.isAlive && parent.isAlive && NeuralHelpers.getStack(parent).map { it === stack }.orElse(false) },
         computer, null
       )
 

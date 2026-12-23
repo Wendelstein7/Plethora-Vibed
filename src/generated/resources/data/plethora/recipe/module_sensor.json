@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": "minecraft:ender_eye",
+    "I": "#c:ingots/iron",
+    "O": "minecraft:observer",
+    "R": "minecraft:rotten_flesh"
+  },
+  "pattern": [
+    "ERE",
+    "IOI",
+    "III"
+  ],
+  "result": {
+    "id": "plethora:module_sensor"
+  }
+}

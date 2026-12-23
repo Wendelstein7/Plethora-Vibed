@@ -5,6 +5,7 @@ import dan200.computercraft.api.detail.VanillaDetailRegistries
 import io.sc3.plethora.api.meta.BaseMetaProvider
 import io.sc3.plethora.api.method.IPartialContext
 import io.sc3.plethora.api.reference.ConstantReference
+import io.sc3.plethora.util.ServerRegistries
 import net.minecraft.world.item.ItemStack
 
 /** Wraps an object so that `getMetadata` returns details from a [DetailRegistry]. */
@@ -14,7 +15,7 @@ class DetailsMetaWrapper<T : Any>(
   override fun get(): DetailsMetaWrapper<T> = this
   override fun safeGet(): DetailsMetaWrapper<T> = this
 
-  private fun details() = registry.getDetails(value)
+  private fun details() = registry.getDetails(ServerRegistries.get(), value)
 
   object MetaProvider : BaseMetaProvider<DetailsMetaWrapper<*>>(
     description = "Simply wraps an object and exposes metadata for that. You can happily ignore this."

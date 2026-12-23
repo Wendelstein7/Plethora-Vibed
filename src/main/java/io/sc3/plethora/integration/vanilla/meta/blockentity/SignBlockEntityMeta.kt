@@ -3,6 +3,7 @@ package io.sc3.plethora.integration.vanilla.meta.blockentity
 import io.sc3.plethora.api.meta.BasicMetaProvider
 import net.minecraft.world.level.block.entity.SignBlockEntity
 import net.minecraft.world.level.block.entity.SignText
+import net.minecraft.world.level.block.entity.SignTextSlot
 import net.minecraft.network.chat.Component
 
 object SignBlockEntityMeta : BasicMetaProvider<SignBlockEntity>(
@@ -13,9 +14,9 @@ object SignBlockEntityMeta : BasicMetaProvider<SignBlockEntity>(
 }
 
 val SignBlockEntity.lines: Map<Int, String>
-  get() = (1 .. 8).associateWith { getText(it <= 4).getMessage((it - 1) % 4, true).string }
+  get() = (1 .. 8).associateWith { getText(if (it <= 4) SignTextSlot.FRONT else SignTextSlot.BACK).getMessages(true)[(it - 1) % 4].string }
 
 // Two different copies of messages here (non-filtered and filtered respectively)
 // TODO: This currently bypasses text filtering, though I am not aware of any JE servers using it at the moment
 fun SignText.withMessages(messages: List<Component>): SignText =
-  SignText(messages.toTypedArray(), messages.toTypedArray(), color, hasGlowingText())
+  SignText(messages, messages, color, hasGlowingText())

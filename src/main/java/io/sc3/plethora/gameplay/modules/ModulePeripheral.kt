@@ -5,7 +5,7 @@ import io.sc3.plethora.core.AttachableWrapperPeripheral
 import io.sc3.plethora.core.RegisteredMethod
 import io.sc3.plethora.core.UnbakedContext
 import io.sc3.plethora.core.executor.TaskRunner
-import net.minecraft.util.Tuple
+import io.sc3.plethora.util.Tuple
 
 class ModulePeripheral(
   name: String,

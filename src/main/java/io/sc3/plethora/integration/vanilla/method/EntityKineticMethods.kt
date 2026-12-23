@@ -12,7 +12,9 @@ import io.sc3.plethora.integration.PlayerInteractionHelpers
 import io.sc3.plethora.util.Helpers.normaliseAngle
 import io.sc3.plethora.util.PlayerHelpers
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.RelativeMovement
+import net.minecraft.world.entity.PositionMoveRotation
+import net.minecraft.world.entity.Relative
+import net.minecraft.world.phys.Vec3
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.EntityHitResult
@@ -21,7 +23,10 @@ import net.minecraft.util.Mth
 import java.util.*
 
 object EntityKineticMethods {
-  private val LOOK_FLAGS = EnumSet.of(RelativeMovement.X, RelativeMovement.Y, RelativeMovement.Z)
+  /** Everything apart from the rotation is relative, and so is left as-is. */
+  private val LOOK_FLAGS = EnumSet.of(
+    Relative.X, Relative.Y, Relative.Z, Relative.DELTA_X, Relative.DELTA_Y, Relative.DELTA_Z
+  )
 
   val LOOK = SubtargetedModuleMethod.of(
     "look", KINETIC_M, LivingEntity::class.java,
@@ -34,8 +39,7 @@ object EntityKineticMethods {
     val pitch = Mth.clamp(normaliseAngle(args.getFiniteDouble(1)), -90.0, 90.0).toFloat()
 
     if (entity is ServerPlayer) {
-      val pos = entity.position()
-      entity.connection.teleport(pos.x(), pos.y(), pos.z(), yaw, pitch, LOOK_FLAGS)
+      entity.connection.teleport(PositionMoveRotation(Vec3.ZERO, Vec3.ZERO, yaw, pitch), LOOK_FLAGS)
     } else {
       entity.yRot = yaw
       entity.setYBodyRot(yaw)

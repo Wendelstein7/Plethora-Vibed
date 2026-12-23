@@ -9,11 +9,17 @@ import io.sc3.plethora.api.method.FutureMethodResult.result
 import io.sc3.plethora.api.method.IContext
 import io.sc3.plethora.api.method.IUnbakedContext
 import io.sc3.plethora.core.ContextHelpers
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage
 import net.minecraft.world.Container
 
 object InventoryMethodsWrapper {
-  private val inventory = InventoryMethods()
+  private lateinit var inventory: InventoryMethods
+
+  @JvmStatic
+  fun registerServerEvents() {
+    ServerLifecycleEvents.SERVER_STARTING.register { inventory = InventoryMethods(it) }
+  }
 
   val GET_SIZE = BasicMethod.of("size", "function():number -- Get the size of this inventory.", ::size)
   private fun size(unbaked: IUnbakedContext<Container>, args: IArguments): FutureMethodResult {
@@ -77,19 +83,19 @@ object InventoryMethodsWrapper {
     return result(inventory.pullItems(inv, access, fromName, fromSlot, limit, toSlot))
   }
 
-  private fun InventoryStorage.wrapped(): InventoryMethods.StorageWrapper =
+  private fun ContainerStorage.wrapped(): InventoryMethods.StorageWrapper =
     InventoryMethods.StorageWrapper(this)
 
   private fun IUnbakedContext<Container>.getInventory(): Container =
     bake().target
 
   private fun IUnbakedContext<Container>.getInventoryStorage(): InventoryMethods.StorageWrapper =
-    InventoryStorage.of(getInventory(), null).wrapped()
+    ContainerStorage.of(getInventory(), null).wrapped()
 
   private fun getContext(unbaked: IUnbakedContext<Container>): Context {
     val ctx = unbaked.bake()
     val access = ContextHelpers.fromContext(ctx, IComputerAccess::class.java)
-    return Context(ctx, InventoryStorage.of(ctx.target, null).wrapped(), access)
+    return Context(ctx, ContainerStorage.of(ctx.target, null).wrapped(), access)
   }
 
   private data class Context(

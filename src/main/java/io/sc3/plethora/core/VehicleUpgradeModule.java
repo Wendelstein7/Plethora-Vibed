@@ -1,13 +1,12 @@
 package io.sc3.plethora.core;
 
-import dan200.computercraft.api.client.TransformedModel;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Tuple;
+import net.minecraft.resources.Identifier;
+import io.sc3.plethora.util.Tuple;
 import io.sc3.plethora.api.EntityWorldLocation;
 import io.sc3.plethora.api.IWorldLocation;
 import io.sc3.plethora.api.method.ContextKeys;
@@ -36,12 +35,6 @@ public class VehicleUpgradeModule implements IVehicleUpgradeHandler {
 		this.handler = handler;
 	}
 
-	@Nonnull
-	@Override
-	public TransformedModel getModel(@Nonnull IVehicleAccess access) {
-		return handler.getModel(); // TODO
-	}
-
 	@Override
 	public void update(@Nonnull IVehicleAccess vehicle, @Nonnull IPeripheral peripheral) {
 		if (peripheral instanceof MethodWrapperPeripheral) {
@@ -53,7 +46,7 @@ public class VehicleUpgradeModule implements IVehicleUpgradeHandler {
 	@Nullable
 	@Override
 	public IPeripheral create(@Nonnull IVehicleAccess vehicle) {
-		final ResourceLocation thisModule = handler.getModule();
+		final Identifier thisModule = handler.getModule();
 
 		String moduleName = thisModule.toString();
 		// TODO: Module blacklist

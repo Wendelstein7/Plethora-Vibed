@@ -18,7 +18,7 @@ public class EntityReference<T extends Entity> implements ConstantReference<T> {
 	private WeakReference<T> entity;
 
 	EntityReference(T entity) {
-		server = entity.getServer();
+		server = entity.level().getServer();
 		id = entity.getUUID();
 		this.entity = new WeakReference<>(entity);
 	}
@@ -29,7 +29,7 @@ public class EntityReference<T extends Entity> implements ConstantReference<T> {
 	public T get() throws LuaException {
 		T entity = this.entity.get();
 
-		if (entity == null || !entity.isAlive() || entity.getCommandSenderWorld().getEntity(entity.getId()) != entity) {
+		if (entity == null || !entity.isAlive() || entity.level().getEntity(entity.getId()) != entity) {
 			entity = (T) EntityHelpers.getEntityFromUuid(server, id);
 			if (entity == null || !entity.isAlive()) throw new LuaException("The entity is no longer there");
 

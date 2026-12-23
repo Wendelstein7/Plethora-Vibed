@@ -1,65 +1,63 @@
 package io.sc3.plethora.gameplay.neural;
 
-import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.IPocketAccess;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
-import dan200.computercraft.api.upgrades.UpgradeData;
+import dan200.computercraft.api.upgrades.MutableUpgradeHandle;
+import dan200.computercraft.core.computer.ComputerSide;
+import dan200.computercraft.impl.AbstractUpgradeHolder;
+import dan200.computercraft.impl.UpgradeData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.lang.ref.WeakReference;
-import java.util.Map;
 
 /**
- * Proxy IPocketAccess for neural interfaces.
+ * Proxy {@link IPocketAccess} for a single pocket upgrade in a neural interface.
  */
+@SuppressWarnings("NonExtendableApiUsage")
 public class NeuralPocketAccess implements IPocketAccess {
     private final NeuralComputer neural;
-    private UpgradeData<IPocketUpgrade> upgradeData;
-    private Vec3 position;
+    private final ComputerSide side;
+    private final UpgradeHolder upgrade;
 
-    public NeuralPocketAccess(NeuralComputer neural, Vec3 position) {
+    public NeuralPocketAccess(NeuralComputer neural, ComputerSide side, UpgradeData<IPocketUpgrade> upgrade) {
         this.neural = neural;
-        this.position = position;
+        this.side = side;
+        this.upgrade = new UpgradeHolder(upgrade);
     }
 
-  /**
-   * Get the level in which the pocket computer exists.
-   *
-   * @return The pocket computer's level.
-   */
-  @Override
-  public ServerLevel getLevel() {
-    return this.neural.getLevel();
-  }
+    void update() {
+        upgrade.getUpgrade().update(this, upgrade.getHandle(), neural.getPeripheral(side));
+    }
 
-  /**
-   * Get the position of the pocket computer.
-   *
-   * @return The pocket computer's position.
-   */
-  @Override
-  public Vec3 getPosition() {
-    // This method can be called from off-thread, and so we must use the cached position rather than rereading
-    // from the holder.
-    return this.position;
-  }
+    @Nonnull
+    @Override
+    public ServerLevel getLevel() {
+        return neural.getLevel();
+    }
 
-  public void updatePosition(Vec3 position) {
-    this.position = position;
-  }
+    @Nonnull
+    @Override
+    public Vec3 getPosition() {
+        // This method can be called from off-thread, and so we must use the cached position rather than rereading
+        // from the owner.
+        return neural.getOwnerPosition();
+    }
 
-  @Nullable
+    @Nullable
     @Override
     public Entity getEntity() {
         WeakReference<LivingEntity> ref = neural.getEntity();
         return ref != null ? ref.get() : null;
+    }
+
+    @Override
+    public boolean isActive() {
+        return getEntity() != null;
     }
 
     @Override
@@ -78,56 +76,32 @@ public class NeuralPocketAccess implements IPocketAccess {
     @Override
     public void setLight(int colour) {}
 
-  /**
-   * Get the currently equipped upgrade.
-   *
-   * @return The currently equipped upgrade.
-   * @see #getUpgradeNBTData()
-   * @see #setUpgrade(UpgradeData)
-   */
-  @Override
-  @Nullable
-  public UpgradeData<IPocketUpgrade> getUpgrade() {
-    return this.upgradeData;
-  }
-
-  /**
-   * Set the upgrade for this pocket computer, also updating the item stack.
-   * <p>
-   * Note this method is not thread safe - it must be called from the server thread.
-   *
-   * @param upgrade The new upgrade to set it to, may be {@code null}.
-   * @see #getUpgrade()
-   */
-  @Override
-  public void setUpgrade(@Nullable UpgradeData<IPocketUpgrade> upgrade) {
-    upgradeData = upgrade;
-  }
-
-  @Nonnull
+    @Nullable
     @Override
-    public CompoundTag getUpgradeNBTData() {
-        return new CompoundTag(); // TODO: Necessary to do anything with this?
-    }
-
-    @Override
-    public void updateUpgradeNBTData() {
-
+    public MutableUpgradeHandle<IPocketUpgrade> getUpgrade() {
+        return upgrade.getHandle();
     }
 
     @Override
     public void invalidatePeripheral() {
-
+        neural.setPeripheral(side, upgrade.getUpgrade().createPeripheral(this));
     }
 
-  /**
-   * Get a list of all upgrades for the pocket computer.
-   *
-   * @return A collection of all upgrade names.
-   * @deprecated This is a relic of a previous API, which no longer makes sense with newer versions of ComputerCraft.
-   */
-  @Deprecated
-  public Map<ResourceLocation, IPeripheral> getUpgrades() {
-    return Map.of();
-  }
+    /** The upgrade in this slot. Changes made by the upgrade are kept until it is removed, but they are not saved. */
+    private static final class UpgradeHolder extends AbstractUpgradeHolder<IPocketUpgrade> {
+        private UpgradeHolder(UpgradeData<IPocketUpgrade> upgrade) {
+            super(upgrade);
+        }
+
+        @Override
+        protected void requireValid() {}
+
+        @Override
+        protected void setChanged() {}
+
+        @Override
+        protected void remove() {
+            throw new UnsupportedOperationException("Cannot remove upgrades from a neural interface");
+        }
+    }
 }

@@ -4,23 +4,23 @@ import dan200.computercraft.api.lua.LuaFunction
 import dan200.computercraft.api.lua.MethodResult
 import dan200.computercraft.api.peripheral.GenericPeripheral
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 
 object FurnaceGenericPeripheral : GenericPeripheral {
-  override fun id() = ResourceLocation("furnace").toString()
+  override fun id() = Identifier.parse("furnace").toString()
 
   @LuaFunction(mainThread = true)
   @JvmStatic
   fun getRemainingBurnTime(furnace: AbstractFurnaceBlockEntity): MethodResult =
-    MethodResult.of(furnace.litTime)
+    MethodResult.of(furnace.litTimeRemaining)
 
   @LuaFunction(mainThread = true)
   @JvmStatic
   fun getBurnTime(furnace: AbstractFurnaceBlockEntity): MethodResult =
-    MethodResult.of(furnace.litDuration)
+    MethodResult.of(furnace.litTotalTime)
 
   @LuaFunction(mainThread = true)
   @JvmStatic
   fun getCookTime(furnace: AbstractFurnaceBlockEntity): MethodResult =
-    MethodResult.of(furnace.cookingProgress)
+    MethodResult.of(furnace.cookingTimer)
 }

@@ -3,7 +3,7 @@ package io.sc3.plethora.integration.vanilla.registry
 import io.sc3.plethora.api.converter.IConverter
 import io.sc3.plethora.api.converter.IConverterRegistry
 import io.sc3.plethora.integration.vanilla.converter.VanillaConverters
-import net.minecraft.resources.ResourceLocation.DEFAULT_NAMESPACE
+import net.minecraft.resources.Identifier.DEFAULT_NAMESPACE
 
 object VanillaConverterRegistration {
   @JvmStatic

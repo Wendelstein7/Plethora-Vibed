@@ -3,7 +3,7 @@ package io.sc3.plethora.core;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.MultimapBuilder;
-import net.minecraft.util.Tuple;
+import io.sc3.plethora.util.Tuple;
 import net.minecraft.core.Direction;
 import io.sc3.plethora.Plethora;
 import io.sc3.plethora.api.converter.IConverterExcludeMethod;

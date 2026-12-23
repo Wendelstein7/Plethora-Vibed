@@ -1,4 +1,4 @@
-// 1.20.1	2024-01-03T20:42:40.324767235	Plethora/Tags for minecraft:block
-023aacfec8a137605576149770fb054d1a01123e data/plethora/tags/blocks/block_scanner_ores.json
-389c15ba83b888d17814bef9eb5714c033f0913a data/plethora/tags/blocks/laser_dont_drop.json
-785f33f2865bd89d8f24fc84ab143def8e4c5d87 data/minecraft/tags/blocks/mineable/pickaxe.json
+// 26.3	-999999999-01-01T00:00:00	Plethora/Tags for minecraft:block
+f176d303e332b60888d95d82c41193de9ac3042b data/minecraft/tags/block/mineable/pickaxe.json
+8883f37d9a94165f529c995b1d4f95c1383f2d52 data/plethora/tags/block/block_scanner_ores.json
+d195e0760769702a795c0c24c3023f5324e0bc39 data/plethora/tags/block/laser_dont_drop.json

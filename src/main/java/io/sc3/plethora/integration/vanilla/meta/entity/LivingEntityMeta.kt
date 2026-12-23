@@ -1,6 +1,6 @@
 package io.sc3.plethora.integration.vanilla.meta.entity
 
-import dev.emi.trinkets.api.TrinketsApi
+import eu.pb4.trinkets.api.TrinketsApi
 import io.sc3.plethora.api.meta.BaseMetaProvider
 import io.sc3.plethora.api.method.ContextHelpers
 import io.sc3.plethora.api.method.IPartialContext
@@ -20,15 +20,13 @@ object LivingEntityMeta : BaseMetaProvider<LivingEntity>() {
           "chestplate" to context.wrappedStack(EquipmentSlot.CHEST),
           "helmet"     to context.wrappedStack(EquipmentSlot.HEAD),
         ),
-        "trinkets" to TrinketsApi.getTrinketComponent(this).map {
-          it.inventory.mapValues { (_, group) ->
-            group.mapValues { (_, items) -> ContextHelpers.getInventoryItems(context, items) }
-          }
-        }.orElse(null),
+        "trinkets" to TrinketsApi.getAttachment(this).inventory.mapValues { (_, group) ->
+          group.mapValues { (_, items) -> ContextHelpers.getInventoryItems(context, items) }
+        },
         "heldItem"     to context.wrappedStack(EquipmentSlot.MAINHAND),
         "offhandItem"  to context.wrappedStack(EquipmentSlot.OFFHAND),
 
-        "potionEffects" to activeEffectsMap.keys.map { it.displayName.string }.toList(),
+        "potionEffects" to activeEffectsMap.keys.map { it.value().displayName.string },
         "absorption"    to absorptionAmount,
         "health"        to health,
         "maxHealth"     to maxHealth,
@@ -42,7 +40,7 @@ object LivingEntityMeta : BaseMetaProvider<LivingEntity>() {
         "isRiding"       to isPassenger(),
         "isSneaking"     to isShiftKeyDown,
         "isSprinting"    to isSprinting,
-        "isWet"          to isInWaterRainOrBubble,
+        "isWet"          to isInWaterOrRain,
         "isChild"        to isBaby,
         "isDead"         to isDeadOrDying,
         "isElytraFlying" to isFallFlying,

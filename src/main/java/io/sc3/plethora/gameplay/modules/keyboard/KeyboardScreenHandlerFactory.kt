@@ -23,7 +23,7 @@ class KeyboardScreenHandlerFactory(
   override fun getDisplayName() = name
 
   override fun createMenu(syncId: Int, inv: Inventory, player: Player): AbstractContainerMenu =
-    ComputerMenuWithoutInventory(KEYBOARD_HANDLER_TYPE, syncId, inv, ::canUse, computer,)
+    ComputerMenuWithoutInventory(KEYBOARD_HANDLER_TYPE, syncId, inv, ::canUse, computer)
 
   private fun canUse(player: Player): Boolean {
     if (!player.isAlive) return false
@@ -35,7 +35,7 @@ class KeyboardScreenHandlerFactory(
     val registry = ServerContext.get(world.server).registry()
 
     // Ensure the computer still exists
-    val newComputer = registry.get(computer.instanceID)
+    val newComputer = registry.get(computer.instanceUUID)
     if (newComputer != computer) return false
 
     // Find the computer in the world, and perform the same canUseKeyboard check on its (new?) block entity. This allows

@@ -11,7 +11,7 @@ object ItemEntityMeta : BaseMetaProvider<ItemEntity>(
   override fun getMeta(context: IPartialContext<ItemEntity>): Map<String, *> {
     val stack = context.target.item
     return mapOf(
-      "item" to VanillaDetailRegistries.ITEM_STACK.getDetails(stack)
+      "item" to VanillaDetailRegistries.ITEM_STACK.getDetails(context.target.registryAccess(), stack)
     )
   }
 }

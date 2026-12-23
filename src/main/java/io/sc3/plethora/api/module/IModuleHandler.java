@@ -1,10 +1,7 @@
 package io.sc3.plethora.api.module;
 
-import dan200.computercraft.api.client.TransformedModel;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import io.sc3.plethora.api.method.IContextBuilder;
 
 import javax.annotation.Nonnull;
@@ -19,7 +16,7 @@ public interface IModuleHandler {
      * @return The module.
      */
     @Nonnull
-    ResourceLocation getModule();
+    Identifier getModule();
 
     /**
      * Used to get additional context from a stack
@@ -29,14 +26,4 @@ public interface IModuleHandler {
      * @param builder The builder to add additional context to.
      */
     void getAdditionalContext(@Nonnull ItemStack stack, @Nonnull IModuleAccess access, @Nonnull IContextBuilder builder);
-
-    /**
-     * Get a model from this stack
-     *
-     * @return A baked model and its transformation
-     * @see TransformedModel
-     */
-    @Nonnull
-    @Environment(EnvType.CLIENT)
-    TransformedModel getModel();
 }

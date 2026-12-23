@@ -1,13 +1,15 @@
 package io.sc3.plethora.integration
 
 import io.sc3.plethora.api.method.FutureMethodResult
+import net.fabricmc.fabric.api.event.player.UseBlockCallback
+import net.fabricmc.fabric.api.event.player.UseEntityCallback
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionHand
-import net.minecraft.util.Tuple
+import io.sc3.plethora.util.Tuple
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.EntityHitResult
 import net.minecraft.world.phys.HitResult
@@ -19,7 +21,7 @@ import net.minecraft.world.level.Level
 object PlayerInteractionHelpers {
   fun use(player: ServerPlayer, baseHit: HitResult, hand: InteractionHand, duration: Int): FutureMethodResult {
     val stack = player.getItemInHand(hand)
-    val world = player.commandSenderWorld
+    val world = player.level()
 
     when (baseHit.type) {
       HitResult.Type.ENTITY -> {
@@ -28,9 +30,12 @@ object PlayerInteractionHelpers {
 
         val pos = hit.location.subtract(target.position())
 
-        val result = target.interactAt(player, pos, hand)
+        // Allow other mods to prevent (or handle) this, in the same way as for a normal player.
+        val result = UseEntityCallback.EVENT.invoker().interact(player, world, hand, target, hit)
         if (result.consumesAction()) return FutureMethodResult.result(true, "entity")
-        if (player.interactOn(target, hand).consumesAction()) return FutureMethodResult.result(true, "entity")
+        if (result != InteractionResult.PASS) return FutureMethodResult.result(false)
+
+        if (player.interactOn(target, hand, pos).consumesAction()) return FutureMethodResult.result(true, "entity")
       }
 
       HitResult.Type.BLOCK -> {
@@ -40,7 +45,7 @@ object PlayerInteractionHelpers {
         val side = hit.direction
         val insideBlock = hit.isInside
 
-        if (!world.isEmptyBlock(pos) && world.worldBorder.isWithinBounds(pos)) {
+        if (!world.isEmptyBlock(pos) && world.worldBorder.isWithinBounds(pos) && world.mayInteract(player, pos)) {
           var result = rightClickBlock(player, world, stack, hand, pos, side, hit.location, insideBlock)
           if (result.consumesAction()) return FutureMethodResult.result(true, "block")
 
@@ -66,7 +71,7 @@ object PlayerInteractionHelpers {
               (player.useItem == active || player.useItem.isEmpty)
             ) {
               // Then stop it!
-              active.releaseUsing(world, player, active.useDuration - duration)
+              active.releaseUsing(world, player, active.getUseDuration(player) - duration)
               player.stopUsingItem()
               return@delayed FutureMethodResult.result(true, "item")
             } else {
@@ -91,14 +96,23 @@ object PlayerInteractionHelpers {
     val blockState = world.getBlockState(pos)
     val hitResult = BlockHitResult(hitPos, side, pos, insideBlock)
 
+    // Allow other mods to prevent (or handle) this, in the same way as for a normal player.
+    val callbackResult = UseBlockCallback.EVENT.invoker().interact(player, world, hand, hitResult)
+    if (callbackResult != InteractionResult.PASS) return callbackResult
+
     val bypass = (player.isSecondaryUseActive()
         && (!player.mainHandItem.isEmpty || !player.offhandItem.isEmpty))
     if (!bypass) {
-      val outResult = blockState.use(world, player, hand, hitResult)
-      if (outResult.consumesAction()) return outResult
+      val itemResult = blockState.useItemOn(stack, world, player, hand, hitResult)
+      if (itemResult.consumesAction()) return itemResult
+
+      if (itemResult is InteractionResult.TryEmptyHandInteraction && hand == InteractionHand.MAIN_HAND) {
+        val blockResult = blockState.useWithoutItem(world, player, hitResult)
+        if (blockResult.consumesAction()) return blockResult
+      }
     }
 
-    return if (!stack.isEmpty && !player.cooldowns.isOnCooldown(stack.item)) {
+    return if (!stack.isEmpty && !player.cooldowns.isOnCooldown(stack)) {
       val itemUsageContext = UseOnContext(player, hand, hitResult)
       // Plethora: Removed isCreative check here
       stack.useOn(itemUsageContext)

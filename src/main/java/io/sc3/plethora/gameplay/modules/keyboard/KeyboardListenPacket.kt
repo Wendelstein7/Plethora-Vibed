@@ -1,31 +1,21 @@
 package io.sc3.plethora.gameplay.modules.keyboard
 
-import io.sc3.library.networking.ScLibraryPacket
 import io.sc3.plethora.Plethora.ModId
-import io.sc3.plethora.gameplay.modules.glasses.networking.CanvasAddPacket
-import net.fabricmc.fabric.api.networking.v1.PacketSender
-import net.minecraft.client.Minecraft
-import net.minecraft.client.multiplayer.ClientPacketListener
 import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 
-data class KeyboardListenPacket(val listening: Boolean): ScLibraryPacket() {
-  override val id = CanvasAddPacket.id
-
-  override fun toBytes(buf: FriendlyByteBuf) {
-    buf.writeBoolean(listening)
-  }
-
-  override fun onClientReceive(client: Minecraft, handler: ClientPacketListener,
-                               responseSender: PacketSender) {
-    ClientKeyListener.listening = listening
-  }
+data class KeyboardListenPacket(val listening: Boolean) : CustomPacketPayload {
+  override fun type() = TYPE
 
   companion object {
     @JvmField
-    val id = ModId("keyboard_listen")
+    val TYPE = CustomPacketPayload.Type<KeyboardListenPacket>(ModId("keyboard_listen"))
 
-    @JvmStatic
-    fun fromBytes(buf: FriendlyByteBuf) =
-      KeyboardListenPacket(buf.readBoolean())
+    @JvmField
+    val STREAM_CODEC: StreamCodec<FriendlyByteBuf, KeyboardListenPacket> = StreamCodec.of(
+      { buf, packet -> buf.writeBoolean(packet.listening) },
+      { buf -> KeyboardListenPacket(buf.readBoolean()) }
+    )
   }
 }

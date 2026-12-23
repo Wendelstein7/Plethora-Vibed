@@ -23,7 +23,7 @@ public class EntityWorldLocation implements ConstantReference<IWorldLocation>, I
     @Nonnull
     @Override
     public Level getWorld() {
-        return entity.getCommandSenderWorld();
+        return entity.level();
     }
 
     @Nonnull

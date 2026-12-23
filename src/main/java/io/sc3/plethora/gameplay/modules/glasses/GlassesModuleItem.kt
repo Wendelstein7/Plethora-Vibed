@@ -9,10 +9,10 @@ import io.sc3.plethora.gameplay.registry.PlethoraModules.GLASSES_S
 import net.fabricmc.fabric.api.entity.FakePlayer
 import net.minecraft.world.item.ItemStack
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 
 class GlassesModuleItem(settings: Properties) : ModuleItem("glasses", settings) {
-  override fun getModule(): ResourceLocation = GLASSES_M
+  override fun getModule(): Identifier = GLASSES_M
 
   override fun getAdditionalContext(stack: ItemStack, access: IModuleAccess, builder: IContextBuilder) {
     super.getAdditionalContext(stack, access, builder)

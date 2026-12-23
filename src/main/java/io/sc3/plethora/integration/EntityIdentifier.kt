@@ -32,11 +32,11 @@ open class EntityIdentifier private constructor(
 
   override fun hashCode() = Objects.hash(id, name)
 
-  class Player(private val profile: GameProfile) : EntityIdentifier(profile.id, profile.name), IPlayerOwnable {
+  class Player(private val profile: GameProfile) : EntityIdentifier(profile.id(), profile.name()), IPlayerOwnable {
     override fun getOwningProfile() = profile
 
     fun getPlayer(server: MinecraftServer) =
-      server.playerList.getPlayer(profile.id)
+      server.playerList.getPlayer(profile.id())
         ?: throw LuaException("Player is not online")
   }
 }

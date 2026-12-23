@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "minecraft:dirt",
+    "E": "minecraft:ender_eye",
+    "I": "#c:ingots/iron",
+    "O": "minecraft:observer"
+  },
+  "pattern": [
+    "EDE",
+    "IOI",
+    "III"
+  ],
+  "result": {
+    "id": "plethora:module_scanner"
+  }
+}

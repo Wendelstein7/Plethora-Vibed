@@ -1,16 +1,9 @@
 package io.sc3.plethora.gameplay.modules.glasses.objects
 
-import com.mojang.blaze3d.systems.RenderSystem
 import dan200.computercraft.api.lua.LuaException
 import io.sc3.plethora.api.reference.ConstantReference
-import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClient
 import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasServer
 import io.sc3.plethora.util.Dirtyable
-import net.fabricmc.api.EnvType
-import net.fabricmc.api.Environment
-import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.renderer.GameRenderer
-import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.network.FriendlyByteBuf
 
 abstract class BaseObject(
@@ -44,15 +37,6 @@ abstract class BaseObject(
    */
   abstract fun writeInitial(buf: FriendlyByteBuf)
 
-  /**
-   * Draw this object
-   *
-   * @param canvas    The canvas context we are drawing within
-   * @param matrices
-   * @param consumers
-   */
-  @Environment(EnvType.CLIENT)
-  abstract fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?)
 
   class BaseObjectReference<T : BaseObject>(
     private val canvas: CanvasServer,
@@ -76,16 +60,5 @@ abstract class BaseObject(
     @JvmField
     val SORTING_ORDER: java.util.Comparator<BaseObject> =
       Comparator.comparingInt { a: BaseObject -> a.id }
-
-    /**
-     * Prepare to draw a flat object
-     */
-    @JvmStatic
-    @Environment(EnvType.CLIENT)
-    protected fun setupFlat() {
-      RenderSystem.disableCull()
-      RenderSystem.enableBlend()
-      RenderSystem.setShader { GameRenderer.getPositionColorShader() }
-    }
   }
 }

@@ -1,22 +1,13 @@
 package io.sc3.plethora.gameplay.modules.glasses.objects.object2d
 
 import com.google.common.base.Objects
-import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClient
 import io.sc3.plethora.gameplay.modules.glasses.objects.ColourableObject
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.POLYGON_2D
 import io.sc3.plethora.util.ByteBufUtils
 import io.sc3.plethora.util.Vec2d
-import net.fabricmc.api.EnvType
-import net.fabricmc.api.Environment
-import net.minecraft.client.gui.GuiGraphics
-import com.mojang.blaze3d.vertex.BufferUploader
-import com.mojang.blaze3d.vertex.Tesselator
-import net.minecraft.client.renderer.MultiBufferSource
-import com.mojang.blaze3d.vertex.VertexFormat
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.network.FriendlyByteBuf
-import net.minecraft.network.FriendlyByteBuf.limitValue
+import io.sc3.plethora.util.ext.readList
+import io.sc3.plethora.util.ext.writeList
 import javax.annotation.Nonnull
 
 open class Polygon2d(
@@ -54,37 +45,11 @@ open class Polygon2d(
 
   override fun writeInitial(buf: FriendlyByteBuf) {
     super.writeInitial(buf)
-    buf.writeCollection(points, ByteBufUtils::writeVec2d)
+    buf.writeList(points) { ByteBufUtils.writeVec2d(buf, it) }
   }
 
   override fun readInitial(buf: FriendlyByteBuf) {
     super.readInitial(buf)
-    points = buf.readCollection(limitValue({ mutableListOf() }, MAX_SIZE), ByteBufUtils::readVec2d)
-  }
-
-  @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
-    if (points.size < 3) return
-
-    setupFlat()
-
-    val size = points.size
-    val a = points[0]
-
-    val matrices = ctx.pose()
-    val buffer = Tesselator.getInstance().builder
-    val matrix = matrices.last().pose()
-
-    buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR)
-
-    for (i in 1 until size - 1) {
-      val b = points[i]
-      val c = points[i + 1]
-      buffer.vertex(matrix, a.x.toFloat(), a.y.toFloat(), 0f).color(red, green, blue, alpha).endVertex()
-      buffer.vertex(matrix, b.x.toFloat(), b.y.toFloat(), 0f).color(red, green, blue, alpha).endVertex()
-      buffer.vertex(matrix, c.x.toFloat(), c.y.toFloat(), 0f).color(red, green, blue, alpha).endVertex()
-    }
-
-    BufferUploader.drawWithShader(buffer.end())
+    points = buf.readList(MAX_SIZE) { ByteBufUtils.readVec2d(buf) }
   }
 }

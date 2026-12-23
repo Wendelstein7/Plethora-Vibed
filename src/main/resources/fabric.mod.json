@@ -44,17 +44,11 @@
   "accessWidener": "plethora.accesswidener",
   "depends": {
     "fabricloader": ">=${loader_version}",
-    "fabric-api": "*",
+    "fabric-api": ">=${fabric_version}",
     "minecraft": "${minecraft_target_version}",
-    "java": ">=17",
+    "java": ">=25",
     "fabric-language-kotlin": ">=${fabric_kotlin_version}",
     "computercraft": "${cc_target_version}",
-    "sc-library": "1.x",
-    "trinkets": ">=3.7.0"
-  },
-  "custom": {
-    "cardinal-components": [
-      "plethora:neural_interface_inventory"
-    ]
+    "trinkets_updated": ">=${trinkets_version}"
   }
 }

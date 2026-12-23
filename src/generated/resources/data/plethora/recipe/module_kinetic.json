@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": {
+      "fabric:type": "plethora:brew",
+      "effect": "minecraft:jump_boost",
+      "potion": "minecraft:leaping"
+    },
+    "G": "#c:ingots/gold",
+    "P": "minecraft:piston",
+    "R": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "RGR",
+    "PBP",
+    "RGR"
+  ],
+  "result": {
+    "id": "plethora:module_kinetic"
+  }
+}

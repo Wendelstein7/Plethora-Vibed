@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "#c:gems/diamond",
+    "F": {
+      "fabric:type": "fabric:any",
+      "ingredients": [
+        {
+          "fabric:type": "plethora:enchantment",
+          "id": "minecraft:flame",
+          "level": 1
+        },
+        {
+          "fabric:type": "plethora:enchantment",
+          "id": "minecraft:fire_aspect",
+          "level": 1
+        }
+      ]
+    },
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron"
+  },
+  "pattern": [
+    "III",
+    "GDF",
+    "  I"
+  ],
+  "result": {
+    "id": "plethora:module_laser"
+  }
+}

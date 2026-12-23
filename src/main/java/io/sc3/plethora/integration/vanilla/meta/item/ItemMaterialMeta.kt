@@ -1,32 +1,49 @@
 package io.sc3.plethora.integration.vanilla.meta.item
 
 import io.sc3.plethora.api.meta.BasicMetaProvider
-import net.minecraft.world.item.ArmorItem
+import net.minecraft.core.component.DataComponents
+import net.minecraft.tags.ItemTags
+import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.TieredItem
-import net.minecraft.world.item.Tiers.*
 
 object ItemMaterialMeta : BasicMetaProvider<ItemStack>() {
-  override fun getMeta(target: ItemStack): Map<String, *> {
-    val item = target.item
-    val name = if (item is TieredItem) {
-      when (item.tier) {
-        WOOD      -> "wood"
-        STONE     -> "stone"
-        IRON      -> "iron"
-        GOLD      -> "gold"
-        DIAMOND   -> "diamond"
-        NETHERITE -> "netherite"
-        else      -> "unknown"
-      }
-    } else {
-      (item as? ArmorItem)?.material?.name
-    }
+  /** The items which repair a tool are the only trace of its material. */
+  private val toolMaterials = mapOf(
+    ItemTags.WOODEN_TOOL_MATERIALS    to "wood",
+    ItemTags.STONE_TOOL_MATERIALS     to "stone",
+    ItemTags.COPPER_TOOL_MATERIALS    to "copper",
+    ItemTags.IRON_TOOL_MATERIALS      to "iron",
+    ItemTags.GOLD_TOOL_MATERIALS      to "gold",
+    ItemTags.DIAMOND_TOOL_MATERIALS   to "diamond",
+    ItemTags.NETHERITE_TOOL_MATERIALS to "netherite",
+  )
 
-    return if (name != null) {
-      mapOf("material" to name)
-    } else {
-      emptyMap<String, Any>()
+  override fun getMeta(target: ItemStack): Map<String, *> {
+    val name = getArmorMaterial(target) ?: getToolMaterial(target)
+    return if (name != null) mapOf("material" to name) else emptyMap<String, Any>()
+  }
+
+  private fun getToolMaterial(stack: ItemStack): String? {
+    if (!stack.has(DataComponents.TOOL)) return null
+    val repairable = stack.get(DataComponents.REPAIRABLE) ?: return null
+    return repairable.items().unwrapKey().map { toolMaterials[it] }.orElse(null) ?: "unknown"
+  }
+
+  private fun getArmorMaterial(stack: ItemStack): String? {
+    if (getArmorSlot(stack) == null) return null
+    val asset = stack.get(DataComponents.EQUIPPABLE)?.assetId()?.orElse(null) ?: return null
+    return when (val name = asset.identifier().path) {
+      "turtle_scute" -> "turtle"
+      else -> name
+    }
+  }
+
+  /** Get the slot of a piece of armour. This excludes other equippable items, such as elytra, shields and pumpkins. */
+  internal fun getArmorSlot(stack: ItemStack): EquipmentSlot? {
+    val equippable = stack.get(DataComponents.EQUIPPABLE) ?: return null
+    return equippable.slot().takeIf {
+      it.type == EquipmentSlot.Type.HUMANOID_ARMOR && equippable.assetId().isPresent &&
+        !stack.has(DataComponents.GLIDER)
     }
   }
 }

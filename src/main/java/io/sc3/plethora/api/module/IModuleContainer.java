@@ -1,6 +1,6 @@
 package io.sc3.plethora.api.module;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import io.sc3.plethora.api.method.IMethod;
 
 import javax.annotation.Nonnull;
@@ -20,7 +20,7 @@ public interface IModuleContainer {
 	 * @param module The module to check
 	 * @return Whether this container has a the specified module
 	 */
-	boolean hasModule(@Nonnull ResourceLocation module);
+	boolean hasModule(@Nonnull Identifier module);
 
 	/**
 	 * Get a collection of all modules in this container..
@@ -30,5 +30,5 @@ public interface IModuleContainer {
 	 * @return A read-only set of all available modules.
 	 */
 	@Nonnull
-	Set<ResourceLocation> getModules();
+	Set<Identifier> getModules();
 }

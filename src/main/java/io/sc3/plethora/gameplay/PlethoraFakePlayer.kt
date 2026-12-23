@@ -3,7 +3,6 @@ package io.sc3.plethora.gameplay
 import com.mojang.authlib.GameProfile
 import io.sc3.plethora.Plethora.modId
 import io.sc3.plethora.api.Constants.FAKEPLAYER_UUID
-import io.sc3.plethora.mixin.EntityAccessor
 import io.sc3.plethora.mixin.ServerPlayerInteractionManagerAccessor
 import net.fabricmc.fabric.api.entity.FakePlayer
 import net.minecraft.world.level.block.Block
@@ -11,14 +10,14 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityDimensions
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.entity.Pose
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.network.chat.HoverEvent
-import net.minecraft.network.chat.HoverEvent.Action.SHOW_ENTITY
-import net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT
 import net.minecraft.network.chat.Component
-import net.minecraft.util.Tuple
+import io.sc3.plethora.util.Tuple
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import java.lang.ref.WeakReference
@@ -29,7 +28,7 @@ class PlethoraFakePlayer(
   profile: GameProfile?
 ) : FakePlayer(
   world,
-  if (profile != null && profile.isComplete) profile else PROFILE
+  profile ?: PROFILE
 ) {
   private val owner: WeakReference<Entity>? = ownerEntity
     ?.also { customName = it.name }
@@ -42,21 +41,39 @@ class PlethoraFakePlayer(
   private var currentDamageState = -1
 
   init {
-    (this as EntityAccessor).setStandingEyeHeight(0.0f)
+    refreshDimensions() // Apply our eye height
+    updateCooldown()
   }
 
   override fun createHoverEvent(): HoverEvent = owner?.get()
-    ?.let { HoverEvent(SHOW_ENTITY, HoverEvent.EntityTooltipInfo(it.type, it.uuid, it.name)) }
-    ?: HoverEvent(SHOW_TEXT, Component.nullToEmpty("PlethoraFakePlayer - No owner!"))
+    ?.let { HoverEvent.ShowEntity(HoverEvent.EntityTooltipInfo(it.type, it.uuid, it.name)) }
+    ?: HoverEvent.ShowText(Component.literal("PlethoraFakePlayer - No owner!"))
 
   override fun getViewXRot(tickDelta: Float): Float = xRot // No pitch lerping
   override fun getViewYRot(tickDelta: Float): Float = yRot // No yaw lerping, and don't use head yaw like livingEntity does
   override fun getEyeY() = y
-  override fun getEyeHeight(pose: Pose) = 0.0f
-  override fun getStandingEyeHeight(pose: Pose, dimensions: EntityDimensions) = 0.0f
+  override fun getDefaultDimensions(pose: Pose): EntityDimensions =
+    super.getDefaultDimensions(pose).withEyeHeight(0.0f)
 
+  private var mainHandAttributes = ItemStack.EMPTY
+
+  /** Apply the attributes (such as attack damage) of [stack], replacing those previously set by this method. */
+  fun setMainHandAttributes(stack: ItemStack) {
+    mainHandAttributes.forEachModifier(EquipmentSlot.MAINHAND) { attribute, modifier ->
+      attributes.getInstance(attribute)?.removeModifier(modifier.id())
+    }
+
+    // Take a copy, as the stack may change (or break) when it is used.
+    mainHandAttributes = stack.copy()
+
+    mainHandAttributes.forEachModifier(EquipmentSlot.MAINHAND) { attribute, modifier ->
+      attributes.getInstance(attribute)?.addOrUpdateTransientModifier(modifier)
+    }
+  }
+
+  /** Fake players are not ticked, so skip the attack cooldown. Otherwise all attacks would only do a fraction of the damage. */
   fun updateCooldown() {
-    swingTime = 20
+    attackStrengthTicker = 20
   }
 
   private fun setState(block: Block?, pos: BlockPos?) {
@@ -70,12 +87,12 @@ class PlethoraFakePlayer(
     currentDamageState = -1
   }
 
-  fun dig(pos: BlockPos, side: Direction?): Tuple<Boolean, String> {
-    val world = commandSenderWorld
+  fun dig(pos: BlockPos, side: Direction): Tuple<Boolean, String> {
+    val world = level()
     val state = world.getBlockState(pos)
     val block = state.block
 
-    val topY = world.maxBuildHeight
+    val topY = world.maxY
 
     if (block !== digBlock || pos != digPosition) setState(block, pos)
 

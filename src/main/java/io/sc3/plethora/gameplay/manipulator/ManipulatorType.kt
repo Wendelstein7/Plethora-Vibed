@@ -1,8 +1,8 @@
 package io.sc3.plethora.gameplay.manipulator
 
-import io.sc3.library.ext.rotate
-import io.sc3.library.ext.toDiv16
-import io.sc3.library.ext.toMul16
+import io.sc3.plethora.util.ext.rotate
+import io.sc3.plethora.util.ext.toDiv16
+import io.sc3.plethora.util.ext.toMul16
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlock.Companion.OFFSET
 import io.sc3.plethora.gameplay.manipulator.ManipulatorBlock.Companion.PIX
 import net.minecraft.world.item.ItemStack

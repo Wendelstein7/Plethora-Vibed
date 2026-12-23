@@ -18,14 +18,9 @@ object BlockStateMeta : BaseMetaProvider<BlockState>(
 
   @JvmStatic
   fun fillBasicMeta(data: MutableMap<in String, Any>, state: BlockState) {
-    data["state"] = state.values.entries.associate {
-      val final = if (it.value !is String && it.value !is Number && it.value !is Boolean) {
-        it.value.toString()
-      } else {
-        it.value
-      }
-
-      it.key.name to final
+    data["state"] = state.properties.associate {
+      val value = state.getValue(it)
+      it.name to if (value is Number || value is Boolean) value else value.toString()
     }
   }
 }

@@ -1,55 +1,57 @@
 package io.sc3.plethora.gameplay.data.recipes
 
+import com.mojang.serialization.MapCodec
 import io.sc3.plethora.gameplay.modules.LevelableModuleItem
-import net.minecraft.world.inventory.CraftingContainer
+import io.sc3.plethora.gameplay.registry.ModDataComponents.MODULE_LEVEL
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.crafting.Ingredient
-import net.minecraft.world.item.crafting.Ingredient.of
-import net.minecraft.world.item.crafting.ShapelessRecipe
 import net.minecraft.world.item.crafting.CraftingBookCategory
-import net.minecraft.core.RegistryAccess
-import net.minecraft.resources.ResourceLocation
-import net.minecraft.core.NonNullList
+import net.minecraft.world.item.crafting.CraftingInput
+import net.minecraft.world.item.crafting.CraftingRecipe
+import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.Recipe
+import net.minecraft.world.item.crafting.RecipeSerializer
+import net.minecraft.world.item.crafting.ShapelessRecipe
 
+/** Increases the level of a module, by crafting it with a nether star and a netherite ingot. */
 abstract class LevelableModuleRecipe(
-  id: ResourceLocation,
-  category: CraftingBookCategory = CraftingBookCategory.MISC,
-  val module: LevelableModuleItem
+  private val module: LevelableModuleItem
 ) : ShapelessRecipe(
-  id, "", category, ItemStack(module), NonNullList.of(
-    Ingredient.EMPTY, // Defaulted item
-    of(module), // Module to be upgraded
-    of(Items.NETHER_STAR),
-    of(Items.NETHERITE_INGOT)
-  )
+  Recipe.CommonInfo(true),
+  CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
+  // Only used to display the recipe, see assemble for the actual result.
+  ItemStackTemplate(module),
+  listOf(Ingredient.of(module), Ingredient.of(Items.NETHER_STAR), Ingredient.of(Items.NETHERITE_INGOT))
 ) {
-  override fun assemble(inv: CraftingContainer, manager: RegistryAccess): ItemStack {
-    val output = getResultItem(manager)
-
-    for (i in 0 until inv.getContainerSize()) {
-      val stack: ItemStack = inv.getItem(i)
-      if (stack.item !is LevelableModuleItem || stack.item !== output.item) {
-        continue
-      }
-
-      val result = stack.copyWithCount(1)
+  override fun assemble(input: CraftingInput): ItemStack {
+    for (i in 0 until input.size()) {
+      val stack = input.getItem(i)
+      if (stack.item !== module) continue
 
       // Only increment the level if the module is not already at the max - i.e. only if the effective radius is
       // different to before
-      val oldLevel = LevelableModuleItem.getLevel(stack)
+      val newLevel = LevelableModuleItem.getLevel(stack) + 1
       val oldRange = LevelableModuleItem.getEffectiveRange(stack)
-      val newRange = LevelableModuleItem.getEffectiveRange(stack, oldLevel + 1)
+      val newRange = LevelableModuleItem.getEffectiveRange(stack, newLevel)
       if (oldRange == newRange) return ItemStack.EMPTY
 
-      // Increment the level by updating the NBT of the result item
-      val tag = result.orCreateTag
-      tag.putInt("level", oldLevel + 1)
-      return result
+      return stack.copyWithCount(1).also { it.set(MODULE_LEVEL, newLevel) }
     }
 
-    return output.copy()
+    return ItemStack.EMPTY
   }
 
-  override fun isSpecial() = false
+  companion object {
+    /** These recipes have no properties, so all instances are the same. */
+    fun <T : LevelableModuleRecipe> serializer(factory: () -> T): RecipeSerializer<ShapelessRecipe> {
+      val recipe: ShapelessRecipe by lazy(factory)
+      return RecipeSerializer(
+        MapCodec.unit { recipe },
+        StreamCodec.of<RegistryFriendlyByteBuf, ShapelessRecipe>({ _, _ -> }, { recipe })
+      )
+    }
+  }
 }

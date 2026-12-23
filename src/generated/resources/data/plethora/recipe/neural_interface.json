@@ -1,0 +1,18 @@
+{
+  "type": "plethora:neural_interface",
+  "key": {
+    "G": "#c:ingots/gold",
+    "I": "#c:ingots/iron",
+    "M": "#computercraft:wired_modem",
+    "P": "computercraft:pocket_computer_advanced",
+    "R": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "  G",
+    "IPR",
+    " GM"
+  ],
+  "result": {
+    "id": "plethora:neural_interface"
+  }
+}

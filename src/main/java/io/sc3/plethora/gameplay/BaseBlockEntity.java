@@ -1,21 +1,22 @@
 package io.sc3.plethora.gameplay;
 
+import io.sc3.plethora.gameplay.registry.Registration;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import io.sc3.plethora.gameplay.registry.Registration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -47,19 +48,11 @@ public abstract class BaseBlockEntity extends BlockEntity {
         super.setRemoved();
     }
 
-    /**
-     * Called to save data for the client
-     *
-     * @param nbt The data to send
-     */
-    protected void writeDescription(CompoundTag nbt) {}
-
-    /**
-     * Read data from the canvas
-     *
-     * @param nbt The data to read
-     */
-    protected void readDescription(CompoundTag nbt) {}
+    @Override
+    public void preRemoveSideEffects(@Nonnull BlockPos pos, @Nonnull BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        broken();
+    }
 
     @Nullable
     @Override
@@ -67,11 +60,11 @@ public abstract class BaseBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    /** By default, all the saved data is sent to the client. */
+    @Nonnull
     @Override
-    public CompoundTag getUpdateTag() {
-        CompoundTag nbt = new CompoundTag();
-        writeDescription(nbt);
-        return nbt;
+    public CompoundTag getUpdateTag(@Nonnull HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
     }
 
     @Nonnull
@@ -80,7 +73,7 @@ public abstract class BaseBlockEntity extends BlockEntity {
     }
 
     /**
-     * Improvement over {@link #markDirty()}
+     * Improvement over {@link #setChanged()}
      */
     public void markForUpdate() {
         setChanged();
@@ -88,6 +81,6 @@ public abstract class BaseBlockEntity extends BlockEntity {
         BlockPos pos = getBlockPos();
         BlockState state = world.getBlockState(pos);
         world.sendBlockUpdated(getBlockPos(), state, state, Block.UPDATE_ALL);
-        world.updateNeighborsAt(pos, state.getBlock());
+        world.updateNeighborsAt(pos, state.getBlock(), null);
     }
 }

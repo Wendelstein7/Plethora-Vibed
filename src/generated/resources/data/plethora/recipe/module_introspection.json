@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:ender_chest",
+    "G": "#c:ingots/gold",
+    "H": "minecraft:diamond_helmet"
+  },
+  "pattern": [
+    "GCG",
+    "CHC",
+    "GCG"
+  ],
+  "result": {
+    "id": "plethora:module_introspection"
+  }
+}

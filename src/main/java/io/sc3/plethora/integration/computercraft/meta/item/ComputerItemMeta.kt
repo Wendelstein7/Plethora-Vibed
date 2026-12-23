@@ -1,29 +1,33 @@
 package io.sc3.plethora.integration.computercraft.meta.item
 
 import dan200.computercraft.shared.ModRegistry
-import dan200.computercraft.shared.computer.items.IComputerItem
-import io.sc3.plethora.api.meta.ItemStackMetaProvider
+import dan200.computercraft.shared.util.DataComponentUtil
+import dan200.computercraft.shared.util.NonNegativeId
+import io.sc3.plethora.api.meta.BasicMetaProvider
 import io.sc3.plethora.gameplay.registry.Registration.ModItems
 import net.minecraft.world.item.ItemStack
 
-class ComputerItemMeta : ItemStackMetaProvider<IComputerItem>(IComputerItem::class.java, "computer") {
-  override fun getMeta(stack: ItemStack, item: IComputerItem): Map<String, *> {
-    val data: MutableMap<String, Any?> = HashMap(3)
+class ComputerItemMeta : BasicMetaProvider<ItemStack>() {
+  override fun getMeta(target: ItemStack): Map<String, *> {
+    val item = target.item
+    val id = NonNegativeId.getId(target.get(ModRegistry.DataComponents.COMPUTER_ID.get()))
 
-    val id = item.getComputerID(stack)
-    if (id >= 0) data["id"] = id
-
-    val label = item.getLabel(stack)
-    if (!label.isNullOrEmpty()) data["label"] = label
-
-    // "family" used to be available on IComputerItem. Instead, we just look it up based on the current item.
-    data["family"] = when (item) {
+    val family = when (item) {
       ModRegistry.Items.COMPUTER_NORMAL.get(), ModRegistry.Items.TURTLE_NORMAL.get(), ModRegistry.Items.POCKET_COMPUTER_NORMAL.get() -> "normal"
       ModRegistry.Items.COMPUTER_ADVANCED.get(), ModRegistry.Items.TURTLE_ADVANCED.get(), ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get(), ModItems.NEURAL_INTERFACE -> "advanced"
       ModRegistry.Items.COMPUTER_COMMAND.get() -> "command"
-      else -> "unknown"
+      // Not a computer
+      else -> if (id >= 0) "unknown" else return emptyMap<String, Any>()
     }
 
-    return data
+    val data: MutableMap<String, Any?> = HashMap(3)
+    if (id >= 0) data["id"] = id
+
+    val label = DataComponentUtil.getCustomName(target)
+    if (!label.isNullOrEmpty()) data["label"] = label
+
+    data["family"] = family
+
+    return mapOf("computer" to data)
   }
 }

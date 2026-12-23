@@ -8,7 +8,7 @@ import io.sc3.plethora.util.Vec2d
 import net.minecraft.world.item.Item
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.InteractionHand
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.phys.Vec3
 
 object ArgumentExt {
@@ -91,9 +91,9 @@ object ArgumentExt {
   }
 
   fun IArguments.getItem(index: Int): Item {
-    val id = ResourceLocation(getString(index))
-    if (!BuiltInRegistries.ITEM.containsKey(id)) throw LuaException("Unknown item '$id'")
-    return BuiltInRegistries.ITEM[id]
+    val name = getString(index)
+    return Identifier.tryParse(name)?.let { BuiltInRegistries.ITEM.getOptional(it).orElse(null) }
+      ?: throw LuaException("Unknown item '$name'")
   }
 
   private fun Map<*, *>.getFiniteDouble(key: Any): Double {

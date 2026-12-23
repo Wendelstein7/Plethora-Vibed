@@ -1,81 +1,72 @@
 package io.sc3.plethora.gameplay.modules;
 
 import com.mojang.authlib.GameProfile;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
+import io.sc3.plethora.gameplay.registry.ModDataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-import java.util.UUID;
+import java.util.function.Consumer;
 
 public abstract class BindableModuleItem extends ModuleItem {
     public BindableModuleItem(String itemName, Properties settings) {
         super(itemName, settings);
     }
 
-    public InteractionResultHolder<ItemStack> onBindableModuleUse(Level world, Player player, InteractionHand hand) {
-        return InteractionResultHolder.success(player.getItemInHand(hand));
+    public InteractionResult onBindableModuleUse(Level world, Player player, InteractionHand hand) {
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+    public InteractionResult use(Level world, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         // TODO: Check module blacklist here
 
-        if (world.isClientSide) return InteractionResultHolder.success(stack);
+        if (world.isClientSide()) return InteractionResult.SUCCESS;
 
         GameProfile profile = player.getGameProfile();
-        if (player.isShiftKeyDown() && !profile.getName().startsWith("[") && profile.getId() != null) {
-            CompoundTag nbt = stack.getOrCreateTag();
-
-            if (profile.equals(ModuleContextHelpers.getProfile(stack))) {
-                // Remove the binding if we're already bound
-                nbt.remove("id_lower");
-                nbt.remove("id_upper");
-                nbt.remove("bound_name");
-                // If our tag is now empty, clear it - turtle/pocket upgrades require NBT to be exactly the same as the
-                // template item.
-                // TODO: Is this still the case in 1.18 CC? Can we alter this behaviour?
-                if (nbt.isEmpty()) stack.setTag(null);
-
-                player.displayClientMessage(Component.translatable(getDescriptionId() + ".cleared", player.getName()), true);
-            } else {
-                // Otherwise, bind to the current player
-                UUID id = profile.getId();
-                nbt.putLong("id_lower", id.getLeastSignificantBits());
-                nbt.putLong("id_upper", id.getMostSignificantBits());
-                nbt.putString("bound_name", profile.getName());
-
-                player.displayClientMessage(Component.translatable(getDescriptionId() + ".bound", player.getName()), true);
-            }
-        } else {
+        if (!player.isShiftKeyDown() || profile.name().startsWith("[") || profile.id() == null) {
             return onBindableModuleUse(world, player, hand);
         }
 
-        return InteractionResultHolder.success(stack);
+        BoundPlayer newBinding = BoundPlayer.of(profile);
+        String message;
+        if (newBinding.equals(stack.get(ModDataComponents.BOUND_PLAYER))) {
+            // Remove the binding if we're already bound
+            stack.remove(ModDataComponents.BOUND_PLAYER);
+            message = ".cleared";
+        } else {
+            // Otherwise, bind to the current player
+            stack.set(ModDataComponents.BOUND_PLAYER, newBinding);
+            message = ".bound";
+        }
+
+        player.sendOverlayMessage(Component.translatable(getDescriptionId() + message, player.getName()));
+
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level world, List<Component> tooltip, TooltipFlag context) {
-        super.appendHoverText(stack, world, tooltip, context);
+    @SuppressWarnings("deprecation")
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
 
         String boundName = ModuleContextHelpers.getEntityName(stack);
         if (boundName != null) {
-            tooltip.add(Component.translatable(getDescriptionId() + ".binding", boundName));
+            tooltip.accept(Component.translatable(getDescriptionId() + ".binding", boundName));
         }
     }
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        // New in 1.18: Show a glint on bound modules to help the user differentiate them from unbound ones, at least
-        // if/while CC still prevents you from equipping bound modules.
+        // New in 1.18: Show a glint on bound modules to help the user differentiate them from unbound ones, as you can't
+        // equip bound modules.
         return ModuleContextHelpers.getUuid(stack) != null;
     }
 }

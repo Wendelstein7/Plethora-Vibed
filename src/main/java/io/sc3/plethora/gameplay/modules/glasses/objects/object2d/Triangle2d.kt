@@ -1,20 +1,11 @@
 package io.sc3.plethora.gameplay.modules.glasses.objects.object2d
 
 import com.google.common.base.Objects
-import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClient
 import io.sc3.plethora.gameplay.modules.glasses.objects.ColourableObject
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.TRIANGLE_2D
 import io.sc3.plethora.util.ByteBufUtils
 import io.sc3.plethora.util.Vec2d
 import io.sc3.plethora.util.Vec2d.ZERO
-import net.fabricmc.api.EnvType
-import net.fabricmc.api.Environment
-import net.minecraft.client.gui.GuiGraphics
-import com.mojang.blaze3d.vertex.BufferUploader
-import com.mojang.blaze3d.vertex.Tesselator
-import net.minecraft.client.renderer.MultiBufferSource
-import com.mojang.blaze3d.vertex.VertexFormat
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import net.minecraft.network.FriendlyByteBuf
 import java.util.*
 
@@ -48,20 +39,5 @@ class Triangle2d(
   override fun readInitial(buf: FriendlyByteBuf) {
     super.readInitial(buf)
     for (i in points.indices) points[i] = ByteBufUtils.readVec2d(buf)
-  }
-
-  @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
-    setupFlat()
-
-    val matrices = ctx.pose()
-    val buffer = Tesselator.getInstance().builder
-    val matrix = matrices.last().pose()
-
-    buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR)
-    buffer.vertex(matrix, points[0].x.toFloat(), points[0].y.toFloat(), 0f).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, points[1].x.toFloat(), points[1].y.toFloat(), 0f).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, points[2].x.toFloat(), points[2].y.toFloat(), 0f).color(red, green, blue, alpha).endVertex()
-    BufferUploader.drawWithShader(buffer.end())
   }
 }

@@ -1,47 +1,39 @@
 package io.sc3.plethora.gameplay.modules.glasses.networking
 
-import io.sc3.library.networking.ScLibraryPacket
 import io.sc3.plethora.Plethora.ModId
-import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClient
-import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasHandler
 import io.sc3.plethora.gameplay.modules.glasses.objects.BaseObject
-import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.read
-import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.write
-import net.fabricmc.fabric.api.networking.v1.PacketSender
-import net.minecraft.client.Minecraft
-import net.minecraft.client.multiplayer.ClientPacketListener
+import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry
 import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 
-data class CanvasAddPacket(
-  var canvasId: Int = 0,
-  var objects: Collection<BaseObject> = emptyList()
-): ScLibraryPacket() {
-  override val id = CanvasAddPacket.id
+/**
+ * Sends a canvas and all its objects to the client.
+ *
+ * Objects are mutable, and packets aren't encoded immediately (or not at all in single player). As such, [objects] has to
+ * be a serialised snapshot, rather than the objects themselves.
+ */
+class CanvasAddPacket private constructor(
+  val canvasId: Int,
+  private val objects: ByteArray
+) : CustomPacketPayload {
+  constructor(canvasId: Int, objects: Collection<BaseObject>) : this(canvasId, ObjectRegistry.serialise(objects))
 
-  override fun toBytes(buf: FriendlyByteBuf) {
-    buf.writeInt(canvasId)
-    buf.writeCollection(objects, ::write)
-  }
+  fun readObjects(): List<BaseObject> = ObjectRegistry.deserialise(objects)
 
-  override fun onClientReceive(client: Minecraft, handler: ClientPacketListener,
-                               responseSender: PacketSender) {
-    val canvas = CanvasClient(canvasId)
-    objects.onEach(canvas::updateObject)
-    CanvasHandler.addClient(canvas)
-  }
+  override fun type() = TYPE
 
   companion object {
     @JvmField
-    val id = ModId("canvas_add")
+    val TYPE = CustomPacketPayload.Type<CanvasAddPacket>(ModId("canvas_add"))
 
-    @JvmStatic
-    fun fromBytes(buf: FriendlyByteBuf): CanvasAddPacket {
-      val canvasId = buf.readInt()
-      val objects = buf.readCollection({ mutableListOf<BaseObject>() }, ::read)
-
-      objects.sortWith(BaseObject.SORTING_ORDER) // Sort by ID to guarantee parents are loaded before their children
-
-      return CanvasAddPacket(canvasId, objects)
-    }
+    @JvmField
+    val STREAM_CODEC: StreamCodec<FriendlyByteBuf, CanvasAddPacket> = StreamCodec.of(
+      { buf, packet ->
+        buf.writeInt(packet.canvasId)
+        buf.writeByteArray(packet.objects)
+      },
+      { buf -> CanvasAddPacket(buf.readInt(), buf.readByteArray()) }
+    )
   }
 }

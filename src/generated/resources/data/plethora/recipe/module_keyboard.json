@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "computercraft:cable",
+    "I": "#c:ingots/iron",
+    "S": "minecraft:stone"
+  },
+  "pattern": [
+    "  C",
+    "SSI",
+    "SSS"
+  ],
+  "result": {
+    "id": "plethora:module_keyboard"
+  }
+}

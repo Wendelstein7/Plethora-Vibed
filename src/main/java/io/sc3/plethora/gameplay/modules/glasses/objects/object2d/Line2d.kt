@@ -1,23 +1,12 @@
 package io.sc3.plethora.gameplay.modules.glasses.objects.object2d
 
 import com.google.common.base.Objects
-import com.mojang.blaze3d.systems.RenderSystem
-import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClient
 import io.sc3.plethora.gameplay.modules.glasses.objects.ColourableObject
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.LINE_2D
 import io.sc3.plethora.gameplay.modules.glasses.objects.Scalable
 import io.sc3.plethora.util.ByteBufUtils
 import io.sc3.plethora.util.DirtyingProperty
 import io.sc3.plethora.util.Vec2d
-import net.fabricmc.api.EnvType
-import net.fabricmc.api.Environment
-import net.minecraft.client.gui.GuiGraphics
-import com.mojang.blaze3d.vertex.BufferUploader
-import net.minecraft.client.renderer.GameRenderer
-import com.mojang.blaze3d.vertex.Tesselator
-import net.minecraft.client.renderer.MultiBufferSource
-import com.mojang.blaze3d.vertex.VertexFormat
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import net.minecraft.network.FriendlyByteBuf
 import javax.annotation.Nonnull
 
@@ -63,31 +52,5 @@ class Line2d(
     start = ByteBufUtils.readVec2d(buf)
     end = ByteBufUtils.readVec2d(buf)
     scale = buf.readFloat()
-  }
-
-  @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
-    setupFlat()
-    RenderSystem.lineWidth(scale)
-
-    val matrices = ctx.pose()
-    val buffer = Tesselator.getInstance().builder
-    val matrix = matrices.last().pose()
-    val normal = matrices.last().normal()
-
-    RenderSystem.setShader(GameRenderer::getRendertypeLinesShader)
-
-    buffer.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL)
-    buffer
-      .vertex(matrix, start.x.toFloat(), start.y.toFloat(), 0f)
-      .color(red, green, blue, alpha)
-      .normal(normal, 0f, 1f, 0f).endVertex()
-    buffer
-      .vertex(matrix, end.x.toFloat(), end.y.toFloat(), 0f)
-      .color(red, green, blue, alpha)
-      .normal(normal, 0f, 1f, 0f).endVertex()
-
-    BufferUploader.drawWithShader(buffer.end())
-    RenderSystem.lineWidth(1f)
   }
 }

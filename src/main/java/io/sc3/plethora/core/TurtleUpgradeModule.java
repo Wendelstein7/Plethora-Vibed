@@ -1,15 +1,15 @@
 package io.sc3.plethora.core;
 
 import com.mojang.authlib.GameProfile;
-import dan200.computercraft.api.client.TransformedModel;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.turtle.*;
-import net.minecraft.world.item.ItemStack;
+import dan200.computercraft.api.upgrades.MutableUpgradeHandle;
+import dan200.computercraft.api.upgrades.UpgradeType;
+import net.minecraft.world.item.Item;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Tuple;
+import io.sc3.plethora.util.Tuple;
 import net.minecraft.core.Direction;
 import io.sc3.plethora.api.IPlayerOwnable;
 import io.sc3.plethora.api.IWorldLocation;
@@ -23,6 +23,7 @@ import io.sc3.plethora.api.reference.ConstantReference;
 import io.sc3.plethora.api.reference.IReference;
 import io.sc3.plethora.api.reference.Reference;
 import io.sc3.plethora.core.executor.TaskRunner;
+import io.sc3.plethora.gameplay.registry.Registration.ModTurtleUpgradeTypes;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -32,44 +33,21 @@ import java.util.Objects;
 /**
  * Wraps a module item as a turtle upgrade.
  */
-public class TurtleUpgradeModule implements ITurtleUpgrade {
-	private final IModuleHandler handler;
-	private final ItemStack stack;
-	private final String adjective;
-
-	public TurtleUpgradeModule(@Nonnull ItemStack stack, @Nonnull IModuleHandler handler, @Nonnull String adjective) {
-		this.handler = handler;
-		this.stack = stack;
-		this.adjective = adjective;
-	}
-
-  @Nonnull
-  public IModuleHandler getHandler() {
-    return handler;
-  }
-
-  @Nonnull
-	@Override
-	public ResourceLocation getUpgradeID() {
-		return handler.getModule();
+public class TurtleUpgradeModule extends AbstractUpgradeModule implements ITurtleUpgrade {
+	public TurtleUpgradeModule(@Nonnull Item item) {
+		super(item);
 	}
 
 	@Nonnull
 	@Override
-	public String getUnlocalisedAdjective() {
-		return adjective;
+	public UpgradeType<? extends ITurtleUpgrade> getType() {
+		return ModTurtleUpgradeTypes.MODULE;
 	}
 
 	@Nonnull
 	@Override
-	public TurtleUpgradeType getType() {
+	public TurtleUpgradeType getUpgradeType() {
 		return TurtleUpgradeType.PERIPHERAL;
-	}
-
-	@Nonnull
-	@Override
-	public ItemStack getCraftingItem() {
-		return stack;
 	}
 
 	protected boolean isBlacklisted() {
@@ -84,6 +62,7 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
 		if (isBlacklisted()) return null;
 
 		MethodRegistry registry = MethodRegistry.instance;
+		IModuleHandler handler = getHandler();
 
 		final TurtleModuleAccess access = new TurtleModuleAccess(turtle, side, handler);
 
@@ -92,14 +71,16 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
       @Nonnull
       @Override
       public IModuleContainer get() throws LuaException {
-        if (turtle.getUpgrade(side) != TurtleUpgradeModule.this) throw new LuaException("The upgrade is gone");
+        var upgrade = turtle.isRemoved() ? null : turtle.getUpgrade(side);
+        if (upgrade == null || upgrade.getUpgrade() != TurtleUpgradeModule.this) throw new LuaException("The upgrade is gone");
         return container;
       }
 
       @Nonnull
       @Override
-      public IModuleContainer safeGet() throws LuaException {
-        return get();
+      public IModuleContainer safeGet() {
+        // This may be called from the computer thread, where we can't check the current upgrade.
+        return container;
       }
     };
 
@@ -110,7 +91,7 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
 			.addContext(ContextKeys.ORIGIN, new TurtleWorldLocation(turtle))
 			.addContext(ContextKeys.ORIGIN, turtle, Reference.id(turtle));
 
-		handler.getAdditionalContext(stack, access, factory);
+		handler.getAdditionalContext(getStack(), access, factory);
 
 		Tuple<List<RegisteredMethod<?>>, List<UnbakedContext<?>>> paired = registry.getMethodsPaired(factory.getBaked());
 		if (paired.getA().isEmpty()) return null;
@@ -122,12 +103,12 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
 
 	@Nonnull
 	@Override
-	public TurtleCommandResult useTool(@Nonnull ITurtleAccess turtle, @Nonnull TurtleSide side, @Nonnull TurtleVerb verb, @Nonnull Direction direction) {
+	public TurtleCommandResult useTool(@Nonnull ITurtleAccess turtle, @Nonnull TurtleSide side, @Nonnull MutableUpgradeHandle<ITurtleUpgrade> handle, @Nonnull TurtleVerb verb, @Nonnull Direction direction) {
 		return TurtleCommandResult.failure("Cannot use tool");
 	}
 
 	@Override
-	public void update(@Nonnull ITurtleAccess turtle, @Nonnull TurtleSide side) {
+	public void update(@Nonnull ITurtleAccess turtle, @Nonnull TurtleSide side, @Nonnull MutableUpgradeHandle<ITurtleUpgrade> handle) {
 		IPeripheral peripheral = turtle.getPeripheral(side);
 		if (peripheral instanceof MethodWrapperPeripheral) {
 			((MethodWrapperPeripheral) peripheral).getRunner().update();
@@ -138,13 +119,13 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
 		private AttachableWrapperPeripheral wrapper;
 
 		private final ITurtleAccess access;
-		private final TurtleSide side;
+		private final UpgradeModuleData data;
 		private final IWorldLocation location;
 		private final IModuleContainer container;
 
 		private TurtleModuleAccess(ITurtleAccess access, TurtleSide side, IModuleHandler handler) {
 			this.access = access;
-			this.side = side;
+			data = new UpgradeModuleData(() -> access.isRemoved() ? null : access.getUpgrade(side));
 			location = new TurtleWorldLocation(access);
 			container = new SingletonModuleContainer(handler.getModule());
 		}
@@ -170,7 +151,7 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
 		@Nonnull
 		@Override
 		public CompoundTag getData() {
-			return access.getUpgradeNBTData(side);
+			return data.get();
 		}
 
 		@Nonnull
@@ -181,7 +162,7 @@ public class TurtleUpgradeModule implements ITurtleUpgrade {
 
 		@Override
 		public void markDataDirty() {
-			access.updateUpgradeNBTData(side);
+			data.save();
 		}
 
 		@Override

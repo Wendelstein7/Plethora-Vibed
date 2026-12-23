@@ -1,7 +1,5 @@
 package io.sc3.plethora.gameplay.modules.glasses.objects.object2d
 
-import com.mojang.blaze3d.systems.RenderSystem
-import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClient
 import io.sc3.plethora.gameplay.modules.glasses.objects.ColourableObject
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.TEXT_2D
 import io.sc3.plethora.gameplay.modules.glasses.objects.Scalable
@@ -9,14 +7,6 @@ import io.sc3.plethora.gameplay.modules.glasses.objects.TextObject
 import io.sc3.plethora.util.ByteBufUtils
 import io.sc3.plethora.util.DirtyingProperty
 import io.sc3.plethora.util.Vec2d
-import net.fabricmc.api.EnvType
-import net.fabricmc.api.Environment
-import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.Font.DisplayMode
-import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.renderer.LightTexture
-import com.mojang.blaze3d.vertex.Tesselator
-import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.network.FriendlyByteBuf
 
 class Text2d(
@@ -27,10 +17,12 @@ class Text2d(
   override var scale by DirtyingProperty(1f)
 
   override var lineHeight: Short by DirtyingProperty(9)
-  override var dropShadow = false
+  override var dropShadow by DirtyingProperty(false)
   override var text by DirtyingProperty("") { _, new, _ -> lines = splitText(new) }
 
-  private var lines = EMPTY_LINES
+  /** The lines of the text, each split by tabs. */
+  var lines = EMPTY_LINES
+    private set
 
   override fun writeInitial(buf: FriendlyByteBuf) {
     super.writeInitial(buf)
@@ -51,50 +43,6 @@ class Text2d(
     lines = splitText(text)
   }
 
-  @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
-    // If the alpha channel doesn't match a 0xFC, then the font renderer
-    // will make it opaque. We also early exit here if we're transparent.
-    val alpha = colour and 0xFF
-    if (alpha == 0) return
-    if (alpha and 0xFC == 0) colour = colour or 0x4
-
-    setupFlat()
-
-    val textRenderer = Minecraft.getInstance().font
-
-    val matrices = ctx.pose()
-    matrices.pushPose()
-    matrices.translate(position.x, position.y, 0.0)
-    matrices.scale(scale, scale, 1f)
-
-    val buffer = Tesselator.getInstance().builder
-    val immediate = MultiBufferSource.immediate(buffer)
-    val matrix = matrices.last().pose()
-
-    var y = 0
-    for (fullLine in lines) {
-      var x = 0
-      for (tabSection in fullLine) {
-        // We use 0xRRGGBBAA, but the font renderer expects 0xAARRGGBB, so we rotate the bits
-        x = textRenderer.drawInBatch(
-          tabSection, x.toFloat(), y.toFloat(), Integer.rotateRight(colour, 8), dropShadow, matrix, immediate,
-          DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT
-        )
-
-        // Round the X coordinate to the next tab stop.
-        x = x / TAB_WIDTH * TAB_WIDTH + TAB_WIDTH
-      }
-
-      y += lineHeight.toInt()
-    }
-
-    immediate.endBatch()
-
-    RenderSystem.enableBlend()
-
-    matrices.popPose()
-  }
 
   companion object {
     /**
@@ -110,7 +58,7 @@ class Text2d(
      * A tab is 4 spaces and one space is 4 pixels wide -> 1 tab is 4*4 (16) pixels wide.
      * Used during rendering
      */
-    private const val TAB_WIDTH = 16
+    const val TAB_WIDTH = 16
 
     private val SPLIT_PATTERN = Regex("\r\n|\n|\r")
     private val TAB_PATTERN = Regex("\t")

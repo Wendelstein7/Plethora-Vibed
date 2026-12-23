@@ -15,11 +15,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.Tag
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionHand
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
+import net.minecraft.world.ContainerHelper
 import net.minecraft.world.Containers
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -38,7 +40,7 @@ class ManipulatorBlockEntity(
       field = value
     }
 
-  private val moduleData = mutableMapOf<ResourceLocation, CompoundTag>()
+  private val moduleData = mutableMapOf<Identifier, CompoundTag>()
   private var stacks = manipulatorType.defaultStacks()
   var stackHash = 0
     private set
@@ -63,7 +65,7 @@ class ManipulatorBlockEntity(
 
   fun getStack(slot: Int) = stacks[slot]
 
-  fun getModuleData(id: ResourceLocation): CompoundTag = moduleData[id]
+  fun getModuleData(id: Identifier): CompoundTag = moduleData[id]
     ?: CompoundTag().also { moduleData[id] = it }
 
   fun markModuleDataDirty() {
@@ -74,74 +76,48 @@ class ManipulatorBlockEntity(
     world.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL)
   }
 
-  override fun load(nbt: CompoundTag) {
-    super.load(nbt)
-    readDescription(nbt)
-  }
-
-  override fun saveAdditional(nbt: CompoundTag) {
-    super.saveAdditional(nbt)
-    writeDescription(nbt)
-  }
-
-  override fun writeDescription(nbt: CompoundTag) {
-    super.writeDescription(nbt)
+  override fun saveAdditional(output: ValueOutput) {
+    super.saveAdditional(output)
 
     // Manipulator type (Mark I, Mark II)
-    nbt.putInt("type", manipulatorType.ordinal)
+    output.putInt("type", manipulatorType.ordinal)
 
     // Serialise the owner of the manipulator, used for tracking who fired a laser etc.
-    PlayerHelpers.writeProfile(nbt, profile)
+    PlayerHelpers.writeProfile(output, profile)
 
     // Manipulator's stored modules
-    for (i in stacks.indices) {
-      val stack = stacks[i]
-      if (!stack.isEmpty) {
-        nbt.put("stack$i", stack.save(CompoundTag()))
-      } else {
-        nbt.remove("stack$i")
-      }
-    }
+    ContainerHelper.saveAllItems(output, stacks)
 
     // Any additional data stored by the modules in the manipulator
-    if (moduleData.isEmpty()) {
-      nbt.remove("data")
-    } else {
-      val data = CompoundTag()
-      for ((key, value) in moduleData) {
-        data.put(key.toString(), value)
-      }
+    val data = CompoundTag()
+    for ((key, value) in moduleData) {
+      if (!value.isEmpty) data.put(key.toString(), value.copy())
     }
+    if (!data.isEmpty) output.store("data", CompoundTag.CODEC, data)
   }
 
-  override fun readDescription(nbt: CompoundTag) {
-    super.readDescription(nbt)
+  override fun loadAdditional(input: ValueInput) {
+    super.loadAdditional(input)
 
-    if (nbt.contains("type", Tag.TAG_INT.toInt())) {
-      val meta = nbt.getInt("type")
-      manipulatorType = ManipulatorType.entries[meta and 1]
-    }
+    input.getInt("type").ifPresent { manipulatorType = ManipulatorType.entries[it and 1] }
 
-    profile = PlayerHelpers.readProfile(nbt)
-    for (i in stacks.indices) {
-      stacks[i] = if (nbt.contains("stack$i")) {
-        ItemStack.of(nbt.getCompound("stack$i"))
-      } else {
-        ItemStack.EMPTY
-      }
-    }
+    profile = PlayerHelpers.readProfile(input)
 
+    stacks.clear()
+    ContainerHelper.loadAllItems(input, stacks)
     stackHash = Helpers.hashStacks(stacks)
 
-    val data = nbt.getCompound("data")
-    for (key in data.allKeys) {
-      moduleData[ResourceLocation(key)] = data.getCompound(key)
+    moduleData.clear()
+    input.read("data", CompoundTag.CODEC).ifPresent { data ->
+      for (key in data.keySet()) {
+        moduleData[Identifier.parse(key)] = data.getCompoundOrEmpty(key)
+      }
     }
   }
 
   override fun onUse(player: Player, hand: InteractionHand, hit: BlockHitResult): InteractionResult {
     if (!player.mayBuild()) return InteractionResult.PASS
-    if (player.commandSenderWorld.isClientSide) return InteractionResult.SUCCESS
+    if (player.level().isClientSide()) return InteractionResult.SUCCESS
     
     val world = level ?: return InteractionResult.SUCCESS
     val blockPos = getBlockPos()
@@ -158,7 +134,7 @@ class ManipulatorBlockEntity(
           // Remove a module from the manipulator
           if (!player.isCreative) {
             val offset = Vec3.atLowerCornerOf(worldPosition)
-              .add(Vec3(facing.opposite.step()).scale(OFFSET))
+              .add(facing.opposite.unitVec3.scale(OFFSET))
             Containers.dropItemStack(world, offset.x, offset.y, offset.z, stack)
           }
           
@@ -195,7 +171,7 @@ class ManipulatorBlockEntity(
 
   override fun broken() {
     super.broken()
-    Containers.dropContents(level, worldPosition, stacks) // Will already filter out empty ItemStacks in spawn check
+    level?.let { Containers.dropContents(it, worldPosition, stacks) } // Will already filter out empty ItemStacks in spawn check
     stacks.clear()
     stackHash = 0
   }

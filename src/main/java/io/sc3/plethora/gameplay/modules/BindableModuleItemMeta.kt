@@ -8,7 +8,7 @@ object BindableModuleItemMeta : ItemStackMetaProvider<BindableModuleItem>(Bindab
     ModuleContextHelpers.getProfile(stack)?.let {
       mapOf(
         "bound" to mapOf(
-          "id"   to it.id?.toString(),
+          "id"   to it.id.toString(),
           "name" to it.name,
         )
       )

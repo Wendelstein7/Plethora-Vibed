@@ -1,0 +1,20 @@
+package io.sc3.plethora.gameplay.data
+
+import io.sc3.plethora.gameplay.registry.Registration
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider
+import net.minecraft.core.HolderLookup
+import net.minecraft.core.registries.Registries
+import net.minecraft.tags.DamageTypeTags
+import net.minecraft.world.damagesource.DamageType
+import java.util.concurrent.CompletableFuture
+
+class DamageTypeTagProvider(
+  out: FabricPackOutput,
+  future: CompletableFuture<HolderLookup.Provider>
+) : FabricTagsProvider<DamageType>(out, Registries.DAMAGE_TYPE, future) {
+  override fun addTags(registries: HolderLookup.Provider) {
+    builder(DamageTypeTags.IS_PROJECTILE).add(Registration.ModDamageSources.LASER)
+    builder(DamageTypeTags.IS_FIRE).add(Registration.ModDamageSources.LASER)
+  }
+}

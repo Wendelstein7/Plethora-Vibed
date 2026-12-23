@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": "minecraft:ender_pearl",
+    "I": "#c:ingots/iron",
+    "R": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "  R",
+    "IIR",
+    "IEI"
+  ],
+  "result": {
+    "id": "plethora:neural_connector"
+  }
+}

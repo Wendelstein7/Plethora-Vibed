@@ -6,20 +6,11 @@ import io.sc3.plethora.api.method.BasicMethod
 import io.sc3.plethora.api.method.FutureMethodResult
 import io.sc3.plethora.api.method.IUnbakedContext
 import io.sc3.plethora.core.ContextHelpers.safeFromTarget
-import io.sc3.plethora.gameplay.modules.glasses.canvas.CanvasClient
 import io.sc3.plethora.gameplay.modules.glasses.objects.ColourableObject
 import io.sc3.plethora.gameplay.modules.glasses.objects.ObjectRegistry.RECTANGLE_2D
 import io.sc3.plethora.util.ByteBufUtils
 import io.sc3.plethora.util.DirtyingProperty
 import io.sc3.plethora.util.Vec2d
-import net.fabricmc.api.EnvType
-import net.fabricmc.api.Environment
-import net.minecraft.client.gui.GuiGraphics
-import com.mojang.blaze3d.vertex.BufferUploader
-import com.mojang.blaze3d.vertex.Tesselator
-import net.minecraft.client.renderer.MultiBufferSource
-import com.mojang.blaze3d.vertex.VertexFormat
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import net.minecraft.network.FriendlyByteBuf
 
 class Rectangle2d(
@@ -55,24 +46,6 @@ class Rectangle2d(
     height = buf.readDouble()
   }
 
-  @Environment(EnvType.CLIENT)
-  override fun draw(canvas: CanvasClient, ctx: GuiGraphics, consumers: MultiBufferSource?) {
-    setupFlat()
-
-    val minX = position.x().toFloat(); val minY = position.y().toFloat()
-    val maxX = (minX + width).toFloat(); val maxY = (minY + height).toFloat()
-
-    val matrices = ctx.pose()
-    val buffer = Tesselator.getInstance().builder
-    val matrix = matrices.last().pose()
-
-    buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR)
-    buffer.vertex(matrix, minX, minY, 0.0f).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, minX, maxY, 0.0f).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, maxY, 0.0f).color(red, green, blue, alpha).endVertex()
-    buffer.vertex(matrix, maxX, minY, 0.0f).color(red, green, blue, alpha).endVertex()
-    BufferUploader.drawWithShader(buffer.end())
-  }
 
   companion object {
     val GET_SIZE = BasicMethod.of(

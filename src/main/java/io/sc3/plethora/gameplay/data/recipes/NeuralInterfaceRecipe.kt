@@ -1,60 +1,62 @@
 package io.sc3.plethora.gameplay.data.recipes
 
-import com.google.gson.JsonObject
-import dan200.computercraft.shared.computer.items.IComputerItem
-import dan200.computercraft.shared.computer.recipe.ComputerConvertRecipe
+import dan200.computercraft.shared.ModRegistry.DataComponents.COMPUTER_ID
+import dan200.computercraft.shared.ModRegistry.DataComponents.STORAGE_CAPACITY
+import dan200.computercraft.shared.pocket.core.PocketSide
 import dan200.computercraft.shared.pocket.items.PocketComputerItem
+import dan200.computercraft.shared.recipe.CustomShapedRecipe
 import dan200.computercraft.shared.recipe.ShapedRecipeSpec
-import io.sc3.plethora.gameplay.neural.NeuralComputerHandler
 import io.sc3.plethora.gameplay.neural.NeuralHelpers
-import io.sc3.plethora.gameplay.neural.NeuralInterfaceInventory
-import net.minecraft.world.ContainerHelper
+import io.sc3.plethora.gameplay.registry.ModDataComponents.NEURAL_INVENTORY
+import io.sc3.plethora.util.ServerRegistries
+import net.minecraft.core.NonNullList
+import net.minecraft.core.component.DataComponentType
+import net.minecraft.core.component.DataComponents.CUSTOM_NAME
 import net.minecraft.world.item.ItemStack
-import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.world.item.component.ItemContainerContents
+import net.minecraft.world.item.crafting.CraftingInput
 import net.minecraft.world.item.crafting.RecipeSerializer
-import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 
-class NeuralInterfaceRecipe(
-  id: ResourceLocation,
-  recipe: ShapedRecipeSpec
-) : ComputerConvertRecipe(id, recipe) {
-  private val output = recipe.result.item
-
-  override fun convert(item: IComputerItem, old: ItemStack): ItemStack {
-    val result = ItemStack(output)
-    val id = item.getComputerID(old)
-    val label = item.getLabel(old)
+/** Converts a pocket computer to a neural interface, preserving its ID, label and upgrades. */
+class NeuralInterfaceRecipe(recipe: ShapedRecipeSpec) : CustomShapedRecipe(recipe) {
+  override fun assemble(input: CraftingInput): ItemStack {
+    val result = super.assemble(input)
+    val old = input.items().firstOrNull { it.item is PocketComputerItem } ?: return result
 
     // Copy across key properties
-    val nbt = result.orCreateTag
-    if (!label.isNullOrEmpty()) result.setHoverName(Component.nullToEmpty(label))
-    if (id >= 0) nbt.putInt(NeuralComputerHandler.COMPUTER_ID, id)
+    copy(COMPUTER_ID.get(), old, result)
+    copy(STORAGE_CAPACITY.get(), old, result)
+    copy(CUSTOM_NAME, old, result)
 
     // Forge/1.12.2 Plethora does not check if the source pocket computer has an upgrade, but I feel like it would kinda
     // suck to lose your pocket's ender modem when upgrading it to a neural interface, so let's grab that too.
-    val upgrade = PocketComputerItem.getUpgrade(old)
-    if (upgrade != null) {
-      // Check if the neural will actually accept the item before trying to add it. Add to the BACK slot (2)
-      val upgradeStack = upgrade.craftingItem
-      if (NeuralHelpers.isItemValid(NeuralHelpers.BACK, upgradeStack)) {
-        val neuralInv = NeuralInterfaceInventory(result)
-        neuralInv.setItem(NeuralHelpers.BACK, upgradeStack)
-
-        // Write the new inventory to our output's NBT
-        ContainerHelper.saveAllItems(nbt, neuralInv.ownStacks)
-      }
-    }
+    val inventory = NonNullList.withSize(NeuralHelpers.INV_SIZE, ItemStack.EMPTY)
+    addUpgrade(inventory, NeuralHelpers.BACK, old, PocketSide.BACK)
+    addUpgrade(inventory, TOP, old, PocketSide.TOP)
+    if (inventory.any { !it.isEmpty }) result.set(NEURAL_INVENTORY, ItemContainerContents.fromItems(inventory))
 
     return result
   }
 
-  override fun getSerializer() = Serializer
+  private fun addUpgrade(inventory: NonNullList<ItemStack>, slot: Int, pocket: ItemStack, side: PocketSide) {
+    val stack = PocketComputerItem.getUpgradeWithData(pocket, side)?.item?.create() ?: return
+    // Check if the neural will actually accept the item before trying to add it.
+    if (NeuralHelpers.isItemValid(ServerRegistries.get(), slot, stack)) inventory[slot] = stack
+  }
 
-  object Serializer : RecipeSerializer<NeuralInterfaceRecipe> {
-    private fun make(id: ResourceLocation, spec: ShapedRecipeSpec) = NeuralInterfaceRecipe(id, spec)
-    override fun fromJson(id: ResourceLocation, json: JsonObject) = make(id, ShapedRecipeSpec.fromJson(json))
-    override fun fromNetwork(id: ResourceLocation, buf: FriendlyByteBuf) = make(id, ShapedRecipeSpec.fromNetwork(buf))
-    override fun toNetwork(buf: FriendlyByteBuf, recipe: NeuralInterfaceRecipe) = recipe.toSpec().toNetwork(buf)
+  private fun <T : Any> copy(type: DataComponentType<T>, from: ItemStack, to: ItemStack) {
+    from.get(type)?.let { to.set(type, it) }
+  }
+
+  override fun getSerializer0() = SERIALIZER
+
+  companion object {
+    /** The slot for the peripheral on the top of the neural interface. */
+    private const val TOP = 1
+
+    val SERIALIZER: RecipeSerializer<NeuralInterfaceRecipe> = RecipeSerializer(
+      ShapedRecipeSpec.CODEC.xmap(::NeuralInterfaceRecipe, NeuralInterfaceRecipe::toSpec),
+      ShapedRecipeSpec.STREAM_CODEC.map(::NeuralInterfaceRecipe, NeuralInterfaceRecipe::toSpec)
+    )
   }
 }

@@ -3,7 +3,7 @@ package io.sc3.plethora.api.method;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.ILuaContext;
 import dan200.computercraft.api.lua.LuaException;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import io.sc3.plethora.api.module.ModuleContainerMethod;
 import io.sc3.plethora.api.module.SubtargetedModuleMethod;
 
@@ -106,7 +106,7 @@ public interface IMethod<T> {
 	 * @return The modules that this method requires
 	 */
 	@Nonnull
-	default Collection<ResourceLocation> getModules() {
+	default Collection<Identifier> getModules() {
 		return Collections.emptySet();
 	}
 

@@ -8,7 +8,7 @@ import io.sc3.plethora.api.method.IMethodCollection
 import io.sc3.plethora.api.method.IUnbakedContext
 import io.sc3.plethora.api.module.BasicModuleContainer
 import io.sc3.plethora.api.module.IModuleContainer
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 
 object CoreMethods {
   val LIST_MODULES = BasicMethod.of(
@@ -29,7 +29,7 @@ object CoreMethods {
   private fun hasModule(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
     val container = unbaked.bake().target
     val module = args.getString(0)
-    return FutureMethodResult.result(container.hasModule(ResourceLocation(module)))
+    return FutureMethodResult.result(container.hasModule(Identifier.parse(module)))
   }
 
   val FILTER_MODULES = BasicMethod.of(
@@ -39,10 +39,10 @@ object CoreMethods {
   private fun filterModules(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult? {
     val context = unbaked.bake()
     val oldModules = context.target.modules
-    val newModules = mutableSetOf<ResourceLocation>()
+    val newModules = mutableSetOf<Identifier>()
 
     for (i in 0 until args.count()) {
-      val module = ResourceLocation(args.getString(i))
+      val module = Identifier.parse(args.getString(i))
       if (oldModules.contains(module)) newModules.add(module)
     }
 

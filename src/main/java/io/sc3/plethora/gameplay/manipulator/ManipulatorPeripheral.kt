@@ -19,7 +19,7 @@ import io.sc3.plethora.gameplay.modules.ModulePeripheral
 import net.minecraft.world.item.ItemStack
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.MinecraftServer
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.core.Direction
 
 object ManipulatorPeripheral {
@@ -31,7 +31,7 @@ object ManipulatorPeripheral {
     val stackHash = manipulator.stackHash
     val stacks = arrayOfNulls<ItemStack>(size)
 
-    val modules = mutableSetOf<ResourceLocation>()
+    val modules = mutableSetOf<Identifier>()
     val moduleHandlers = mutableSetOf<Pair<IModuleHandler, ItemStack>>()
 
     for (i in 0 until size) {
@@ -50,7 +50,7 @@ object ManipulatorPeripheral {
     }
 
     val container = BasicModuleContainer(modules)
-    val accessMap = mutableMapOf<ResourceLocation, ManipulatorAccess>()
+    val accessMap = mutableMapOf<Identifier, ManipulatorAccess>()
 
     val containerRef = object : ConstantReference<IModuleContainer> {
       override fun get(): IModuleContainer {
@@ -111,7 +111,7 @@ object ManipulatorPeripheral {
   ) : IModuleAccess {
     var wrapper: AttachableWrapperPeripheral? = null
     private val location: IWorldLocation
-    private val module: ResourceLocation
+    private val module: Identifier
 
     init {
       location = WorldLocation(manipulator.level!!, manipulator.blockPos)

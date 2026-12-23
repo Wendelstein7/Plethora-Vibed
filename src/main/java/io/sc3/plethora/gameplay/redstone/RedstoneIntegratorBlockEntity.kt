@@ -6,7 +6,7 @@ import io.sc3.plethora.Plethora.log
 import io.sc3.plethora.gameplay.BaseBlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.RedStoneWireBlock
+import net.minecraft.world.level.block.RedstoneWireBlock
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -34,7 +34,7 @@ class RedstoneIntegratorBlockEntity(
 
   fun updateInput() {
     val world = level ?: return
-    if (world.isClientSide || isRemoved || !world.hasChunkAt(worldPosition)) return
+    if (world.isClientSide() || isRemoved || !world.hasChunkAt(worldPosition)) return
 
     var changed = false
     Direction.entries.forEach { dir ->
@@ -60,7 +60,7 @@ class RedstoneIntegratorBlockEntity(
 
   fun updateOnce() {
     val world = level ?: return
-    if (world.isClientSide || isRemoved || !world.hasChunkAt(worldPosition)) return
+    if (world.isClientSide() || isRemoved || !world.hasChunkAt(worldPosition)) return
 
     if (outputDirty) {
       for (dir in Direction.entries) {
@@ -129,7 +129,7 @@ class RedstoneIntegratorBlockEntity(
 
       val neighbour = world.getBlockState(pos)
       return if (neighbour.block === Blocks.REDSTONE_WIRE) {
-        max(power, neighbour.getValue(RedStoneWireBlock.POWER))
+        max(power, neighbour.getValue(RedstoneWireBlock.POWER))
       } else {
         power
       }
@@ -146,8 +146,8 @@ class RedstoneIntegratorBlockEntity(
     private fun propagateRedstoneOutput(world: Level, pos: BlockPos, side: Direction) {
       val block = world.getBlockState(pos)
       val neighbourPos = pos.relative(side)
-      world.neighborChanged(neighbourPos, block.block, pos)
-      world.updateNeighborsAtExceptFromFacing(neighbourPos, block.block, side.opposite)
+      world.neighborChanged(neighbourPos, block.block, null)
+      world.updateNeighborsAtExceptFromFacing(neighbourPos, block.block, side.opposite, null)
     }
   }
 }

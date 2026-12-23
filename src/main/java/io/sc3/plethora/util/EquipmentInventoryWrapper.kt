@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.Container
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStack.EMPTY
-import net.minecraft.world.item.ItemStack.isSameItemSameTags
+import net.minecraft.world.item.ItemStack.isSameItemSameComponents
 
 class EquipmentInventoryWrapper(
   private val entityReference: IReference<LivingEntity>
@@ -61,10 +61,10 @@ class EquipmentInventoryWrapper(
     val slotType = VALUES[slot]
 
     // Verify the specified item stack is valid for the armor slot
-    if (!stack.isEmpty && slotType.type == EquipmentSlot.Type.ARMOR) {
-      val preferredSlot = LivingEntity.getEquipmentSlotForItem(stack)
+    if (!stack.isEmpty && slotType.type == EquipmentSlot.Type.HUMANOID_ARMOR) {
+      val preferredSlot = entity.getEquipmentSlotForItem(stack)
       return slotType == preferredSlot
-        && (entity.getItemBySlot(preferredSlot).isEmpty || isSameItemSameTags(entity.getItemBySlot(slotType), stack))
+        && (entity.getItemBySlot(preferredSlot).isEmpty || isSameItemSameComponents(entity.getItemBySlot(slotType), stack))
     }
 
     return true
@@ -79,16 +79,19 @@ class EquipmentInventoryWrapper(
   }
 
   private fun onContentsChanged(slot: Int) {
-    (entity as? Mob)?.setDropChance(VALUES[slot], 1.1f)
+    (entity as? Mob)?.setGuaranteedDrop(VALUES[slot])
       ?: (entity as? Player)?.inventory?.setChanged()
   }
 
   companion object {
-    private val VALUES = EquipmentSlot.entries
+    // The slots every entity has. This excludes those which only animals have, such as for saddles.
+    private val VALUES = EquipmentSlot.entries.filter {
+      it.type == EquipmentSlot.Type.HAND || it.type == EquipmentSlot.Type.HUMANOID_ARMOR
+    }
     private val SLOTS = VALUES.size
 
     private fun validateSlotIndex(slot: Int) {
-      require(slot in 0..SLOTS) { "Slot $slot not in valid range - [0, $SLOTS]" }
+      require(slot in 0 until SLOTS) { "Slot $slot not in valid range - [0, $SLOTS)" }
     }
   }
 }

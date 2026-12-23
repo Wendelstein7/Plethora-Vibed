@@ -1,7 +1,7 @@
 package io.sc3.plethora.core;
 
 import dan200.computercraft.api.peripheral.IComputerAccess;
-import net.minecraft.util.Tuple;
+import io.sc3.plethora.util.Tuple;
 import io.sc3.plethora.api.method.IAttachable;
 import io.sc3.plethora.core.executor.TaskRunner;
 

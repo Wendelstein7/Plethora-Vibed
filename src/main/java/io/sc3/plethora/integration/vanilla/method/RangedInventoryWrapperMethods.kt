@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE
 import net.minecraft.world.item.ItemStack
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.item.UseAnim
+import net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.core.Direction
 import net.minecraft.world.phys.Vec3
 import java.util.concurrent.Callable
@@ -35,7 +35,7 @@ object RangedInventoryWrapperMethods {
       if (stack.isEmpty) return@Callable result(false)
 
       val action = stack.useAnimation
-      if (action != UseAnim.EAT && action != UseAnim.DRINK) {
+      if (action != ItemUseAnimation.EAT && action != ItemUseAnimation.DRINK) {
         return@Callable result(false)
       }
 
@@ -82,7 +82,7 @@ object RangedInventoryWrapperMethods {
 
     val world = location.world
     var pos = location.loc
-    dir?.let { pos = pos.add(Vec3(it.step()).scale(0.75)) }
+    dir?.let { pos = pos.add(it.unitVec3.scale(0.75)) }
 
     val entity = ItemEntity(world, pos.x, pos.y, pos.z, stack.copy())
     entity.deltaMovement = Vec3.ZERO

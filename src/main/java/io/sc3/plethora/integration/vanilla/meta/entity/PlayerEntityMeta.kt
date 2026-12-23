@@ -12,7 +12,7 @@ object PlayerEntityMeta : BasicMetaProvider<Player>() {
         "saturation" to h.saturationLevel,
         "hungry"     to h.needsFood()
       ),
-      "heldItemSlot" to target.inventory.selected
+      "heldItemSlot" to target.inventory.selectedSlot
     )
   }
 }

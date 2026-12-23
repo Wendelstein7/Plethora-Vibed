@@ -3,14 +3,13 @@ package io.sc3.plethora.gameplay.modules.keyboard
 import dan200.computercraft.shared.computer.blocks.AbstractComputerBlockEntity
 import dan200.computercraft.shared.network.container.ComputerContainerData
 import dan200.computercraft.shared.platform.PlatformHelper
-import io.sc3.library.ext.event
+import io.sc3.plethora.util.ext.event
 import io.sc3.plethora.api.method.IAttachable
 import io.sc3.plethora.api.method.IContextBuilder
 import io.sc3.plethora.api.module.IModuleAccess
 import io.sc3.plethora.gameplay.modules.ModuleItem
 import io.sc3.plethora.gameplay.registry.PlethoraModules
 import io.sc3.plethora.mixin.computercraft.AbstractComputerBlockEntityAccessor
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
@@ -20,8 +19,7 @@ import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionResult.CONSUME
 import net.minecraft.world.InteractionResult.PASS
 import net.minecraft.world.InteractionHand
-import net.minecraft.resources.ResourceLocation
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.resources.Identifier
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.Vec3
@@ -31,10 +29,10 @@ import kotlin.math.max
 private const val REACH_RANGE = 32.0
 
 class KeyboardModuleItem(settings: Properties) : ModuleItem("keyboard", settings) {
-  override fun getModule(): ResourceLocation = PlethoraModules.KEYBOARD_M
+  override fun getModule(): Identifier = PlethoraModules.KEYBOARD_M
 
   override fun useOn(ctx: UseOnContext): InteractionResult {
-    if (ctx.level.isClientSide) return CONSUME
+    if (ctx.level.isClientSide()) return CONSUME
 
     val world = ctx.level as? ServerLevel ?: return CONSUME
     val player = ctx.player as? ServerPlayer ?: return CONSUME
@@ -42,10 +40,9 @@ class KeyboardModuleItem(settings: Properties) : ModuleItem("keyboard", settings
     return useOnComputer(world, player, ctx.clickedPos, ctx.hand)
   }
 
-  override fun use(world: Level, player: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
-    val stack = player.getItemInHand(hand)
-    if (world.isClientSide) return InteractionResultHolder(PASS, stack)
-    return InteractionResultHolder(useInAir(world, player, hand), stack)
+  override fun use(world: Level, player: Player, hand: InteractionHand): InteractionResult {
+    if (world.isClientSide()) return PASS
+    return useInAir(world, player, hand)
   }
 
   private fun useInAir(world: Level, player: Player, hand: InteractionHand): InteractionResult {
@@ -125,11 +122,11 @@ class KeyboardModuleItem(settings: Properties) : ModuleItem("keyboard", settings
       }
 
       val lockCode = (blockEntity as AbstractComputerBlockEntityAccessor).lockCode
-      val range = max(maxRange, PlatformHelper.get().getReachDistance(player))
+      val range = max(maxRange, player.blockInteractionRange())
 
-      return RandomizableContainerBlockEntity.canUnlock(player, lockCode, blockEntity.displayName)
+      return lockCode.canUnlock(player)
         && player.isAlive
-        && player.commandSenderWorld == blockEntity.level
+        && player.level() == blockEntity.level
         && player.distanceToSqr(Vec3.atCenterOf(blockEntity.blockPos)) <= range * range
     }
   }

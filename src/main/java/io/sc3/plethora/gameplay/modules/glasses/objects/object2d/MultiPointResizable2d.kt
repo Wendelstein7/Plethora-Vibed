@@ -24,6 +24,7 @@ interface MultiPointResizable2d : MultiPoint2d {
       if (i >= args.count() - optArgCount && arg is Number) {
         break
       } else {
+        if (i >= MAX_SIZE) throw LuaException("Too many vertices")
         addPoint(i, args.getVec2dTable(i))
       }
       i++
@@ -56,7 +57,7 @@ interface MultiPointResizable2d : MultiPoint2d {
     )
     private fun insertPoint(unbaked: IUnbakedContext<MultiPointResizable2d>, args: IArguments): FutureMethodResult {
       val obj = safeFromTarget(unbaked)
-      if (obj.vertices > MAX_SIZE) throw LuaException("Too many vertices")
+      if (obj.vertices >= MAX_SIZE) throw LuaException("Too many vertices")
 
       val idx: Int
       val pos: Vec2d
@@ -64,8 +65,9 @@ interface MultiPointResizable2d : MultiPoint2d {
         idx = args.assertIntBetween(0, 1, obj.vertices, "Index out of range (%s)")
         pos = args.getVec2d(1)
       } else {
-        idx = obj.vertices
-        pos = args.getVec2d(2)
+        // Add it after the last vertex
+        idx = obj.vertices + 1
+        pos = args.getVec2d(0)
       }
 
       obj.addPoint(idx - 1, pos)

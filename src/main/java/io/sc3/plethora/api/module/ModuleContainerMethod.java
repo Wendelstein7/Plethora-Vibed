@@ -1,7 +1,7 @@
 package io.sc3.plethora.api.module;
 
 import com.google.common.base.Preconditions;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import io.sc3.plethora.api.method.BasicMethod;
 import io.sc3.plethora.api.method.IPartialContext;
 
@@ -13,9 +13,9 @@ import java.util.Set;
  * A method that requires a module to execute.
  */
 public abstract class ModuleContainerMethod extends BasicMethod<IModuleContainer> {
-	private final Set<ResourceLocation> modules;
+	private final Set<Identifier> modules;
 
-	public ModuleContainerMethod(String name, Set<ResourceLocation> modules, int priority, String doc) {
+	public ModuleContainerMethod(String name, Set<Identifier> modules, int priority, String doc) {
 		super(name, priority, doc);
 		Preconditions.checkArgument(!modules.isEmpty(), "modules must be non-empty");
 		this.modules = modules;
@@ -26,7 +26,7 @@ public abstract class ModuleContainerMethod extends BasicMethod<IModuleContainer
 		if (!super.canApply(context)) return false;
 
 		IModuleContainer container = context.getTarget();
-		for (ResourceLocation module : modules) {
+		for (Identifier module : modules) {
 			if (!container.hasModule(module)) return false;
 		}
 
@@ -35,7 +35,7 @@ public abstract class ModuleContainerMethod extends BasicMethod<IModuleContainer
 
 	@Nonnull
 	@Override
-	public Collection<ResourceLocation> getModules() {
+	public Collection<Identifier> getModules() {
 		return modules;
 	}
 }

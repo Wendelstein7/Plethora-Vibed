@@ -2,7 +2,7 @@ package io.sc3.plethora.core;
 
 import dan200.computercraft.api.lua.LuaException;
 import joptsimple.internal.Strings;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import io.sc3.plethora.api.method.ContextKeys;
 import io.sc3.plethora.api.method.IMethod;
 import io.sc3.plethora.api.method.IPartialContext;
@@ -63,7 +63,7 @@ public final class ContextHelpers {
             U val = ctx.getContext(ContextKeys.ORIGIN, cls);
             if (val != null) return val;
 
-            for (ResourceLocation name : ctx.getModules().getModules()) {
+            for (Identifier name : ctx.getModules().getModules()) {
                 val = ctx.getContext(name, cls);
                 if (val != null) return val;
             }
@@ -127,8 +127,8 @@ public final class ContextHelpers {
      * @param keys The context key to extract from. When blank, the whole context will be searched.
      */
     @Nullable
-    public static <T, U> U fromContext(IPartialContext<T> ctx, Class<U> cls, ResourceLocation... keys) {
-        return fromContext(ctx, cls, Arrays.stream(keys).map(ResourceLocation::toString).toArray(String[]::new));
+    public static <T, U> U fromContext(IPartialContext<T> ctx, Class<U> cls, Identifier... keys) {
+        return fromContext(ctx, cls, Arrays.stream(keys).map(Identifier::toString).toArray(String[]::new));
     }
 
     /**

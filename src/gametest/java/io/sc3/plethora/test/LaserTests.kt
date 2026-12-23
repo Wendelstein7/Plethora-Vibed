@@ -1,0 +1,106 @@
+package io.sc3.plethora.test
+
+import dan200.computercraft.shared.ModRegistry
+import io.sc3.plethora.gameplay.registry.Registration.ModBlocks
+import io.sc3.plethora.gameplay.registry.Registration.ModItems
+import net.fabricmc.fabric.api.gametest.v1.GameTest
+import net.minecraft.core.BlockPos
+import net.minecraft.core.component.DataComponents
+import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.network.chat.Component
+import net.minecraft.world.entity.EntityTypes
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity
+import net.minecraft.world.effect.MobEffects
+
+class LaserTests {
+  private fun GameTestHelper.fire(potency: Double = 5.0): ScriptState {
+    placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_1, ModItems.LASER_MODULE)
+    return placeComputer(COMPUTER, """peripheral.find("manipulator").fire(0, 0, $potency)""")
+  }
+
+  private fun GameTestHelper.breaks(block: Block, drop: ItemStack, count: Int = 1) {
+    setBlock(TARGET, block)
+    succeedAfter(fire()) {
+      assertBlockPresent(Blocks.AIR, TARGET)
+      assertItemEntityCountIs(drop.item, TARGET, 4.0, count)
+    }
+  }
+
+  @GameTest(maxTicks = 200)
+  fun breaksStone(helper: GameTestHelper) = helper.breaks(Blocks.STONE, ItemStack(Items.COBBLESTONE))
+
+  /** Computers should drop exactly one item. */
+  @GameTest(maxTicks = 200)
+  fun breaksComputer(helper: GameTestHelper) =
+    helper.breaks(ModRegistry.Blocks.COMPUTER_NORMAL.get(), ItemStack(ModRegistry.Items.COMPUTER_NORMAL.get()))
+
+  @GameTest(maxTicks = 200)
+  fun breaksTurtle(helper: GameTestHelper) =
+    helper.breaks(ModRegistry.Blocks.TURTLE_NORMAL.get(), ItemStack(ModRegistry.Items.TURTLE_NORMAL.get()))
+
+  @GameTest(maxTicks = 200)
+  fun breaksShulkerBox(helper: GameTestHelper) = with(helper) {
+    setBlock(TARGET, Blocks.SHULKER_BOX)
+    getBlockEntity(TARGET, ShulkerBoxBlockEntity::class.java).setItem(0, ItemStack(Items.DIAMOND, 3))
+    succeedAfter(fire()) {
+      assertBlockPresent(Blocks.AIR, TARGET)
+      assertItemEntityCountIs(Items.SHULKER_BOX, TARGET, 4.0, 1)
+      assertItemEntityNotPresent(Items.DIAMOND, TARGET, 4.0)
+    }
+  }
+
+  @GameTest(maxTicks = 200)
+  fun ignitesTnt(helper: GameTestHelper) = with(helper) {
+    setBlock(TARGET, Blocks.TNT)
+    val script = fire()
+    succeedWhen {
+      check(script.finished, "Not fired")
+      assertBlockPresent(Blocks.AIR, TARGET)
+      assertEntityPresent(EntityTypes.TNT)
+      killAllEntities()
+    }
+  }
+
+  @GameTest(maxTicks = 200)
+  fun doesNotBreakBedrock(helper: GameTestHelper) = with(helper) {
+    setBlock(TARGET, Blocks.BEDROCK)
+    val script = fire()
+    runAfterDelay(100) {
+      check(script.finished, "Not fired")
+      assertBlockPresent(Blocks.BEDROCK, TARGET)
+      succeed()
+    }
+  }
+
+  @GameTest(maxTicks = 200)
+  fun damagesEntities(helper: GameTestHelper) = with(helper) {
+    val cow = spawnWithNoFreeWill(EntityTypes.COW, TARGET)
+    succeedAfter(fire(1.0)) {
+      check(cow.health < cow.maxHealth, "Cow is not damaged")
+      check(cow.isAlive, "Cow is dead")
+      checkEquals("laser", cow.lastDamageSource?.msgId?.substringAfterLast('.'), "Damage type")
+      checkEquals(OWNER.name, cow.lastDamageSource?.entity?.name?.string, "Attacker")
+    }
+  }
+
+  @GameTest(maxTicks = 200)
+  fun healsBlazes(helper: GameTestHelper) = with(helper) {
+    val blaze = spawnWithNoFreeWill(EntityTypes.BLAZE, TARGET)
+    blaze.isNoGravity = true
+    blaze.health = 5f
+    succeedAfter(fire(2.0)) {
+      check(blaze.health > 5f, "Blaze is not healed")
+      check(blaze.hasEffect(MobEffects.STRENGTH), "Blaze is not stronger")
+    }
+  }
+
+  companion object {
+    private val MANIPULATOR = BlockPos(2, 1, 1)
+    private val COMPUTER = BlockPos(1, 1, 1)
+    private val TARGET = BlockPos(2, 1, 6)
+  }
+}

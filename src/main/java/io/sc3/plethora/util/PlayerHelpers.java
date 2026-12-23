@@ -4,17 +4,18 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import io.sc3.plethora.api.IPlayerOwnable;
+import io.sc3.plethora.gameplay.modules.BoundPlayer;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.UUID;
 
 public class PlayerHelpers {
     @Nullable
@@ -28,30 +29,14 @@ public class PlayerHelpers {
         }
     }
 
+    /** Read a profile written by {@link #writeProfile}. Only the player's ID and name are saved. */
     @Nullable
-    public static GameProfile readProfile(@Nonnull CompoundTag nbt) {
-        if (!nbt.contains("owner", CompoundTag.TAG_COMPOUND)) {
-            return null;
-        }
-
-        CompoundTag owner = nbt.getCompound("owner");
-        return new GameProfile(
-            new UUID(owner.getLong("id_upper"), owner.getLong("id_lower")),
-            owner.getString("name")
-        );
+    public static GameProfile readProfile(@Nonnull ValueInput input) {
+        return input.read("owner", BoundPlayer.CODEC).map(BoundPlayer::toProfile).orElse(null);
     }
 
-    public static void writeProfile(@Nonnull CompoundTag nbt, @Nullable GameProfile profile) {
-        if (profile == null) {
-            nbt.remove("owner");
-        } else {
-            CompoundTag owner = new CompoundTag();
-            nbt.put("owner", owner);
-
-            owner.putLong("id_upper", profile.getId().getMostSignificantBits());
-            owner.putLong("id_lower", profile.getId().getLeastSignificantBits());
-            owner.putString("name", profile.getName());
-        }
+    public static void writeProfile(@Nonnull ValueOutput output, @Nullable GameProfile profile) {
+        if (profile != null) output.store("owner", BoundPlayer.CODEC, BoundPlayer.of(profile));
     }
 
     public static HitResult raycast(ServerPlayer player) {

@@ -2,18 +2,22 @@ package io.sc3.plethora.integration.computercraft.meta.item
 
 import dan200.computercraft.api.media.MediaLookup
 import io.sc3.plethora.api.meta.BasicMetaProvider
+import io.sc3.plethora.util.ServerRegistries
 import net.minecraft.world.item.ItemStack
 
 class MediaItemMeta : BasicMetaProvider<ItemStack>() {
   override fun getMeta(target: ItemStack): Map<String, *> {
 
-    val media = MediaLookup.get().find(target, null)  ?: return emptyMap<String, String>();
+    val media = MediaLookup.get().find(target, null)  ?: return emptyMap<String, String>()
+
+    val registries = ServerRegistries.get()
+    val song = media.getAudio(registries, target)?.value()
 
     return mapOf(
       "media" to mapOf(
-        "label"       to media.getLabel(target),
-        "recordTitle" to media.getAudioTitle(target),
-        "recordName"  to media.getAudio(target)?.location?.toString()
+        "label"       to media.getLabel(registries, target),
+        "recordTitle" to song?.description()?.string,
+        "recordName"  to song?.soundEvent()?.value()?.location()?.toString()
       )
     )
   }

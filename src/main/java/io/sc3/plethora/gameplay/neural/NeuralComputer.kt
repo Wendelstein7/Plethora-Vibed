@@ -1,26 +1,30 @@
 package io.sc3.plethora.gameplay.neural
 
 import dan200.computercraft.core.computer.ComputerSide
-import dan200.computercraft.impl.PocketUpgrades
 import dan200.computercraft.shared.computer.core.ComputerFamily.ADVANCED
 import dan200.computercraft.shared.computer.core.ServerComputer
+import dan200.computercraft.shared.computer.core.TerminalSize
 import io.sc3.plethora.Plethora
 import io.sc3.plethora.core.executor.TaskRunner
 import io.sc3.plethora.gameplay.neural.NeuralComputerHandler.HEIGHT
 import io.sc3.plethora.gameplay.neural.NeuralComputerHandler.WIDTH
+import io.sc3.plethora.gameplay.neural.NeuralHelpers.BACK
 import io.sc3.plethora.gameplay.neural.NeuralHelpers.INV_SIZE
+import io.sc3.plethora.gameplay.neural.NeuralHelpers.PERIPHERAL_SIZE
+import io.sc3.plethora.gameplay.registry.ModDataComponents.MODULE_DATA
+import io.sc3.plethora.gameplay.registry.ModDataComponents.NEURAL_INVENTORY
 import io.sc3.plethora.util.Helpers
-import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.ContainerHelper
-import net.minecraft.world.item.ItemStack
-import net.minecraft.nbt.CompoundTag
-import net.minecraft.server.level.ServerLevel
-import net.minecraft.resources.ResourceLocation
-import net.minecraft.core.NonNullList
 import net.minecraft.core.BlockPos
+import net.minecraft.core.NonNullList
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.resources.Identifier
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.component.CustomData
+import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.phys.Vec3
 import java.lang.ref.WeakReference
-import javax.annotation.Nonnull
 
 class NeuralComputer(
   world: ServerLevel,
@@ -29,110 +33,134 @@ class NeuralComputer(
   label: String?
 ) : ServerComputer(
   world,
-  BlockPos(pos.x.toInt(), pos.y.toInt(), pos.z.toInt()),
-  properties(computerId, ADVANCED).label(label).terminalSize(WIDTH, HEIGHT)
+  BlockPos.containing(pos),
+  properties(computerId, ADVANCED).label(label).terminalSize(TerminalSize(WIDTH, HEIGHT))
 ) {
   var entity: WeakReference<LivingEntity>? = null
     private set
 
+  /** The position of the owner. Unlike the owner's own position, this may be read from the computer thread. */
+  @Volatile
+  var ownerPosition: Vec3 = pos
+    private set
+
+  /** The inventory that [stacks] was read from. */
+  private var inventory: ItemContainerContents? = null
   private val stacks = NonNullList.withSize(INV_SIZE, ItemStack.EMPTY)
+
+  @Volatile
   var moduleHash = 0
     private set
 
-  private val moduleData: MutableMap<ResourceLocation, CompoundTag> = HashMap()
+  private val moduleData: MutableMap<Identifier, CompoundTag> = HashMap()
+
+  @Volatile
   private var moduleDataDirty = false
 
   val executor = TaskRunner()
-  private val access: NeuralPocketAccess = NeuralPocketAccess(this, pos)
+
+  private val peripherals = arrayOfNulls<NeuralPocketAccess>(PERIPHERAL_SIZE)
 
   fun readModuleData(nbt: CompoundTag) {
-    for (key in nbt.allKeys) {
-      moduleData[ResourceLocation(key)] = nbt.getCompound(key)
+    for (key in nbt.keySet()) {
+      moduleData[Identifier.parse(key)] = nbt.getCompoundOrEmpty(key)
     }
   }
 
-  fun getModuleData(id: ResourceLocation): CompoundTag? {
-    var nbt = moduleData[id]
-    if (nbt == null) moduleData[id] = CompoundTag().also { nbt = it }
-    return nbt
-  }
+  fun getModuleData(id: Identifier): CompoundTag =
+    moduleData.getOrPut(id) { CompoundTag() }
 
   fun markModuleDataDirty() {
     moduleDataDirty = true
   }
 
   /**
-   * Update an sync peripherals
+   * Update and sync peripherals
    *
    * @param owner The owner of the current peripherals
+   * @param neuralStack The neural interface this computer belongs to
+   * @return Whether [neuralStack] was changed
    */
-  fun update(@Nonnull owner: LivingEntity, @Nonnull neuralStack: ItemStack, dirtyStatus: Int): Boolean {
-    var dirty = dirtyStatus
+  fun update(owner: LivingEntity, neuralStack: ItemStack): Boolean {
+    val ownerChanged = entity?.get() !== owner
+    if (ownerChanged) entity = if (owner.isAlive) WeakReference(owner) else null
 
-    val existing = if (entity == null) null else entity!!.get()
-    if (existing !== owner) {
-      dirty = -1
-      entity = if (owner.isAlive) WeakReference(owner) else null
-    }
-
-    setPosition(owner.commandSenderWorld as ServerLevel, owner.blockPosition())
-    access.updatePosition(owner.position())
+    setPosition(owner.level() as ServerLevel, owner.blockPosition())
+    ownerPosition = owner.position()
 
     // Sync changed slots
-    if (dirty != 0) {
-      stacks.clear()
-      ContainerHelper.loadAllItems(neuralStack.orCreateTag, stacks)
-      moduleHash = Helpers.hashStacks(stacks.subList(NeuralHelpers.PERIPHERAL_SIZE, INV_SIZE))
-    }
+    val changed = readInventory(neuralStack)
 
-    // Update peripherals
-    for (slot in 0 until NeuralHelpers.PERIPHERAL_SIZE) {
-      val stack = stacks[slot]
-      if (stack.isEmpty) continue
-
-      val upgrade = PocketUpgrades.instance()[stack] ?: continue
-      val side = ComputerSide.valueOf(if (slot < NeuralHelpers.BACK) slot else slot + 1)
-      val peripheral = getPeripheral(side) ?: continue
-      upgrade.upgrade.update(access, peripheral)
-    }
-
-    if (dirty != 0) {
-      for (slot in 0 until NeuralHelpers.PERIPHERAL_SIZE) {
-        if (dirty and (1 shl slot) == 1 shl slot) {
-          // We skip the "back" slot
-          try {
-            val newPeripheral = NeuralHelpers.buildPeripheral(access, stacks[slot])
-            setPeripheral(ComputerSide.valueOf(if (slot < NeuralHelpers.BACK) slot else slot + 1), newPeripheral)
-          } catch (e: Exception) {
-            Plethora.log.error("Failed to build peripheral for slot $slot", e)
-          }
+    for (slot in 0 until PERIPHERAL_SIZE) {
+      if (ownerChanged || changed[slot]) {
+        try {
+          updatePeripheral(slot)
+        } catch (e: Exception) {
+          Plethora.log.error("Failed to build peripheral for slot $slot", e)
         }
       }
 
-      // If the modules have changed.
-      if (dirty shr NeuralHelpers.PERIPHERAL_SIZE != 0) {
-        try {
-          setPeripheral(ComputerSide.BACK, NeuralHelpers.buildModules(this, stacks, owner))
-        } catch (e: Exception) {
-          Plethora.log.error("Failed to build peripheral for modules", e)
-        }
+      peripherals[slot]?.update()
+    }
+
+    // If the modules have changed.
+    if (ownerChanged || (PERIPHERAL_SIZE until INV_SIZE).any { changed[it] }) {
+      try {
+        setPeripheral(ComputerSide.BACK, NeuralHelpers.buildModules(this, stacks, owner))
+      } catch (e: Exception) {
+        Plethora.log.error("Failed to build peripheral for modules", e)
       }
     }
 
     executor.update()
 
-    if (moduleDataDirty) {
-      moduleDataDirty = false
+    if (!moduleDataDirty) return false
+    moduleDataDirty = false
 
-      val nbt = CompoundTag()
-      for ((key, value) in moduleData) {
-        nbt.put(key.toString(), value)
-      }
-
-      neuralStack.orCreateTag.put(NeuralComputerHandler.MODULE_DATA, nbt)
-      return true
+    val nbt = CompoundTag()
+    for ((key, value) in moduleData) {
+      if (!value.isEmpty) nbt.put(key.toString(), value.copy())
     }
 
-    return false
+    if (nbt.isEmpty) {
+      neuralStack.remove(MODULE_DATA)
+    } else {
+      neuralStack.set(MODULE_DATA, CustomData.of(nbt))
+    }
+    return true
+  }
+
+  /** Update [stacks] from the neural interface's item, returning which slots have changed. */
+  private fun readInventory(neuralStack: ItemStack): BooleanArray {
+    val changed = BooleanArray(INV_SIZE)
+
+    val newInventory = neuralStack.getOrDefault(NEURAL_INVENTORY, ItemContainerContents.EMPTY)
+    if (newInventory === inventory) return changed
+    inventory = newInventory
+
+    val newStacks = NonNullList.withSize(INV_SIZE, ItemStack.EMPTY)
+    newInventory.copyInto(newStacks)
+    for (slot in 0 until INV_SIZE) {
+      if (ItemStack.matches(stacks[slot], newStacks[slot])) continue
+      stacks[slot] = newStacks[slot]
+      changed[slot] = true
+    }
+
+    moduleHash = Helpers.hashStacks(stacks.subList(PERIPHERAL_SIZE, INV_SIZE))
+    return changed
+  }
+
+  private fun updatePeripheral(slot: Int) {
+    // The slots are in the same order as the sides, but without the back - which is used by the modules.
+    val side = ComputerSide.valueOf(if (slot < BACK) slot else slot + 1)
+
+    // Clear the old one first, so nothing is left behind if building the new one fails.
+    peripherals[slot] = null
+    setPeripheral(side, null)
+
+    val upgrade = NeuralHelpers.getUpgrade(level.registryAccess(), stacks[slot]) ?: return
+    val access = NeuralPocketAccess(this, side, upgrade)
+    peripherals[slot] = access
+    access.invalidatePeripheral()
   }
 }

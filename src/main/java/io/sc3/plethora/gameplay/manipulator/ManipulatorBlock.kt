@@ -15,14 +15,14 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.StateDefinition
-import net.minecraft.world.level.block.state.properties.DirectionProperty
+import net.minecraft.world.level.block.state.properties.EnumProperty
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 
-class ManipulatorBlock(settings: Properties?, val type: ManipulatorType) : BaseBlockWithEntity(settings) {
+class ManipulatorBlock(settings: Properties, val type: ManipulatorType) : BaseBlockWithEntity(settings) {
   init {
     registerDefaultState(stateDefinition.any()
       .setValue(FACING, Direction.DOWN))
@@ -46,7 +46,7 @@ class ManipulatorBlock(settings: Properties?, val type: ManipulatorType) : BaseB
     super.setPlacedBy(world, pos, state, placer, itemStack)
     val be = world.getBlockEntity(pos)
     if (be is ManipulatorBlockEntity) {
-      be.owningProfile = PlayerHelpers.getProfile(placer)
+      be.owningProfile = placer?.let(PlayerHelpers::getProfile)
     }
   }
 
@@ -58,7 +58,6 @@ class ManipulatorBlock(settings: Properties?, val type: ManipulatorType) : BaseB
       Direction.SOUTH -> SOUTH_SHAPE
       Direction.WEST  -> WEST_SHAPE
       Direction.EAST  -> EAST_SHAPE
-      null -> DOWN_SHAPE
     }
 
   override fun <T : BlockEntity> getTicker(
@@ -66,14 +65,14 @@ class ManipulatorBlock(settings: Properties?, val type: ManipulatorType) : BaseB
     state: BlockState,
     type: BlockEntityType<T>
   ) : BlockEntityTicker<T>? {
-    if (world.isClientSide) return null
+    if (world.isClientSide()) return null
     val be = if (this.type == MARK_1) MANIPULATOR_MARK_1 else MANIPULATOR_MARK_2
     return createTickerHelper(type, be, ManipulatorBlockEntity::tick)
   }
 
   companion object {
     @JvmField
-    val FACING: DirectionProperty = BlockStateProperties.FACING
+    val FACING: EnumProperty<Direction> = BlockStateProperties.FACING
 
     const val OFFSET     = 10.0 / 16.0
     const val PIX        = 1 / 16.0

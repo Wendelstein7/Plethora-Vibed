@@ -61,7 +61,7 @@ public class KineticMethods {
         }
 
         entity.push(motionX * power, motionY * power * config.kinetic.launchYScale, motionZ * power);
-        entity.hurtMarked = true; // Equivalent to velocityChanged, sends an EntityVelocityUpdateS2CPacket
+        entity.syncVelocity = true; // Sends the velocity to the player as well
 
         if (config.kinetic.launchFallReset && motionY > 0) {
             double entityVelY = entity.getDeltaMovement().y;
@@ -91,7 +91,7 @@ public class KineticMethods {
         LivingEntity entity = ctx.entity();
         IPlayerOwnable ownable = ctx.ownable();
 
-        if (!(entity.getCommandSenderWorld() instanceof ServerLevel world)) {
+        if (!(entity.level() instanceof ServerLevel world)) {
             throw new LuaException("Cannot run on client");
         }
 

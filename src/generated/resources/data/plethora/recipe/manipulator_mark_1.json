@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "#c:ingots/gold",
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "M": "computercraft:cable",
+    "R": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "GCG",
+    "RMR",
+    "III"
+  ],
+  "result": {
+    "id": "plethora:manipulator_mark_1"
+  }
+}
