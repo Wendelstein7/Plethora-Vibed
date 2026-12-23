@@ -126,6 +126,7 @@ class SituationTests : FabricClientGameTest {
       lua(MARK)
       checkKeyboard("before dying")
       events()
+      val oldPlayer = WeakReference(onPlayer { it })
       command("kill @a")
       waitForScreen(DeathScreen::class.java)
       context.waitTicks(40)
@@ -136,6 +137,14 @@ class SituationTests : FabricClientGameTest {
       lua(MARK)
       screenshot("death_keep_inventory_respawned") { mark2d(); mark3d() }
       checkKeyboard("after respawning")
+
+      // This should keep working once the player's old entity is garbage collected
+      for (i in 1..50) {
+        if (oldPlayer.get() == null) break
+        System.gc()
+        context.waitTicks(5)
+      }
+      checkKeyboard("some time after respawning")
     }
 
     private fun dimensions() {
