@@ -22,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.Container
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -59,6 +60,7 @@ fun installScript(server: MinecraftServer, script: String, vararg files: String)
   TestApi.states[id] = ScriptState()
 
   val dir = server.getWorldPath(LevelResource.ROOT).resolve("computercraft/computer/$id")
+  dir.toFile().deleteRecursively() // Files of a previous run
   Files.createDirectories(dir)
   for (file in files) dir.resolve("$file.lua").writeText(script(file))
   dir.resolve("startup.lua").writeText(
@@ -192,3 +194,11 @@ fun GameTestHelper.succeedAfter(run: Pair<Wearer, ScriptState>, checks: () -> Un
     checks()
     run.first.remove()
   }
+
+/** Run an action once a script has called `test.put` with this name, or some ticks after that. */
+fun GameTestHelper.onSignal(script: ScriptState, name: String, delay: Int = 0, action: () -> Unit) {
+  var ticks = 0
+  onEachTick { if (script.values.containsKey(name) && ticks++ == delay) action() }
+}
+
+fun Container.count(item: Item): Int = (0 until containerSize).map(::getItem).filter { it.item === item }.sumOf { it.count }
