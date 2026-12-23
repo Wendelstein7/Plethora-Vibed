@@ -225,6 +225,21 @@ class TurtleProgramTests {
     }
   }
 
+  /** Turtles can't trade, so should not keep others from doing so. */
+  @GameTest(maxTicks = 300)
+  fun useVillager(helper: GameTestHelper) = with(helper) {
+    placeFloor()
+    val turtle = BlockPos(3, 1, 3)
+    command("summon villager ~3.5 ~1 ~4.5 {NoAI:1b,VillagerData:{profession:\"farmer\",level:2,type:\"plains\"}}")
+    succeedAfter(placeTurtle(turtle, """
+      turtle.equipLeft()
+      peripheral.call("left", "use")
+      sleep(0.2)
+    """) { it.setItems(ModItems.KINETIC_MODULE) }) {
+      check(!getEntities(EntityTypes.VILLAGER).single().isTrading, "Villager is trading with the turtle")
+    }
+  }
+
   private fun GameTestHelper.tryItems(index: Int) {
     placeFloor()
     val turtle = BlockPos(3, 1, 3)

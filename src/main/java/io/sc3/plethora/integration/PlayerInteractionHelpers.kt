@@ -1,6 +1,8 @@
 package io.sc3.plethora.integration
 
 import io.sc3.plethora.api.method.FutureMethodResult
+import net.fabricmc.fabric.api.entity.FakePlayer
+import net.minecraft.world.item.trading.Merchant
 import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.fabricmc.fabric.api.event.player.UseEntityCallback
 import net.minecraft.world.entity.Entity
@@ -35,7 +37,10 @@ object PlayerInteractionHelpers {
         if (result.consumesAction()) return FutureMethodResult.result(true, "entity")
         if (result != InteractionResult.PASS) return FutureMethodResult.result(false)
 
-        if (player.interactOn(target, hand, pos).consumesAction()) return FutureMethodResult.result(true, "entity")
+        val consumed = player.interactOn(target, hand, pos).consumesAction()
+        // Fake players can't open the screen, and so would never stop trading. Nobody else could trade in the meantime.
+        if (player is FakePlayer && target is Merchant && target.tradingPlayer === player) target.tradingPlayer = null
+        if (consumed) return FutureMethodResult.result(true, "entity")
       }
 
       HitResult.Type.BLOCK -> {
