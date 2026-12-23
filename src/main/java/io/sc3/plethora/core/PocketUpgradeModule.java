@@ -123,7 +123,10 @@ public class PocketUpgradeModule extends AbstractUpgradeModule implements IPocke
 
 	@Override
 	public void update(@Nonnull IPocketAccess access, @Nonnull MutableUpgradeHandle<IPocketUpgrade> handle, @Nullable IPeripheral peripheral) {
-		if (peripheral instanceof PocketPeripheral methodWrapper) {
+		if (peripheral == null) {
+			// There is no entity while crafting the upgrade, or while on a lectern. Try again now that there is one.
+			if (access.getEntity() != null) access.invalidatePeripheral();
+		} else if (peripheral instanceof PocketPeripheral methodWrapper) {
 			// Invalidate peripheral
 			if (methodWrapper.getEntity() != access.getEntity()) {
 				access.invalidatePeripheral();

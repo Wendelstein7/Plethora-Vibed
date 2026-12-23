@@ -243,6 +243,83 @@ class ServerProgramTests {
     return player
   }
 
+  /** A pocket computer keeps working while it's moved around, dropped and upgraded. */
+  @GameTest(maxTicks = 1000)
+  fun mobRadar(helper: GameTestHelper) = with(helper) {
+    placeFloor()
+    val target = spawnWithNoFreeWill(EntityTypes.HUSK, BlockPos(4, 1, 6))
+    val first = addPlayer(Vec3(2.5, 1.0, 2.5))
+    val second = addPlayer(Vec3(6.5, 1.0, 6.5))
+
+    // The position is relative to the entity which is carrying the computer
+    val steps = listOf(
+      "start" to "2 4", "slot" to "2 4", "drop" to "0 1", "pickUp" to "-2 0", "unequip" to "no sensor", "craft" to "-2 0",
+      "lectern" to "no sensor", "takeLectern" to "-2 0"
+    )
+    val script = installScript(
+      """
+      local target = '${target.uuid}'
+      local steps = { ${steps.joinToString { (a, b) -> "{ '$a', '$b' }" }} }
+      ${script("mob_radar")}
+      """
+    )
+    val state = TestApi.states[script]!!
+
+    val item = ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get()
+    val initial = ItemStack(item)
+    initial.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(script))
+    initial.set(ModRegistry.DataComponents.ON.get(), true)
+    first.inventory.setItem(0, initial)
+    first.inventory.setItem(1, ItemStack(ModItems.SENSOR_MODULE))
+
+    onEachTick { for (player in listOf(first, second)) player.tickInventory() }
+    fun ServerPlayer.takeComputer() =
+      inventory.removeItemNoUpdate((0 until inventory.containerSize).first { inventory.getItem(it).item === item })
+    fun pickUp(player: ServerPlayer) {
+      val entity = getEntities(EntityTypes.ITEM).single { it.item.item === item }
+      player.inventory.setItem(3, entity.item.copy())
+      entity.discard()
+    }
+
+    onSignal(state, "slot") { first.inventory.setItem(5, first.takeComputer()) }
+    onSignal(state, "drop") {
+      val pos = absoluteVec(Vec3(4.5, 1.0, 5.5))
+      val entity = ItemEntity(level, pos.x, pos.y, pos.z, first.takeComputer(), 0.0, 0.0, 0.0)
+      entity.setNeverPickUp()
+      level.addFreshEntity(entity)
+    }
+    onSignal(state, "pickUp") { pickUp(second) }
+    onSignal(state, "craft") {
+      // Combine it with the sensor in the player's own crafting grid. The computer remains on while doing so.
+      val menu = second.inventoryMenu
+      menu.getSlot(1).set(second.takeComputer())
+      menu.getSlot(3).set(second.inventory.first { it.item === ModItems.SENSOR_MODULE }.split(1))
+      menu.clicked(0, 0, ContainerInput.QUICK_MOVE, second)
+    }
+
+    val lectern = BlockPos(6, 1, 5)
+    setBlock(lectern, Blocks.LECTERN)
+    fun useLectern() {
+      val hit = BlockHitResult(Vec3.atCenterOf(absolutePos(lectern)), Direction.UP, absolutePos(lectern), false)
+      second.gameMode.useItemOn(second, level, second.mainHandItem, InteractionHand.MAIN_HAND, hit)
+    }
+    onSignal(state, "lectern") {
+      second.setItemInHand(InteractionHand.MAIN_HAND, second.takeComputer())
+      useLectern()
+      check(second.mainHandItem.isEmpty, "Computer is not on the lectern")
+    }
+    onSignal(state, "takeLectern") {
+      second.isShiftKeyDown = true
+      useLectern()
+      pickUp(second)
+    }
+
+    succeedAfter(state) {
+      removePlayer(first)
+      removePlayer(second)
+    }
+  }
+
   /** Mock players are not ticked by themselves. */
   private fun ServerPlayer.tickInventory() {
     for (i in 0 until inventory.containerSize) {
