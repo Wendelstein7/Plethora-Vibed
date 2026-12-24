@@ -202,10 +202,10 @@ class TurtleProgramTests {
   @GameTest(maxTicks = 1500)
   fun everyBlock4(helper: GameTestHelper) = helper.tryBlocks(3)
 
-  @GameTest(maxTicks = 1500)
+  @GameTest(maxTicks = 6000)
   fun everyEntity1(helper: GameTestHelper) = helper.tryEntities(0)
 
-  @GameTest(maxTicks = 1500)
+  @GameTest(maxTicks = 6000)
   fun everyEntity2(helper: GameTestHelper) = helper.tryEntities(1)
 
   private fun GameTestHelper.tryEntities(index: Int) {

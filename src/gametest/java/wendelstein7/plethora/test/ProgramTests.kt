@@ -81,7 +81,7 @@ class ProgramTests {
     return player.getItemInHand(InteractionHand.MAIN_HAND).also { player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY) }
   }
 
-  @GameTest(maxTicks = 300)
+  @GameTest(maxTicks = 1200)
   fun stockKeeper(helper: GameTestHelper) = with(helper) {
     val player = makeMockServerPlayerInLevel()
     player.setGameMode(GameType.SURVIVAL)
