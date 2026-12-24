@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "io.sc3.plethora.mixin",
+  "package": "wendelstein7.plethora.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ClientConnectionAccessor",

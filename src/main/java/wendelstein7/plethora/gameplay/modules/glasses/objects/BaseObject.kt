@@ -1,0 +1,64 @@
+package wendelstein7.plethora.gameplay.modules.glasses.objects
+
+import dan200.computercraft.api.lua.LuaException
+import wendelstein7.plethora.api.reference.ConstantReference
+import wendelstein7.plethora.gameplay.modules.glasses.canvas.CanvasServer
+import wendelstein7.plethora.util.Dirtyable
+import net.minecraft.network.FriendlyByteBuf
+
+abstract class BaseObject(
+  val id: Int,
+  val parent: Int,
+  val type: Byte
+) : Dirtyable {
+  private var dirty = true
+
+  override fun pollDirty(): Boolean {
+    val value = dirty
+    dirty = false
+    return value
+  }
+
+  override fun setDirty() {
+    dirty = true
+  }
+
+  /**
+   * Read the initial data for this object.
+   *
+   * @param buf The buffer to read from.
+   */
+  abstract fun readInitial(buf: FriendlyByteBuf)
+
+  /**
+   * Write the initial buffer for this object.
+   *
+   * @param buf The buffer to write to.
+   */
+  abstract fun writeInitial(buf: FriendlyByteBuf)
+
+
+  class BaseObjectReference<T : BaseObject>(
+    private val canvas: CanvasServer,
+    obj: BaseObject
+  ) : ConstantReference<T> {
+    private val id: Int
+    init {
+      id = obj.id
+    }
+
+    override fun get(): T =
+      canvas.getObject(id) ?: throw LuaException("This object has been removed")
+    override fun safeGet(): T = get()
+  }
+
+  fun interface Factory {
+    fun create(id: Int, parent: Int): BaseObject
+  }
+
+  companion object {
+    @JvmField
+    val SORTING_ORDER: java.util.Comparator<BaseObject> =
+      Comparator.comparingInt { a: BaseObject -> a.id }
+  }
+}

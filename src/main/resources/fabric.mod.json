@@ -19,25 +19,25 @@
     "client": [
       {
         "adapter": "kotlin",
-        "value": "io.sc3.plethora.gameplay.client.PlethoraClient"
+        "value": "wendelstein7.plethora.gameplay.client.PlethoraClient"
       }
     ],
     "main": [
       {
         "adapter": "kotlin",
-        "value": "io.sc3.plethora.Plethora"
+        "value": "wendelstein7.plethora.Plethora"
       }
     ],
     "fabric-datagen": [
       {
         "adapter": "kotlin",
-        "value": "io.sc3.plethora.gameplay.data.PlethoraDatagen"
+        "value": "wendelstein7.plethora.gameplay.data.PlethoraDatagen"
       }
     ],
     "modmenu": [
       {
         "adapter": "kotlin",
-        "value": "io.sc3.plethora.util.config.ModMenuIntegration"
+        "value": "wendelstein7.plethora.util.config.ModMenuIntegration"
       }
     ]
   },

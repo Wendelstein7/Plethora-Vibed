@@ -8,28 +8,28 @@
     "main": [
       {
         "adapter": "kotlin",
-        "value": "io.sc3.plethora.test.TestMod"
+        "value": "wendelstein7.plethora.test.TestMod"
       }
     ],
     "fabric-gametest": [
-      "io.sc3.plethora.test.BlockTests",
-      "io.sc3.plethora.test.ItemProgramTests",
-      "io.sc3.plethora.test.LaserTests",
-      "io.sc3.plethora.test.LuaApiTests",
-      "io.sc3.plethora.test.NeuralInterfaceTests",
-      "io.sc3.plethora.test.ProgramTests",
-      "io.sc3.plethora.test.RecipeTests",
-      "io.sc3.plethora.test.ServerProgramTests",
-      "io.sc3.plethora.test.TurtleProgramTests",
-      "io.sc3.plethora.test.UpgradeTests",
-      "io.sc3.plethora.test.docs.DocsTests"
+      "wendelstein7.plethora.test.BlockTests",
+      "wendelstein7.plethora.test.ItemProgramTests",
+      "wendelstein7.plethora.test.LaserTests",
+      "wendelstein7.plethora.test.LuaApiTests",
+      "wendelstein7.plethora.test.NeuralInterfaceTests",
+      "wendelstein7.plethora.test.ProgramTests",
+      "wendelstein7.plethora.test.RecipeTests",
+      "wendelstein7.plethora.test.ServerProgramTests",
+      "wendelstein7.plethora.test.TurtleProgramTests",
+      "wendelstein7.plethora.test.UpgradeTests",
+      "wendelstein7.plethora.test.docs.DocsTests"
     ],
     "fabric-client-gametest": [
-      "io.sc3.plethora.test.client.ClientTests",
-      "io.sc3.plethora.test.client.ManipulatorTests",
-      "io.sc3.plethora.test.client.NeuralScreenTests",
-      "io.sc3.plethora.test.client.SituationTests",
-      "io.sc3.plethora.test.client.ItemPageTests"
+      "wendelstein7.plethora.test.client.ClientTests",
+      "wendelstein7.plethora.test.client.ManipulatorTests",
+      "wendelstein7.plethora.test.client.NeuralScreenTests",
+      "wendelstein7.plethora.test.client.SituationTests",
+      "wendelstein7.plethora.test.client.ItemPageTests"
     ]
   },
   "depends": {

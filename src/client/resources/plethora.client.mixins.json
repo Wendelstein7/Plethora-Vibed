@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "io.sc3.plethora.mixin.client",
+  "package": "wendelstein7.plethora.mixin.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
     "GameRendererMixin",
