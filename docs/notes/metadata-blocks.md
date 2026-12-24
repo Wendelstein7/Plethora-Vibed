@@ -1,4 +1,4 @@
-This is what [`scan`](../reference/scanner.md#scan) and [`getBlockMeta`](../reference/scanner.md#getblockmeta) return.
+This is what [`scan`](../items/scanner.md#scan) and [`getBlockMeta`](../items/scanner.md#getblockmeta) return.
 
 ## ScannedBlock
 What `scan` returns for each block.

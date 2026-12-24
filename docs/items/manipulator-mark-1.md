@@ -1,0 +1,91 @@
+---
+title: Manipulator Mk I
+description: Lets computers use one module.
+---
+
+<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+
+# Manipulator Mk I
+
+![Manipulator Mk I](../public/images/items/manipulator_mark_1.png)
+
+A manipulator is a block which makes modules available to computers. The Mk I holds a single module.
+
+## Features
+
+| | |
+| --- | --- |
+| Name of the item | `plethora:manipulator_mark_1` |
+| Stacks up to | 64 |
+
+- **Right-click** the middle with a module to insert it, and with an empty hand to take it out again.
+- It can be placed in any direction, on floors as well as walls and ceilings.
+- It keeps its module when the chunk unloads, and drops it when you break the block. You need a pickaxe to do so.
+- Has its own [energy](../guide/energy.md), which it does not share with players or other manipulators.
+
+![A manipulator with a scanner next to a computer](../public/images/pages/manipulator-mark-1.png)
+
+## Crafting
+
+![Recipe: Any glass, Gold Ingot, Redstone Dust, Networking Cable, Iron Ingot](../public/images/recipes/manipulator_mark_1.png)
+
+| | | |
+| :---: | :---: | :---: |
+| Any glass | Gold Ingot | Any glass |
+| Redstone Dust | Networking Cable | Redstone Dust |
+| Iron Ingot | Iron Ingot | Iron Ingot |
+
+## Where it fits
+
+Place it next to a computer or turtle, or connect it with a wired modem. Computers only see a manipulator which has a
+module.
+
+## Example
+
+Shows how many crops around the manipulator are ripe, using a [block scanner](../items/scanner.md).
+
+```lua
+-- Shows how many of the crops around a manipulator are ripe.
+-- Needs a manipulator with a block scanner. Also works on a monitor: monitor top crop_watch
+local RIPE = { ["minecraft:wheat"] = 7, ["minecraft:carrots"] = 7, ["minecraft:potatoes"] = 7, ["minecraft:beetroots"] = 3 }
+
+local scanner = peripheral.find("manipulator") or error("No manipulator found", 0)
+
+while true do
+  local ripe, total = {}, {}
+  for _, block in ipairs(scanner.scan()) do
+    local age = RIPE[block.name]
+    if age then
+      total[block.name] = (total[block.name] or 0) + 1
+      if block.state.age == age then ripe[block.name] = (ripe[block.name] or 0) + 1 end
+    end
+  end
+
+  term.clear()
+  term.setCursorPos(1, 1)
+  if not next(total) then print("There are no crops nearby") end
+  for name, count in pairs(total) do
+    print(("%s: %d of %d are ripe"):format(name:gsub("minecraft:", ""), ripe[name] or 0, count))
+  end
+  sleep(10)
+end
+```
+
+[Download this program](../examples/crop_watch.lua)
+
+## Lua methods
+
+| Module | What it adds |
+| --- | --- |
+| [Overlay glasses](../items/glasses.md) | Nothing |
+| [Introspection module](../items/introspection.md) | [`getEnder`](../items/introspection.md#getender), [`getEquipment`](../items/introspection.md#getequipment), [`getID`](../items/introspection.md#getid), [`getInventory`](../items/introspection.md#getinventory), [`getName`](../items/introspection.md#getname) |
+| [Keyboard](../items/keyboard.md) | Nothing |
+| [Kinetic augment](../items/kinetic.md) | Nothing |
+| [Frickin' laser beam](../items/laser.md) | [`fire`](../items/laser.md#fire) |
+| [Block scanner](../items/scanner.md) | [`getBlockMeta`](../items/scanner.md#getblockmeta), [`scan`](../items/scanner.md#scan) |
+| [Entity sensor](../items/sensor.md) | [`getMetaByID`](../items/sensor.md#getmetabyid), [`getMetaByName`](../items/sensor.md#getmetabyname), [`sense`](../items/sensor.md#sense) |
+
+Use these with `peripheral.find("manipulator")`. The [methods of all modules](../reference/modules.md) are available as
+well.
+
+An introspection module has to be [bound to a player](../items/introspection.md#features) first.

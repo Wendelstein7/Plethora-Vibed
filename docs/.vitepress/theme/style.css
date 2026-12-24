@@ -12,10 +12,22 @@
   --vp-c-brand-3: #c74d0c;
 }
 
-/* Screenshots should not become blurry */
 .VPImage,
 .vp-doc img {
   border-radius: 8px;
+}
+
+/* The icons in lists of items */
+.vp-doc td img {
+  width: 32px;
+  min-width: 32px;
+  border-radius: 0;
+}
+
+/* Recipes are the same height, no matter how long the names are */
+.vp-doc img[alt^="Recipe:"] {
+  width: 357px;
+  image-rendering: pixelated;
 }
 
 .VPHero .image-src {
@@ -38,4 +50,17 @@
 .vp-doc [class*="language-"] code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Many items are too dark to see on a dark background */
+.dark .vp-doc h1 + p img,
+.dark .vp-doc td img {
+  background: #a9adb5;
+  border-radius: 6px;
+  padding: 2px;
+}
+
+/* Recipes have no titles above their columns, which Markdown does not allow for */
+.vp-doc thead:not(:has(th:not(:empty))) {
+  display: none;
 }

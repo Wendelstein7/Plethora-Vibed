@@ -413,6 +413,7 @@ class ClientTests : FabricClientGameTest {
 
     /** Open the config screen, change an option and save it. */
     private fun configScreen() {
+      world.connection.waitForChunksRender() // No more chunks arrive once the screen pauses the game
       context.setScreen { ModMenuIntegration.modConfigScreenFactory.create(TitleScreen()) }
       screenshot("config", settle = 20)
       context.clickScreenButton("text.cloth-config.save_and_done")

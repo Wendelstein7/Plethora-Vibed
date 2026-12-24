@@ -1,14 +1,35 @@
-The introspection module gives access to the inventory of a player.
+The introspection module gives access to the inventory of a player, including their ender chest and what they wear.
 
-- In a neural interface or pocket computer, that is the player who has it.
-- In a manipulator, the module has to be bound to a player first: sneak and right-click while holding it. Do so again to
-  remove the binding.
+## Features
+- **Right-click** with it to open your ender chest, wherever you are.
+- **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Do so again to remove the binding. A
+  bound module glows, and shows the name of its player.
+- Together with an [entity sensor](../items/sensor.md), it also tells you your health, food and much more.
+
+## Crafting
+
+## Where it fits
+- In a neural interface or pocket computer, it gives access to the player who has it.
+- In a manipulator, it gives access to the player it is bound to. Without a binding, it does nothing there.
+- Turtles and pocket computers can not hold a bound module.
+- `getMetaOwner` needs an entity sensor in the same place, so it does not work in a pocket computer.
 
 If the module is bound to a player who isn't on the server, `getInventory`, `getEquipment` and `getEnder` error with
 "Player is not online".
 
+## Example
+Moves junk out of your inventory while you play, and gives you new torches.
+
+<<< @/examples/restock.lua
+
+More programs with an introspection module: [status display](../guide/examples.md#status-display) and
+[automatic eating](../guide/examples.md#automatic-eating).
+
+## Lua methods
+The [methods of all modules](../reference/modules.md) are available as well.
+
 ## getID
-The ID of entities returned by [`sense`](../reference/sensor.md#sense) can be compared to this, for instance to ignore yourself.
+The ID of entities returned by [`sense`](../items/sensor.md#sense) can be compared to this, for instance to ignore yourself.
 
 ## getName
 Returns the name of the player.

@@ -1,0 +1,146 @@
+---
+title: Block scanner
+description: Find and inspect the blocks around you.
+---
+
+<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+
+# Block scanner
+
+![Block scanner](../public/images/items/module_scanner.png)
+
+The block scanner looks at the blocks around you. See [the guide](../guide/scanner-and-sensor.md) for how positions work.
+
+## Features
+
+| | |
+| --- | --- |
+| Name of the item | `plethora:module_scanner` |
+| Name of the module | `plethora:scanner` |
+| Stacks up to | 16 |
+
+- It reaches 8 blocks in every direction. [Upgrading](../guide/scanner-and-sensor.md#upgrades) it increases this to at most 16.
+- **Hold it in either hand** to see nearby ores through walls, without any computer. Each ore has its own colour, which
+  you can change in the settings of Plethora with Mod Menu.
+
+![Coloured lights show ores through the ground, while holding a scanner](../public/images/pages/scanner.png)
+
+## Crafting
+
+![Recipe: Eye of Ender, Dirt, Iron Ingot, Observer](../public/images/recipes/module_scanner.png)
+
+| | | |
+| :---: | :---: | :---: |
+| Eye of Ender | Dirt | Eye of Ender |
+| Iron Ingot | Observer | Iron Ingot |
+| Iron Ingot | Iron Ingot | Iron Ingot |
+
+Anywhere in the grid:
+
+- Block scanner
+- Nether Star
+- Netherite Ingot
+
+![Recipe: Block scanner, Nether Star, Netherite Ingot](../public/images/recipes/scanner_module_upgrade.png)
+
+The second recipe increases the level of the scanner by one, until it reaches 16 blocks.
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](../items/manipulator-mark-1.md) | Any slot | [`getBlockMeta`](#getblockmeta), [`scan`](#scan) |
+| [Neural interface](../items/neural-interface.md) | Any of the five module slots | [`getBlockMeta`](#getblockmeta), [`scan`](#scan) |
+| Turtle | Left or right upgrade | [`getBlockMeta`](#getblockmeta), [`scan`](#scan) |
+| Pocket computer | Back or top upgrade | [`getBlockMeta`](#getblockmeta), [`scan`](#scan) |
+
+Turtles and pocket computers can not hold a scanner with a higher level.
+
+## Example
+
+Tells you how to get to the nearest ore. This works wherever the scanner is.
+
+```lua
+-- Tells you where the nearest ore is.
+-- Needs a block scanner, in anything it fits in.
+local scanner = peripheral.find("manipulator") or peripheral.find("plethora:scanner") or peripheral.wrap("back")
+if not scanner or not scanner.scan then error("This program needs a block scanner", 0) end
+
+local nearest, distance
+for _, block in ipairs(scanner.scan()) do
+  local steps = math.abs(block.x) + math.abs(block.y) + math.abs(block.z)
+  if block.name:find("_ore$") and (not nearest or steps < distance) then
+    nearest, distance = block, steps
+  end
+end
+
+if nearest then
+  print("Found " .. nearest.name)
+  if nearest.x ~= 0 then print(math.abs(nearest.x) .. (nearest.x > 0 and " east" or " west")) end
+  if nearest.y ~= 0 then print(math.abs(nearest.y) .. (nearest.y > 0 and " up" or " down")) end
+  if nearest.z ~= 0 then print(math.abs(nearest.z) .. (nearest.z > 0 and " south" or " north")) end
+else
+  print("There are no ores nearby")
+end
+```
+
+[Download this program](../examples/nearest_ore.lua)
+
+It prints something like this:
+
+```
+Found minecraft:deepslate_diamond_ore
+1 east
+1 up
+2 south
+```
+
+More programs with a scanner: [ore finder](../guide/examples.md#ore-finder), [ripe crops](../items/manipulator-mark-1.md#example)
+and [ore blaster](../items/manipulator-mark-2.md#example).
+
+## Lua methods
+
+The [methods of all modules](../reference/modules.md) are available as well.
+
+### scan
+
+```lua
+scan(): ScannedBlock[]
+```
+
+Get all blocks nearby.
+
+**Returns** [`ScannedBlock[]`](../reference/metadata-blocks.md#scannedblock)
+
+Returns a list with a table for each block, including air. That is 4913 blocks for a scanner without upgrades.
+
+This is free for a scanner without upgrades. Each level adds a cost of 50 [energy](../guide/energy.md).
+
+```lua
+local scanner = peripheral.find("manipulator")
+for _, block in ipairs(scanner.scan()) do
+  if block.name == "minecraft:diamond_ore" then
+    print(block.x, block.y, block.z)
+  end
+end
+```
+
+### getBlockMeta
+
+```lua
+getBlockMeta(x: integer, y: integer, z: integer): BlockMeta
+```
+
+Get metadata about a single block nearby.
+
+**Parameters**
+
+- `x` (`integer`): How many blocks to the east, or to the west if negative.
+- `y` (`integer`): How many blocks up, or down if negative.
+- `z` (`integer`): How many blocks to the south, or to the north if negative.
+
+**Returns** [`BlockMeta`](../reference/metadata-blocks.md#blockmeta)
+
+Gives more information than `scan`, such as the text on a sign. See [block metadata](../reference/metadata-blocks.md).
+
+Errors with "X coordinate out of bounds" (or Y or Z) if it is too far away.

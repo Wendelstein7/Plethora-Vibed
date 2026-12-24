@@ -13,7 +13,7 @@ Sizes and positions are in blocks. Objects are put in an [origin](#origin3d), an
 
 ## Canvas3d
 
-Returned by [`canvas3d`](../reference/glasses.md#canvas3d).
+Returned by [`canvas3d`](../items/glasses.md#canvas3d).
 
 Methods: [`clear`](#canvas3dclear), [`create`](#canvas3dcreate)
 

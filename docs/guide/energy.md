@@ -10,10 +10,10 @@ often you can use them.
 
 | Method | Cost |
 | --- | --- |
-| [`fire`](../reference/laser.md#fire) | 10 for each unit of potency |
-| [`launch`](../reference/kinetic.md#launch) | 10 for each unit of power |
-| [`scan`](../reference/scanner.md#scan) | 50 for each level of the scanner |
-| [`sense`](../reference/sensor.md#sense) | 40 for each level of the sensor |
+| [`fire`](../items/laser.md#fire) | 10 for each unit of potency |
+| [`launch`](../items/kinetic.md#launch) | 10 for each unit of power |
+| [`scan`](../items/scanner.md#scan) | 50 for each level of the scanner |
+| [`sense`](../items/sensor.md#sense) | 40 for each level of the sensor |
 
 All others are free. That includes `scan` and `sense` without upgrades.
 

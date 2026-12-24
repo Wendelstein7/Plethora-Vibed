@@ -1,0 +1,101 @@
+---
+title: Neural interface
+description: A computer you wear on your face.
+---
+
+<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+
+# Neural interface
+
+![Neural interface](../public/images/items/neural_interface.png)
+
+A neural interface is a computer which you wear on your face. It keeps running while you walk around.
+[The guide](../guide/neural-interface.md) explains how to use it.
+
+## Features
+
+| | |
+| --- | --- |
+| Name of the item | `plethora:neural_interface` |
+| Stacks up to | 1 |
+
+- It is an advanced computer with a colour screen, and runs all normal programs.
+- It has five slots for modules, and five for speakers and wireless modems.
+- It starts by itself when you put it on or join the game, so `startup.lua` always runs.
+- Its files, name and modules stay in the item, also if you take it off or give it to somebody else.
+- You can put it in a disk drive to read and change its files with another computer.
+
+![A player who wears a neural interface](../public/images/pages/neural-interface.png)
+
+## Crafting
+
+![Recipe: Gold Ingot, Iron Ingot, Advanced Pocket Computer, Redstone Dust, Any wired modem](../public/images/recipes/neural_interface.png)
+
+| | | |
+| :---: | :---: | :---: |
+| | | Gold Ingot |
+| Iron Ingot | Advanced Pocket Computer | Redstone Dust |
+| | Gold Ingot | Any wired modem |
+
+The pocket computer has to be an advanced one. The neural interface keeps its files and name, and also its speaker or modem.
+
+## Where it fits
+
+**Right-click** to put it on. It goes in the face slot of
+[Trinkets Updated](https://modrinth.com/mod/trinkets-updated), next to your helmet, so you can wear both. Only players can
+wear one.
+
+Open its screen with a [neural connector](../items/neural-connector.md) to see its own slots:
+
+| Slots | For |
+| --- | --- |
+| Top, bottom, left, right and front | A speaker, wireless modem or ender modem |
+| Five module slots | Any module of Plethora |
+
+![The screen of a neural interface, with its module slots at the right](../public/images/pages/neural-interface-screen.png)
+
+## Example
+
+Warns you with a sound when your health is low. This uses both kinds of slots: a speaker as well as modules.
+
+```lua
+-- Beeps when your health is low, faster as it gets worse.
+-- Needs a speaker, an introspection module and an entity sensor.
+local ni = peripheral.wrap("back")
+local speaker = peripheral.find("speaker") or error("There is no speaker", 0)
+local WARN_BELOW = 8 -- Four hearts
+
+local warned = false
+while true do
+  local health = ni.getMetaOwner().health
+  if health > 0 and health < WARN_BELOW then
+    if not warned then print(("Careful, you only have %.1f hearts left!"):format(health / 2)) end
+    warned = true
+    speaker.playNote("bell", 3, 24 - health)
+    sleep(0.2 + health / 10)
+  else
+    warned = false
+    sleep(0.5)
+  end
+end
+```
+
+[Download this program](../examples/low_health.lua)
+
+## Lua methods
+
+| Module | What it adds |
+| --- | --- |
+| [Overlay glasses](../items/glasses.md) | [`canvas`](../items/glasses.md#canvas), [`canvas3d`](../items/glasses.md#canvas3d) |
+| [Introspection module](../items/introspection.md) | [`getEnder`](../items/introspection.md#getender), [`getEquipment`](../items/introspection.md#getequipment), [`getID`](../items/introspection.md#getid), [`getInventory`](../items/introspection.md#getinventory), [`getName`](../items/introspection.md#getname) |
+| [Keyboard](../items/keyboard.md) | [Events](../items/keyboard.md#events) for the keys you press |
+| [Kinetic augment](../items/kinetic.md) | [`launch`](../items/kinetic.md#launch), [`look`](../items/kinetic.md#look), [`swing`](../items/kinetic.md#swing), [`use`](../items/kinetic.md#use) |
+| [Frickin' laser beam](../items/laser.md) | [`fire`](../items/laser.md#fire) |
+| [Block scanner](../items/scanner.md) | [`getBlockMeta`](../items/scanner.md#getblockmeta), [`scan`](../items/scanner.md#scan) |
+| [Entity sensor](../items/sensor.md) | [`getMetaByID`](../items/sensor.md#getmetabyid), [`getMetaByName`](../items/sensor.md#getmetabyname), [`sense`](../items/sensor.md#sense) |
+
+Use these with `peripheral.wrap("back")`, which has the methods of all modules at once. Speakers and modems are on the side
+of their slot, or use `peripheral.find`. The [methods of all modules](../reference/modules.md) are available as soon as
+there is at least one module.
+
+`getMetaOwner` is only available with an introspection module **and** an entity sensor.

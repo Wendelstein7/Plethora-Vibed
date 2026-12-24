@@ -3,7 +3,7 @@ Everything which can be drawn in the world. [The guide](../guide/glasses.md) exp
 Sizes and positions are in blocks. Objects are put in an [origin](#origin3d), and their positions are relative to it.
 
 ## Canvas3d
-Returned by [`canvas3d`](../reference/glasses.md#canvas3d).
+Returned by [`canvas3d`](../items/glasses.md#canvas3d).
 
 ## Canvas3d.create
 - `offset`: Where to put the origin relative to your eyes, as `{ x, y, z }`. Exactly at your eyes by default.

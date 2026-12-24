@@ -7,11 +7,76 @@ description: Read and give redstone signals on all sides.
 
 # Redstone integrator
 
-The redstone integrator is a block which reads and gives redstone signals on all six of its sides. It is a normal
-peripheral, so it can be next to a computer or on a wired network. Its type is `redstone_integrator`.
+![Redstone integrator](../public/images/items/redstone_integrator.png)
 
-It uses the directions of the world (`north`, `south`, `east`, `west`, `up` and `down`), and not the sides of the computer.
-`top` and `bottom` can be used instead of `up` and `down`.
+The redstone integrator is a block which reads and gives redstone signals on all six of its sides.
+
+## Features
+
+| | |
+| --- | --- |
+| Name of the item | `plethora:redstone_integrator` |
+| Stacks up to | 64 |
+
+- It is a normal peripheral with the type `redstone_integrator`, so one computer can use many of them.
+- It uses the directions of the world (`north`, `south`, `east`, `west`, `up` and `down`), and not the sides of the
+  computer. `top` and `bottom` can be used instead of `up` and `down`.
+- Signals can be on or off, have a strength from 0 to 15, or be bundled with 16 colours.
+- It also powers the blocks next to it, just like a repeater does.
+- Like any solid block, it passes on the power of a lever or button on it to everything around it. Put these on a block
+  next to it instead.
+- You need a pickaxe to break it.
+
+![A redstone integrator with three lamps, one of which is on](../public/images/pages/redstone-integrator.png)
+
+## Crafting
+
+![Recipe: Stone, Redstone Dust, Networking Cable](../public/images/recipes/redstone_integrator.png)
+
+| | | |
+| :---: | :---: | :---: |
+| Stone | Redstone Dust | Stone |
+| Redstone Dust | Networking Cable | Redstone Dust |
+| Stone | Redstone Dust | Stone |
+
+## Where it fits
+
+Place it next to a computer, or connect it with a wired modem to use it from far away.
+
+## Example
+
+A traffic light, which you can turn on and off with a lever.
+
+```lua
+-- A traffic light with three lamps, which only works while a lever is on.
+-- Needs a redstone integrator with lamps on three sides, and a block with a lever on top of it.
+-- Do not put the lever on the integrator itself, as that turns on all lamps at once.
+local integrator = peripheral.find("redstone_integrator") or error("No redstone integrator found", 0)
+local RED, YELLOW, GREEN = "north", "east", "south"
+
+local function show(lamp)
+  for _, side in ipairs { RED, YELLOW, GREEN } do
+    integrator.setOutput(side, side == lamp)
+  end
+end
+
+while true do
+  if integrator.getInput("up") then
+    show(RED) sleep(3)
+    show(GREEN) sleep(3)
+    show(YELLOW) sleep(1)
+  else
+    show(nil)
+    os.pullEvent("redstone") -- Wait until the lever changes
+  end
+end
+```
+
+[Download this program](../examples/traffic_light.lua)
+
+Also have a look at [a door for certain players](../guide/examples.md#door-for-certain-players).
+
+## Lua methods
 
 All methods which have `Analog` in their name are also available with `Analogue`.
 
@@ -27,7 +92,7 @@ while true do
 end
 ```
 
-## getSides
+### getSides
 
 ```lua
 getSides(): string[]
@@ -39,7 +104,7 @@ Get the names of all sides.
 
 Returns the names in capital letters, such as `"NORTH"`. Other methods ignore the difference.
 
-## setOutput
+### setOutput
 
 ```lua
 setOutput(side: string, on: boolean)
@@ -52,7 +117,7 @@ Turn the redstone signal of a side on (at full strength) or off.
 - `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
 - `on` (`boolean`): Whether to give a signal.
 
-## getOutput
+### getOutput
 
 ```lua
 getOutput(side: string): boolean
@@ -66,7 +131,7 @@ Get whether we are giving a redstone signal on a side.
 
 **Returns** `boolean`
 
-## getInput
+### getInput
 
 ```lua
 getInput(side: string): boolean
@@ -80,7 +145,7 @@ Get whether a side receives a redstone signal.
 
 **Returns** `boolean`
 
-## setAnalogOutput
+### setAnalogOutput
 
 ```lua
 setAnalogOutput(side: string, strength: integer)
@@ -95,7 +160,7 @@ Set the strength of the redstone signal of a side.
 
 Errors with "Power out of range" for any other number.
 
-## getAnalogOutput
+### getAnalogOutput
 
 ```lua
 getAnalogOutput(side: string): integer
@@ -109,7 +174,7 @@ Get the strength of the redstone signal we are giving on a side.
 
 **Returns** `integer`
 
-## getAnalogInput
+### getAnalogInput
 
 ```lua
 getAnalogInput(side: string): integer
@@ -125,7 +190,7 @@ Get the strength of the redstone signal a side receives.
 
 Returns the strength of the signal, from 0 to 15.
 
-## setBundledOutput
+### setBundledOutput
 
 ```lua
 setBundledOutput(side: string, colours: integer)
@@ -145,7 +210,7 @@ local integrator = peripheral.find("redstone_integrator")
 integrator.setBundledOutput("up", colours.combine(colours.red, colours.blue))
 ```
 
-## getBundledOutput
+### getBundledOutput
 
 ```lua
 getBundledOutput(side: string): integer
@@ -159,7 +224,7 @@ Get the bundled cable signal we are giving on a side.
 
 **Returns** `integer`
 
-## getBundledInput
+### getBundledInput
 
 ```lua
 getBundledInput(side: string): integer
@@ -173,7 +238,7 @@ Get the bundled cable signal a side receives.
 
 **Returns** `integer`
 
-## testBundledInput
+### testBundledInput
 
 ```lua
 testBundledInput(side: string, colours: integer): boolean

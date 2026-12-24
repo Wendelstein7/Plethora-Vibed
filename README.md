@@ -47,7 +47,8 @@ Building requires JDK 25.
 The documentation is in [`docs`](docs/README.md), and always matches this version of the mod:
 
 - [Getting started](docs/guide/getting-started.md) and other guides
-- [All methods of modules](docs/reference/modules.md) and [metadata](docs/reference/metadata-entities.md)
+- [Every item and block](docs/items), with recipes, methods and a program to try
+- [Methods of the 2D canvas](docs/reference/canvas-2d.md) and [metadata](docs/reference/metadata-entities.md)
 - [Example programs](docs/examples)
 - [Type definitions](docs/public/plethora.lua) for the Lua language server
 

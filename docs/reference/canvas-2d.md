@@ -17,7 +17,7 @@ An object which has been removed can not be used any more: its methods error wit
 
 ## Canvas2d
 
-Returned by [`canvas`](../reference/glasses.md#canvas). Groups and frames have the same methods to add objects.
+Returned by [`canvas`](../items/glasses.md#canvas). Groups and frames have the same methods to add objects.
 
 Methods: [`addDot`](#canvas2dadddot), [`addGroup`](#canvas2daddgroup), [`addItem`](#canvas2dadditem), [`addLine`](#canvas2daddline), [`addLines`](#canvas2daddlines), [`addPolygon`](#canvas2daddpolygon), [`addRectangle`](#canvas2daddrectangle), [`addText`](#canvas2daddtext), [`addTriangle`](#canvas2daddtriangle), [`clear`](#canvas2dclear), [`getSize`](#canvas2dgetsize)
 

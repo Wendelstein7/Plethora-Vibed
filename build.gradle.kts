@@ -184,14 +184,25 @@ tasks {
     dependsOn("runGameTest")
   }
 
+  // The pictures are made by one of the client tests, as this needs a screen.
+  val updatePictures = "generateDocsPictures" in gradle.startParameter.taskNames
+  named<JavaExec>("runClientGameTest") {
+    if (updatePictures) systemProperty("plethora.docs.pictures", file("docs/public/images").path)
+  }
+  register("generateDocsPictures") {
+    group = "documentation"
+    description = "Updates the pictures of items and recipes in the docs folder."
+    dependsOn("runClientGameTest")
+  }
+
   // Tests also run the examples from the documentation
   named<ProcessResources>("processGametestResources") {
     from("docs/examples") { into("scripts/examples") }
 
-    // Skip all other tests when we only need the documentation. DocsTests is the last one, so this remains valid JSON.
-    inputs.property("updateDocs", updateDocs)
-    if (updateDocs) filesMatching("fabric.mod.json") {
-      filter { if (Regex("""plethora\.test\.\w+Tests""") in it) "" else it }
+    // Skip all other tests when we only need the documentation. The ones for this are last, so this remains valid JSON.
+    inputs.property("updateDocs", updateDocs || updatePictures)
+    if (updateDocs || updatePictures) filesMatching("fabric.mod.json") {
+      filter { if (Regex("""plethora\.test\.(client\.(?!ItemPage))?[A-Z]\w+Tests""") in it) "" else it }
     }
   }
 

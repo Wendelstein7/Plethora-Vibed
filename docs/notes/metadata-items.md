@@ -1,4 +1,4 @@
-This is what [`getItemDetail`](../reference/introspection.md#inventorygetitemdetail) returns. The same goes for that of any
+This is what [`getItemDetail`](../items/introspection.md#inventorygetitemdetail) returns. The same goes for that of any
 other inventory, such as a chest, and for `turtle.getItemDetail(slot, true)`: Plethora adds its fields to those of
 CC: Tweaked.
 

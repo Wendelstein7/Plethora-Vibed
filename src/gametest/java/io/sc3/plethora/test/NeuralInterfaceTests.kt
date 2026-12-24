@@ -1,5 +1,6 @@
 package io.sc3.plethora.test
 
+import dan200.computercraft.shared.peripheral.diskdrive.DiskDriveBlockEntity
 import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.util.NonNegativeId
 import eu.pb4.trinkets.api.TrinketsApi
@@ -323,4 +324,19 @@ class NeuralInterfaceTests {
     }
     succeedAfter(run)
   }
+  /** Other computers can use the files of a neural interface, just like those of a pocket computer. */
+  @GameTest(maxTicks = 200)
+  fun diskDrive(helper: GameTestHelper) = with(helper) {
+    val stack = ItemStack(ModItems.NEURAL_INTERFACE)
+    stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(installScript("")))
+    val drive = BlockPos(2, 1, 1)
+    setBlock(drive, ModRegistry.Blocks.DISK_DRIVE.get())
+    getBlockEntity(drive, DiskDriveBlockEntity::class.java).setItem(0, stack)
+    succeedAfter(placeComputer(BlockPos(1, 1, 1), """
+      local drive = peripheral.find("drive")
+      while not drive.hasData() do sleep(0) end
+      expect(fs.exists(fs.combine(drive.getMountPath(), "startup.lua")), true, "file of the neural interface")
+    """))
+  }
+
 }

@@ -12,17 +12,27 @@ You need to know the basics of CC: Tweaked, such as how to write and run a progr
 
 ## The modules
 
-| Module | What it does |
-| --- | --- |
-| [Block scanner](../reference/scanner.md) | Finds and inspects the blocks around you |
-| [Entity sensor](../reference/sensor.md) | Finds and inspects players, mobs and items |
-| [Introspection module](../reference/introspection.md) | Reads and changes the inventory of a player |
-| [Frickin' laser beam](../reference/laser.md) | Fires lasers |
-| [Kinetic augment](../reference/kinetic.md) | Moves you, or lets a turtle use items like a player |
-| [Overlay glasses](../reference/glasses.md) | Draw on your screen and in the world |
-| [Keyboard](../guide/neural-interface.md#typing) | Lets you type while you walk around |
+| | Module | What it does |
+| --- | --- | --- |
+| ![Block scanner](../public/images/items/module_scanner.png) | [Block scanner](../items/scanner.md) | Finds and inspects the blocks around you |
+| ![Entity sensor](../public/images/items/module_sensor.png) | [Entity sensor](../items/sensor.md) | Finds and inspects players, mobs and items |
+| ![Introspection module](../public/images/items/module_introspection.png) | [Introspection module](../items/introspection.md) | Reads and changes the inventory of a player |
+| ![Frickin' laser beam](../public/images/items/module_laser.png) | [Frickin' laser beam](../items/laser.md) | Fires lasers |
+| ![Kinetic augment](../public/images/items/module_kinetic.png) | [Kinetic augment](../items/kinetic.md) | Moves you, or lets a turtle use items like a player |
+| ![Overlay glasses](../public/images/items/module_glasses.png) | [Overlay glasses](../items/glasses.md) | Draw on your screen and in the world |
+| ![Keyboard](../public/images/items/module_keyboard.png) | [Keyboard](../items/keyboard.md) | Lets you type while you walk around |
 
-All recipes are in Minecraft's recipe book.
+## Other items and blocks
+
+| | Item | What it does |
+| --- | --- | --- |
+| ![Neural interface](../public/images/items/neural_interface.png) | [Neural interface](../items/neural-interface.md) | A computer you wear on your face |
+| ![Neural connector](../public/images/items/neural_connector.png) | [Neural connector](../items/neural-connector.md) | Opens the screen of your neural interface |
+| ![Manipulator Mk I](../public/images/items/manipulator_mark_1.png) | [Manipulator Mk I](../items/manipulator-mark-1.md) | A block which holds one module |
+| ![Manipulator Mk II](../public/images/items/manipulator_mark_2.png) | [Manipulator Mk II](../items/manipulator-mark-2.md) | A block which holds five modules |
+| ![Redstone integrator](../public/images/items/redstone_integrator.png) | [Redstone integrator](../items/redstone-integrator.md) | A block which reads and gives redstone signals on all sides |
+
+Each of these has its own page, with its recipe, where it fits, its methods and a program to try.
 
 ## Where modules go
 

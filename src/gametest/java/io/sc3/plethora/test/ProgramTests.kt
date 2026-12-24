@@ -154,10 +154,11 @@ class ProgramTests {
     val cow = spawnWithNoFreeWill(EntityTypes.COW, BlockPos(6, 1, 2))
     spawnWithNoFreeWill(EntityTypes.HUSK, BlockPos(2, 1, 6))
 
-    placeComputer(COMPUTER, script("examples/turret"))
+    val script = placeComputer(COMPUTER, script("examples/turret"))
     succeedWhen {
       assertEntityNotPresent(EntityTypes.HUSK)
       checkEquals(cow.maxHealth, cow.health, "Cow's health")
+      script.finished = true // Tests run slower while there are programs running
     }
   }
 
@@ -177,6 +178,7 @@ class ProgramTests {
       checkEquals(1, player.inventory.countItem(Items.COOKED_BEEF), "Steak")
       checkEquals(3, player.inventory.countItem(Items.CARROT), "Carrots")
       run.first.remove()
+      run.second.finished = true
       succeed()
     }
   }
@@ -193,7 +195,7 @@ class ProgramTests {
     player.setGameMode(GameType.SURVIVAL)
     fun move(z: Double) = player.snapTo(absoluteVec(net.minecraft.world.phys.Vec3(3.5, 1.0, z)), 0f, 0f)
     move(7.9)
-    placeComputer(MANIPULATOR, script("examples/sensor_door").replace("Steve", player.gameProfile.name()))
+    val script = placeComputer(MANIPULATOR, script("examples/sensor_door").replace("Steve", player.gameProfile.name()))
 
     runAfterDelay(60) {
       assertBlockProperty(door, RedstoneLampBlock.LIT, false)
@@ -205,6 +207,7 @@ class ProgramTests {
     }
     runAfterDelay(140) {
       assertBlockProperty(door, RedstoneLampBlock.LIT, false)
+      script.finished = true
       level.server.playerList.remove(player)
       succeed()
     }

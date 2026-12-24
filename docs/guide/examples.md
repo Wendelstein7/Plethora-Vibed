@@ -47,3 +47,22 @@ Shows your health, food, armour and what you are holding.
 ## Door for certain players
 
 <<< @/examples/sensor_door.lua
+
+## Small programs
+
+The page of each item has a shorter program to begin with:
+
+| Program | For |
+| --- | --- |
+| [Nearest ore](../items/scanner.md#example) | Block scanner |
+| [Who comes and goes](../items/sensor.md#example) | Entity sensor |
+| [Restocking your inventory](../items/introspection.md#example) | Introspection module |
+| [Laser drill](../items/laser.md#example) | Frickin' laser beam, in a turtle |
+| [Wool farm](../items/kinetic.md#example) | Kinetic augment, in a turtle |
+| [Clock](../items/glasses.md#example) | Overlay glasses |
+| [Stopwatch](../items/keyboard.md#example) | Keyboard and overlay glasses |
+| [Low health warning](../items/neural-interface.md#example) | Neural interface with a speaker |
+| [What is inside](../items/neural-connector.md#example) | Any neural interface |
+| [Ripe crops](../items/manipulator-mark-1.md#example) | Manipulator with a block scanner |
+| [Ore blaster](../items/manipulator-mark-2.md#example) | Manipulator with a block scanner and a laser |
+| [Traffic light](../items/redstone-integrator.md#example) | Redstone integrator |

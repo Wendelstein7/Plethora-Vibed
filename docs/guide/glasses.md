@@ -5,7 +5,7 @@ description: Draw on your screen and in the world.
 
 # Overlay glasses
 
-With [overlay glasses](../reference/glasses.md) in your [neural interface](../guide/neural-interface.md), programs can draw on your
+With [overlay glasses](../items/glasses.md) in your [neural interface](../guide/neural-interface.md), programs can draw on your
 screen and in the world. Only you can see it.
 
 ![A list of ores on the screen, and boxes around ores in the world](../public/images/ore_xray.png)
@@ -95,7 +95,7 @@ box.setDepthTested(false)
 ### Marking blocks
 
 A scanner gives positions relative to the block your eyes are in, while an origin is exactly at your eyes. Subtract where
-you are within that block, which you get from [`getMetaOwner`](../reference/introspection.md#getmetaowner):
+you are within that block, which you get from [`getMetaOwner`](../items/introspection.md#getmetaowner):
 
 ```lua
 local ni = peripheral.wrap("back")

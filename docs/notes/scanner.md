@@ -1,6 +1,37 @@
 The block scanner looks at the blocks around you. See [the guide](../guide/scanner-and-sensor.md) for how positions work.
 
-It reaches 8 blocks in every direction. [Upgrading](../guide/scanner-and-sensor.md#upgrades) it increases this to at most 16.
+## Features
+- It reaches 8 blocks in every direction. [Upgrading](../guide/scanner-and-sensor.md#upgrades) it increases this to at most 16.
+- **Hold it in either hand** to see nearby ores through walls, without any computer. Each ore has its own colour, which
+  you can change in the settings of Plethora with Mod Menu.
+
+![Coloured lights show ores through the ground, while holding a scanner](../public/images/pages/scanner.png)
+
+## Crafting
+The second recipe increases the level of the scanner by one, until it reaches 16 blocks.
+
+## Where it fits
+Turtles and pocket computers can not hold a scanner with a higher level.
+
+## Example
+Tells you how to get to the nearest ore. This works wherever the scanner is.
+
+<<< @/examples/nearest_ore.lua
+
+It prints something like this:
+
+```
+Found minecraft:deepslate_diamond_ore
+1 east
+1 up
+2 south
+```
+
+More programs with a scanner: [ore finder](../guide/examples.md#ore-finder), [ripe crops](../items/manipulator-mark-1.md#example)
+and [ore blaster](../items/manipulator-mark-2.md#example).
+
+## Lua methods
+The [methods of all modules](../reference/modules.md) are available as well.
 
 ## scan
 Returns a list with a table for each block, including air. That is 4913 blocks for a scanner without upgrades.

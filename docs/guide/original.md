@@ -17,7 +17,7 @@ This is a port of [SquidDev's Plethora](https://github.com/SquidDev-CC/plethora)
 | `inventory.getItem(slot).drop(limit)` | `inventory.drop(slot, limit)` |
 | `heal` of food | `hunger` |
 | `canvas.addItem(position, item, damage, scale)` | `canvas.addItem(position, item, scale)` |
-| `"inventory"` and `"ender_chest"` as names in `pushItems` | A [bound introspection module](../reference/introspection.md) |
+| `"inventory"` and `"ender_chest"` as names in `pushItems` | A [bound introspection module](../items/introspection.md) |
 
 - Launching yourself costs [energy](../guide/energy.md), but you have 250 instead of 100.
 - Upgrading a scanner or sensor also needs a netherite ingot.

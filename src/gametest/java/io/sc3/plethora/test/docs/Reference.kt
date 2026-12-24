@@ -10,11 +10,13 @@ import io.sc3.plethora.gameplay.modules.glasses.objects.object2d.*
 import io.sc3.plethora.gameplay.modules.glasses.objects.object3d.*
 import io.sc3.plethora.gameplay.redstone.RedstoneIntegratorPeripheral
 import io.sc3.plethora.gameplay.registry.PlethoraModules
+import io.sc3.plethora.gameplay.registry.Registration.ModItems
 import io.sc3.plethora.integration.vanilla.peripherals.BrewingStandGenericPeripheral
 import io.sc3.plethora.integration.vanilla.peripherals.FurnaceGenericPeripheral
 import io.sc3.plethora.integration.vanilla.peripherals.SignGenericPeripheral
 import io.sc3.plethora.util.RangedInventoryWrapper
 import net.minecraft.resources.Identifier
+import net.minecraft.world.item.Item
 import java.nio.file.Path
 import kotlin.io.path.readText
 
@@ -32,8 +34,12 @@ class Reference(private val docs: Path) {
   /** A page, on which each method has a section with [methods] its title. */
   private class Page(
     val file: String, val title: String, val description: String,
-    val methods: Methods, val objects: Map<String, Methods> = emptyMap(), val shared: String? = null
-  )
+    val methods: Methods = emptyMap(), val objects: Map<String, Methods> = emptyMap(), val shared: String? = null,
+    /** The item this page is about, if any. */
+    val item: Item? = null
+  ) {
+    val path = if (item == null) "reference/$file.md" else "items/$file.md"
+  }
 
   // region Finding methods
 
@@ -96,19 +102,34 @@ class Reference(private val docs: Path) {
   // endregion
 
   private val pages = listOf(
-    Page("modules", "Methods of all modules", "Methods to find out which modules and methods are available.", general),
-    Page("scanner", "Block scanner", "Find and inspect the blocks around you.", scanner),
-    Page("sensor", "Entity sensor", "Find and inspect players, mobs and items.", sensor),
+    Page("scanner", "Block scanner", "Find and inspect the blocks around you.", scanner, item = ModItems.SCANNER_MODULE),
+    Page("sensor", "Entity sensor", "Find and inspect players, mobs and items.", sensor, item = ModItems.SENSOR_MODULE),
     Page(
       "introspection", "Introspection module", "Read and change the inventory of a player.", introspection,
-      mapOf("Inventory" to inventory)
+      mapOf("Inventory" to inventory), item = ModItems.INTROSPECTION_MODULE
     ),
-    Page("laser", "Frickin' laser beam", "Fire lasers at entities and blocks.", laser),
-    Page("kinetic", "Kinetic augment", "Move, attack and use items, as a player or turtle.", kineticPlayer),
-    Page("glasses", "Overlay glasses", "Draw on your screen and in the world.", glasses),
+    Page("laser", "Frickin' laser beam", "Fire lasers at entities and blocks.", laser, item = ModItems.LASER_MODULE),
+    Page(
+      "kinetic", "Kinetic augment", "Move, attack and use items, as a player or turtle.", kineticPlayer,
+      item = ModItems.KINETIC_MODULE
+    ),
+    Page("glasses", "Overlay glasses", "Draw on your screen and in the world.", glasses, item = ModItems.GLASSES_MODULE),
+    Page("keyboard", "Keyboard", "Type while you walk around, or from a distance.", item = ModItems.KEYBOARD_MODULE),
+    Page("neural-interface", "Neural interface", "A computer you wear on your face.", item = ModItems.NEURAL_INTERFACE),
+    Page("neural-connector", "Neural connector", "Opens the screen of your neural interface.", item = ModItems.NEURAL_CONNECTOR),
+    Page(
+      "manipulator-mark-1", "Manipulator Mk I", "Lets computers use one module.", item = ModItems.MANIPULATOR_MARK_1
+    ),
+    Page(
+      "manipulator-mark-2", "Manipulator Mk II", "Lets computers use five modules at once.", item = ModItems.MANIPULATOR_MARK_2
+    ),
+    Page(
+      "redstone-integrator", "Redstone integrator", "Read and give redstone signals on all sides.", integrator,
+      item = ModItems.REDSTONE_INTEGRATOR
+    ),
+    Page("modules", "Methods of all modules", "Methods to find out which modules and methods are available.", general),
     Page("canvas-2d", "2D canvas", "All objects you can draw on your screen.", emptyMap(), objects2d, "shared-2d"),
     Page("canvas-3d", "3D canvas", "All objects you can draw in the world.", emptyMap(), objects3d, "shared-3d"),
-    Page("redstone-integrator", "Redstone integrator", "Read and give redstone signals on all sides.", integrator),
     Page("blocks", "Furnaces, brewing stands and signs", "Extra methods for some of Minecraft's blocks.", emptyMap(), blocks),
   )
   private val metadata = listOf(
@@ -123,8 +144,8 @@ class Reference(private val docs: Path) {
   val fields = metadata.flatMap { Fields.parse(notes.getValue(it.first)) }
 
   /** The page on which each object is described. */
-  private val objectPages = pages.flatMap { page -> page.objects.keys.map { it to page.file } }.toMap() +
-    metadata.flatMap { (file, _, _) -> Fields.parse(notes.getValue(file)).map { it.name to file } }
+  private val objectPages = pages.flatMap { page -> page.objects.keys.map { it to page.path } }.toMap() +
+    metadata.flatMap { (file, _, _) -> Fields.parse(notes.getValue(file)).map { it.name to "reference/$file.md" } }
 
   /** Explains a parameter, using the notes of its method if possible. */
   private fun explain(file: String, section: Section, parameter: String) =
@@ -137,7 +158,7 @@ class Reference(private val docs: Path) {
   private fun link(type: String): String {
     val name = type.removeSuffix("[]")
     val page = objectPages[name] ?: return if (type == "Item") "[`Item`](../reference/metadata-items.md)" else "`$type`"
-    return "[`$type`](../reference/$page.md#${name.lowercase()})"
+    return "[`$type`](../$page#${name.lowercase()})"
   }
 
   private fun StringBuilder.method(file: String, method: MethodDoc, section: Section) {
@@ -165,28 +186,31 @@ class Reference(private val docs: Path) {
     if (section.text.isNotEmpty()) appendLine("${section.text}\n")
   }
 
-  private fun page(page: Page): String {
+  private fun page(page: Page, items: ItemPages? = null): String {
     val notes = notes.getValue(page.file)
     val shared = page.shared?.let(this.notes::getValue)
-    val missing = page.methods.keys - notes.sections.keys
+    val missing = page.methods.keys + (if (page.item != null) ITEM_SECTIONS else emptySet()) - notes.sections.keys
     require(missing.isEmpty()) { "${notes.file} does not explain $missing" }
 
     return buildString {
-      header(page.title, page.description)
+      header(page.title, page.description, page.item)
       appendLine("${notes.intro}\n")
 
       for ((title, section) in notes.sections) {
         val type = title.substringBefore('.')
         val method = page.methods[title] ?: page.objects[type]?.get(title.substringAfter('.', ""))
-        require(method != null || title in page.objects || title in OTHER_SECTIONS) { "${notes.file}: Unknown section $title" }
+        val other = title in OTHER_SECTIONS || page.item != null && title in ITEM_SECTIONS
+        require(method != null || title in page.objects || other) { "${notes.file}: Unknown section $title" }
 
-        appendLine(if ('.' in title) "### $title\n" else "## $title\n")
+        // The methods of an item are only a part of its page
+        appendLine(if ('.' in title || method != null && page.item != null) "### $title\n" else "## $title\n")
         if (method != null) {
           method(page.file, method, section)
           continue
         }
 
-        if (section.text.isNotEmpty()) appendLine("${section.text}\n")
+        if (page.item != null) items?.section(this, page.item, title)
+        if (section.text.isNotEmpty()) appendLine("${includePrograms(section.text)}\n")
         page.objects[title]?.let { methods -> objectMethods(notes, shared, title, methods) }
       }
 
@@ -201,6 +225,13 @@ class Reference(private val docs: Path) {
         }
       }
     }.finish()
+  }
+
+  /** Put programs into the page itself, so they can also be read on GitHub. */
+  private fun includePrograms(text: String) = PROGRAM.replace(text) { match ->
+    val file = match.groupValues[1]
+    val code = docs.resolve(file).readText().trim()
+    "```lua\n$code\n```\n\n[Download this program](../$file)"
   }
 
   /** Lists all methods of an object, and where to find them. */
@@ -236,10 +267,11 @@ class Reference(private val docs: Path) {
     }.finish()
   }
 
-  private fun StringBuilder.header(title: String, description: String) {
+  private fun StringBuilder.header(title: String, description: String, item: Item? = null) {
     appendLine("---\ntitle: $title\ndescription: $description\n---\n")
     appendLine("<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->\n")
     appendLine("# $title\n")
+    if (item != null) appendLine("![$title](../public/${ItemPages.picture(item)})\n")
   }
 
   private fun String.finish() = trim().replace(Regex("\n{3,}"), "\n\n") + "\n"
@@ -348,12 +380,24 @@ class Reference(private val docs: Path) {
 
   /** All generated files, relative to the docs folder. */
   fun generate(): Map<String, String> = buildMap {
-    for (page in pages) put("reference/${page.file}.md", page(page))
+    for (page in pages) if (page.item == null) put(page.path, page(page))
     for ((file, title, description) in metadata) put("reference/$file.md", metadata(file, title, description))
     put("public/plethora.lua", types())
   }
 
+  /** The page of every item and block. These also need to know how items behave in the game. */
+  fun generateItems(items: ItemPages): Map<String, String> {
+    val missing = items.all - pages.mapNotNull { it.item }.toSet()
+    require(missing.isEmpty()) { "There are no pages for $missing" }
+    return pages.filter { it.item != null }.associate { it.path to page(it, items) }
+  }
+
   companion object {
+    /** Every page about an item has these. */
+    private val ITEM_SECTIONS = setOf("Features", "Crafting", "Where it fits", "Example", "Lua methods")
+
+    private val PROGRAM = Regex("""<<< @/(\S+)""")
+
     private val GENERAL = setOf("listModules", "hasModule", "filterModules", "getDocs", "getMetadata")
 
     /** Both spellings are described at once. */

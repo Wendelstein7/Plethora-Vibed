@@ -1,4 +1,29 @@
-The frickin' laser beam. It fires lasers, which hurt entities and break blocks.
+The frickin' laser beam fires lasers, which hurt entities and break blocks.
+
+## Features
+- **Hold right-click** to charge it, and let go to fire. After one and a half seconds it is at its strongest, and exactly
+  on target. This needs no computer and no energy.
+- Blocks which are broken by a laser drop their items.
+- A laser lights TNT, and also nether portals if you hit the obsidian.
+- Blazes, magma cubes and zombified piglins like lasers: these heal them and make them stronger.
+
+![A manipulator fires a laser at an ore](../public/images/pages/laser.png)
+
+## Crafting
+The book can also be any weapon or tool with Flame or Fire Aspect.
+
+## Where it fits
+
+## Example
+Lets a turtle dig a tunnel, without needing a pickaxe.
+
+<<< @/examples/laser_drill.lua
+
+More programs with a laser: [laser turret](../guide/examples.md#laser-turret) and
+[ore blaster](../items/manipulator-mark-2.md#example).
+
+## Lua methods
+The [methods of all modules](../reference/modules.md) are available as well.
 
 ## fire
 - `potency`: How strong the laser is, from 0.5 to 5.

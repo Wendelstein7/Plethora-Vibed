@@ -1,5 +1,5 @@
-This is what [`sense`](../reference/sensor.md#sense), [`getMetaByID`](../reference/sensor.md#getmetabyid),
-[`getMetaByName`](../reference/sensor.md#getmetabyname) and [`getMetaOwner`](../reference/introspection.md#getmetaowner) return.
+This is what [`sense`](../items/sensor.md#sense), [`getMetaByID`](../items/sensor.md#getmetabyid),
+[`getMetaByName`](../items/sensor.md#getmetabyname) and [`getMetaOwner`](../items/introspection.md#getmetaowner) return.
 
 A field is missing if it does not apply to an entity, so always check for `nil`. Angles are in degrees and speeds in
 blocks per tick.

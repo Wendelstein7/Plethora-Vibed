@@ -5,7 +5,7 @@ description: How positions, directions and ranges work.
 
 # Scanner and sensor
 
-The [block scanner](../reference/scanner.md) and [entity sensor](../reference/sensor.md) tell you what is around you. This guide
+The [block scanner](../items/scanner.md) and [entity sensor](../items/sensor.md) tell you what is around you. This guide
 explains the numbers they give you.
 
 ## Positions

@@ -7,16 +7,97 @@ description: Read and change the inventory of a player.
 
 # Introspection module
 
-The introspection module gives access to the inventory of a player.
+![Introspection module](../public/images/items/module_introspection.png)
 
-- In a neural interface or pocket computer, that is the player who has it.
-- In a manipulator, the module has to be bound to a player first: sneak and right-click while holding it. Do so again to
-  remove the binding.
+The introspection module gives access to the inventory of a player, including their ender chest and what they wear.
+
+## Features
+
+| | |
+| --- | --- |
+| Name of the item | `plethora:module_introspection` |
+| Name of the module | `plethora:introspection` |
+| Stacks up to | 16 |
+
+- **Right-click** with it to open your ender chest, wherever you are.
+- **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Do so again to remove the binding. A
+  bound module glows, and shows the name of its player.
+- Together with an [entity sensor](../items/sensor.md), it also tells you your health, food and much more.
+
+## Crafting
+
+![Recipe: Gold Ingot, Ender Chest, Diamond Helmet](../public/images/recipes/module_introspection.png)
+
+| | | |
+| :---: | :---: | :---: |
+| Gold Ingot | Ender Chest | Gold Ingot |
+| Ender Chest | Diamond Helmet | Ender Chest |
+| Gold Ingot | Ender Chest | Gold Ingot |
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](../items/manipulator-mark-1.md) | Any slot | [`getEnder`](#getender), [`getEquipment`](#getequipment), [`getID`](#getid), [`getInventory`](#getinventory), [`getName`](#getname) |
+| [Neural interface](../items/neural-interface.md) | Any of the five module slots | [`getEnder`](#getender), [`getEquipment`](#getequipment), [`getID`](#getid), [`getInventory`](#getinventory), [`getName`](#getname) |
+| Turtle | Left or right upgrade | Nothing |
+| Pocket computer | Back or top upgrade | [`getEnder`](#getender), [`getEquipment`](#getequipment), [`getID`](#getid), [`getInventory`](#getinventory), [`getName`](#getname) |
+
+- In a neural interface or pocket computer, it gives access to the player who has it.
+- In a manipulator, it gives access to the player it is bound to. Without a binding, it does nothing there.
+- Turtles and pocket computers can not hold a bound module.
+- `getMetaOwner` needs an entity sensor in the same place, so it does not work in a pocket computer.
 
 If the module is bound to a player who isn't on the server, `getInventory`, `getEquipment` and `getEnder` error with
 "Player is not online".
 
-## getID
+## Example
+
+Moves junk out of your inventory while you play, and gives you new torches.
+
+```lua
+-- Puts junk from your inventory in a chest, and gives you new torches when you run out.
+-- Needs a manipulator with an introspection module which is bound to you, and a chest on top of the computer.
+local CHEST = "top"
+local JUNK = { ["minecraft:cobblestone"] = true, ["minecraft:dirt"] = true, ["minecraft:rotten_flesh"] = true }
+local WANTED, AMOUNT = "minecraft:torch", 32
+
+local manipulator = peripheral.find("manipulator") or error("No manipulator found", 0)
+local chest = peripheral.wrap(CHEST) or error("There is no chest", 0)
+
+local function restock()
+  local inventory = manipulator.getInventory()
+  local count = 0
+  for slot, item in pairs(inventory.list()) do
+    if JUNK[item.name] then inventory.pushItems(CHEST, slot) end
+    if item.name == WANTED then count = count + item.count end
+  end
+
+  for slot, item in pairs(chest.list()) do
+    if item.name == WANTED and count < AMOUNT then
+      count = count + inventory.pullItems(CHEST, slot, AMOUNT - count)
+    end
+  end
+end
+
+while true do
+  -- This fails while you're not on the server, so just try again later
+  local ok, message = pcall(restock)
+  if not ok then print(message) end
+  sleep(5)
+end
+```
+
+[Download this program](../examples/restock.lua)
+
+More programs with an introspection module: [status display](../guide/examples.md#status-display) and
+[automatic eating](../guide/examples.md#automatic-eating).
+
+## Lua methods
+
+The [methods of all modules](../reference/modules.md) are available as well.
+
+### getID
 
 ```lua
 getID(): string
@@ -26,9 +107,9 @@ Get your UUID, or that of the player the module is bound to.
 
 **Returns** `string`
 
-The ID of entities returned by [`sense`](../reference/sensor.md#sense) can be compared to this, for instance to ignore yourself.
+The ID of entities returned by [`sense`](../items/sensor.md#sense) can be compared to this, for instance to ignore yourself.
 
-## getName
+### getName
 
 ```lua
 getName(): string
@@ -40,7 +121,7 @@ Get your name, or that of the player the module is bound to.
 
 Returns the name of the player.
 
-## getMetaOwner
+### getMetaOwner
 
 ```lua
 getMetaOwner(): EntityMeta
@@ -59,7 +140,7 @@ print(("Health: %d/%d"):format(me.health, me.maxHealth))
 print("Food: " .. me.food.hunger)
 ```
 
-## getInventory
+### getInventory
 
 ```lua
 getInventory(): Inventory
@@ -67,11 +148,11 @@ getInventory(): Inventory
 
 Get your inventory, including the hotbar.
 
-**Returns** [`Inventory`](../reference/introspection.md#inventory)
+**Returns** [`Inventory`](../items/introspection.md#inventory)
 
 Slots 1 to 9 are the hotbar, and 10 to 36 the rest. Returns an [inventory](#inventory).
 
-## getEquipment
+### getEquipment
 
 ```lua
 getEquipment(): Inventory
@@ -79,7 +160,7 @@ getEquipment(): Inventory
 
 Get the items you are holding and wearing.
 
-**Returns** [`Inventory`](../reference/introspection.md#inventory)
+**Returns** [`Inventory`](../items/introspection.md#inventory)
 
 Returns an [inventory](#inventory) with these slots:
 
@@ -92,7 +173,7 @@ Returns an [inventory](#inventory) with these slots:
 | 5 | Chestplate |
 | 6 | Helmet |
 
-## getEnder
+### getEnder
 
 ```lua
 getEnder(): Inventory
@@ -100,7 +181,7 @@ getEnder(): Inventory
 
 Get your ender chest.
 
-**Returns** [`Inventory`](../reference/introspection.md#inventory)
+**Returns** [`Inventory`](../items/introspection.md#inventory)
 
 Returns an [inventory](#inventory) with 27 slots.
 

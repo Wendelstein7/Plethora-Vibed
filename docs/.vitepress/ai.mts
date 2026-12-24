@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { SiteConfig } from "vitepress";
 import { sidebar } from "./sidebar.mts";
@@ -14,7 +14,7 @@ function plainMarkdown(root: string, source: string): string {
     .replace(/^<<< @\/(.+)$/gm, (_, file) => `\`\`\`lua\n${readFileSync(join(root, file), "utf8").trim()}\n\`\`\``)
     .replace(/^::: \w+ (.+)\n(.*?)\n:::$/gms, "**$1:** $2")
     .replace(/^!\[.*\n\n?/gm, "")
-    .replace(/\]\(\.\.\/((guide|reference)\/)/g, `](${site}$1`)
+    .replace(/\]\(\.\.\/((guide|items|reference|examples)\/)/g, `](${site}$1`)
     .trim() + "\n";
 }
 
@@ -69,6 +69,9 @@ export function writeFilesForAi(config: SiteConfig) {
     `- [Everything in one file](${site}llms-full.txt): All pages above.\n` +
     `- [Lua type definitions](${site}plethora.lua): All methods and fields, for the Lua language server.`,
   );
+
+  // Pages link to these, so they can be downloaded
+  cpSync(join(root, "examples"), join(config.outDir, "examples"), { recursive: true });
 
   writeFileSync(join(config.outDir, "llms.txt"), index.join("\n\n") + "\n");
   writeFileSync(join(config.outDir, "llms-full.txt"), everything.join("\n\n---\n\n") + "\n");

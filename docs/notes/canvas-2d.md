@@ -7,7 +7,7 @@ drawn in the order they were created, so later ones cover earlier ones.
 An object which has been removed can not be used any more: its methods error with "This object has been removed".
 
 ## Canvas2d
-Returned by [`canvas`](../reference/glasses.md#canvas). Groups and frames have the same methods to add objects.
+Returned by [`canvas`](../items/glasses.md#canvas). Groups and frames have the same methods to add objects.
 
 ## Canvas2d.addRectangle
 

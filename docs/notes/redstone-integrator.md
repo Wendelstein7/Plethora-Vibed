@@ -1,9 +1,30 @@
-The redstone integrator is a block which reads and gives redstone signals on all six of its sides. It is a normal
-peripheral, so it can be next to a computer or on a wired network. Its type is `redstone_integrator`.
+The redstone integrator is a block which reads and gives redstone signals on all six of its sides.
 
-It uses the directions of the world (`north`, `south`, `east`, `west`, `up` and `down`), and not the sides of the computer.
-`top` and `bottom` can be used instead of `up` and `down`.
+## Features
+- It is a normal peripheral with the type `redstone_integrator`, so one computer can use many of them.
+- It uses the directions of the world (`north`, `south`, `east`, `west`, `up` and `down`), and not the sides of the
+  computer. `top` and `bottom` can be used instead of `up` and `down`.
+- Signals can be on or off, have a strength from 0 to 15, or be bundled with 16 colours.
+- It also powers the blocks next to it, just like a repeater does.
+- Like any solid block, it passes on the power of a lever or button on it to everything around it. Put these on a block
+  next to it instead.
+- You need a pickaxe to break it.
 
+![A redstone integrator with three lamps, one of which is on](../public/images/pages/redstone-integrator.png)
+
+## Crafting
+
+## Where it fits
+Place it next to a computer, or connect it with a wired modem to use it from far away.
+
+## Example
+A traffic light, which you can turn on and off with a lever.
+
+<<< @/examples/traffic_light.lua
+
+Also have a look at [a door for certain players](../guide/examples.md#door-for-certain-players).
+
+## Lua methods
 All methods which have `Analog` in their name are also available with `Analogue`.
 
 ## Events

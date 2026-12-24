@@ -13,6 +13,7 @@
     ],
     "fabric-gametest": [
       "io.sc3.plethora.test.BlockTests",
+      "io.sc3.plethora.test.ItemProgramTests",
       "io.sc3.plethora.test.LaserTests",
       "io.sc3.plethora.test.LuaApiTests",
       "io.sc3.plethora.test.NeuralInterfaceTests",
@@ -27,7 +28,8 @@
       "io.sc3.plethora.test.client.ClientTests",
       "io.sc3.plethora.test.client.ManipulatorTests",
       "io.sc3.plethora.test.client.NeuralScreenTests",
-      "io.sc3.plethora.test.client.SituationTests"
+      "io.sc3.plethora.test.client.SituationTests",
+      "io.sc3.plethora.test.client.ItemPageTests"
     ]
   },
   "depends": {

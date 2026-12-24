@@ -96,10 +96,39 @@ class DocsTests {
     checkMethodNames(docs, reference)
   }
 
+  /** Put every module everywhere, and write a page for each item with what we find out. */
+  @GameTest(maxTicks = 600)
+  fun items(helper: GameTestHelper): Unit = with(helper) {
+    if (docs == null) return succeed()
+
+    val recipes = RecipeDoc.all(level)
+    for (recipe in recipes) check(recipe.craft(level).item === recipe.result, "Crafting ${recipe.id} gives ${recipe.craft(level)}")
+
+    val facts = ItemFacts(this)
+    succeedAfter(*facts.scripts()) {
+      val uses = Place.entries.flatMap { place -> ItemFacts.MODULES.map { (place to it) to facts.get(place, it) } }.toMap()
+      facts.cleanup()
+
+      val outdated = mutableListOf<String>()
+      try {
+        val pages = ItemPages(recipes, uses)
+        for ((file, text) in Reference(docs).generateItems(pages)) sync(docs.resolve(file), text, outdated)
+
+        // Pictures are taken by the client tests, so we can only check that there is one
+        val pictures = recipes.map { it.picture } + pages.all.map(ItemPages::picture)
+        val missing = pictures.filter { !docs.resolve("public/$it").exists() }
+        check(update || missing.isEmpty(), "Pictures are missing, run ./gradlew generateDocsPictures: $missing")
+      } catch (e: IllegalArgumentException) {
+        throw assertionException(Component.literal(e.message!!))
+      }
+      check(outdated.isEmpty(), "Documentation is outdated, run ./gradlew generateDocs: $outdated")
+    }
+  }
+
   private val outdated = mutableListOf<String>()
 
   /** Write a file, or check that it already has the right contents. */
-  private fun sync(path: Path, text: String) {
+  private fun sync(path: Path, text: String, outdated: MutableList<String> = this.outdated) {
     if (path.exists() && path.readText() == text) return
     if (update) {
       path.parent.createDirectories()
@@ -176,8 +205,8 @@ class DocsTests {
       "textutils", "parallel", "redstone", "pocket", "shell"
     )
 
-    /** Methods of other objects, such as chests. */
-    private val OTHER_METHODS = setOf("write", "clear", "setCursorPos", "setTextScale")
+    /** Methods of other objects, such as monitors and speakers. */
+    private val OTHER_METHODS = setOf("write", "clear", "setCursorPos", "setTextScale", "playNote")
 
     /** Fields of CC: Tweaked, which we do not explain ourselves. */
     private val CC_FIELDS = setOf("tags", "itemGroups", "lore", "unbreakable", "nbt", "mapColor", "mapColour", "potionEffects")

@@ -1,0 +1,127 @@
+---
+title: Frickin' laser beam
+description: Fire lasers at entities and blocks.
+---
+
+<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+
+# Frickin' laser beam
+
+![Frickin' laser beam](../public/images/items/module_laser.png)
+
+The frickin' laser beam fires lasers, which hurt entities and break blocks.
+
+## Features
+
+| | |
+| --- | --- |
+| Name of the item | `plethora:module_laser` |
+| Name of the module | `plethora:laser` |
+| Stacks up to | 16 |
+
+- **Hold right-click** to charge it, and let go to fire. After one and a half seconds it is at its strongest, and exactly
+  on target. This needs no computer and no energy.
+- Blocks which are broken by a laser drop their items.
+- A laser lights TNT, and also nether portals if you hit the obsidian.
+- Blazes, magma cubes and zombified piglins like lasers: these heal them and make them stronger.
+
+![A manipulator fires a laser at an ore](../public/images/pages/laser.png)
+
+## Crafting
+
+![Recipe: Iron Ingot, Any glass, Diamond, Book, weapon or tool with Flame or Fire Aspect](../public/images/recipes/module_laser.png)
+
+| | | |
+| :---: | :---: | :---: |
+| Iron Ingot | Iron Ingot | Iron Ingot |
+| Any glass | Diamond | Book, weapon or tool with Flame or Fire Aspect |
+| | | Iron Ingot |
+
+The book can also be any weapon or tool with Flame or Fire Aspect.
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](../items/manipulator-mark-1.md) | Any slot | [`fire`](#fire) |
+| [Neural interface](../items/neural-interface.md) | Any of the five module slots | [`fire`](#fire) |
+| Turtle | Left or right upgrade | [`fire`](#fire) |
+| Pocket computer | Back or top upgrade | [`fire`](#fire) |
+
+## Example
+
+Lets a turtle dig a tunnel, without needing a pickaxe.
+
+```lua
+-- Digs a tunnel in front of a turtle, and collects what it finds.
+-- Needs a turtle with a frickin' laser beam and some fuel.
+local LENGTH = 8
+local YAW = 0 -- The direction the turtle looks in: 0 is south, 90 is west, 180 is north and 270 is east
+
+local laser = peripheral.find("plethora:laser") or error("This turtle has no laser", 0)
+
+local dug, tries = 0, 0
+while dug < LENGTH do
+  if turtle.detect() then
+    tries = tries + 1
+    if tries > 10 then error("This block is too hard", 0) end
+    laser.fire(YAW, 0, 5) -- Goes through three blocks of stone
+    sleep(0.25)
+  elseif turtle.forward() then
+    dug, tries = dug + 1, 0
+    while turtle.suck() or turtle.suckDown() do end
+  else
+    error("Can't move: " .. (turtle.getFuelLevel() == 0 and "out of fuel" or "something is in the way"), 0)
+  end
+end
+print("Dug " .. dug .. " blocks")
+```
+
+[Download this program](../examples/laser_drill.lua)
+
+More programs with a laser: [laser turret](../guide/examples.md#laser-turret) and
+[ore blaster](../items/manipulator-mark-2.md#example).
+
+## Lua methods
+
+The [methods of all modules](../reference/modules.md) are available as well.
+
+### fire
+
+```lua
+fire(yaw: number, pitch: number, potency: number)
+```
+
+Fire a laser in a direction.
+
+**Parameters**
+
+- `yaw` (`number`): The [horizontal direction](../guide/scanner-and-sensor.md#directions) in degrees: 0 is south, 90 is west, 180 is north and -90 is east.
+- `pitch` (`number`): The [vertical direction](../guide/scanner-and-sensor.md#directions) in degrees: -90 is up, 0 is straight ahead and 90 is down.
+- `potency` (`number`): How strong the laser is, from 0.5 to 5.
+
+A laser does 4 damage (two hearts) for each unit of potency. It breaks a block if its potency is at least the
+[hardness](../reference/metadata-blocks.md) of that block, and then goes on with that much less potency. Stone has a hardness
+of 1.5, so a laser with a potency of 5 breaks three blocks of it.
+
+This costs 10 [energy](../guide/energy.md) for each unit of potency.
+
+```lua
+-- Fire straight up
+peripheral.find("manipulator").fire(0, -90, 1)
+```
+
+To aim at an entity, turn its position into angles:
+
+```lua
+local manipulator = peripheral.find("manipulator")
+local target = manipulator.getMetaByName("Zombie")
+if target then
+  local x, y, z = target.x, target.y, target.z
+  local yaw = math.deg(math.atan2(-x, z))
+  local pitch = math.deg(-math.atan2(y, math.sqrt(x * x + z * z)))
+  manipulator.fire(yaw, pitch, 2)
+end
+```
+
+Errors with "Potency out of range" if the potency is too low or high.
