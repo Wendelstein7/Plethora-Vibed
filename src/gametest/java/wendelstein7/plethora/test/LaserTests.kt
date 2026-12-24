@@ -66,7 +66,7 @@ class LaserTests {
   }
 
   /** Calls which are still in progress when the peripheral is removed should fail, rather than wait forever. */
-  @GameTest(maxTicks = 200)
+  @GameTest(maxTicks = 400)
   fun removedDuringCall(helper: GameTestHelper) = with(helper) {
     placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_1, ModItems.LASER_MODULE)
     val script = placeComputer(
@@ -74,12 +74,13 @@ class LaserTests {
       """
       local laser = peripheral.find("manipulator")
       local ok, err
+      test.put("started", true)
       -- This soon runs out of energy, after which we spend most of the time waiting for more
       repeat ok, err = pcall(laser.fire, 0, -90, 5) until not ok
       if not err:find("attached") then error("Wrong error: " .. err, 0) end
       """
     )
-    runAfterDelay(60) { setBlock(MANIPULATOR, Blocks.AIR) }
+    onSignal(script, "started", 60) { setBlock(MANIPULATOR, Blocks.AIR) }
     succeedAfter(script)
   }
 

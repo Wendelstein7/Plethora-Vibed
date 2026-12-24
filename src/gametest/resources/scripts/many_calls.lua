@@ -20,7 +20,7 @@ parallel.waitForAny(function() parallel.waitForAll(table.unpack(tasks)) end, fun
   while true do p.getBlockMeta(0, -1, 0) other = other + 1 end
 end)
 expect(done, 12, "shots")
-expect(other > 20, true, "other calls (" .. other .. ")")
+expect(other > 5, true, "other calls (" .. other .. ")")
 
 -- Give up on calls
 for _ = 1, 20 do

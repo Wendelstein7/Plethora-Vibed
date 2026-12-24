@@ -25,6 +25,7 @@ turtle.select(5)
 local ok, kind = kinetic.swing()
 expect(ok, true, "harvest " .. tostring(kind))
 expect(turtle.detect(), false, "harvested")
+sleep(1) -- Wait for everything to land
 while turtle.suck() do end
 local wheat = 0
 for slot = 1, 16 do

@@ -246,6 +246,12 @@ class ProgramTests {
     setBlock(turtle.south().below(), Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7))
     // A new plant is too low for the turtle to reach
     setBlock(turtle.south(), Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 4))
+    // Keep the harvest within reach
+    for (side in listOf(turtle.south().east(), turtle.south().west(), turtle.south(2))) {
+      setBlock(side, Blocks.GLASS)
+      setBlock(side.above(), Blocks.GLASS)
+    }
+    setBlock(turtle.above(), Blocks.GLASS)
     setBlock(turtle.west(), Blocks.DIRT)
     spawnWithNoFreeWill(EntityTypes.COW, turtle.north())
     val sheep = spawnWithNoFreeWill(EntityTypes.SHEEP, turtle.east())

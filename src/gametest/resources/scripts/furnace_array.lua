@@ -24,11 +24,15 @@ while done < #furnaces do
         done = done + 1
       else
         local cook, burn, total = furnace.getCookTime(), furnace.getRemainingBurnTime(), furnace.getBurnTime()
+        local after = furnace.getCookTime() -- Time may pass between these calls
         if cook > 0 then
           -- Blast furnaces are twice as fast, but fuel also only lasts for half as long
           expect(total, furnace == blast and 800 or 1600, "getBurnTime")
           expect(cook <= (furnace == blast and 100 or 200), true, "getCookTime " .. cook)
-          expectNear(total - burn, cook, "progress", 3)
+          if after >= cook then
+            local progress = total - burn
+            expect(progress >= cook - 3 and progress <= after + 3, true, "progress " .. progress .. " from " .. cook .. " to " .. after)
+          end
           if cook > (last[i] or 0) then seen = seen + 1 end
         end
         last[i] = cook
