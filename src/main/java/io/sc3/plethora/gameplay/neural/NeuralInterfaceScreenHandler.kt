@@ -10,6 +10,7 @@ import io.sc3.plethora.util.Vec2i
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.player.Inventory
+import net.minecraft.core.HolderLookup
 import net.minecraft.world.Container
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.item.ItemStack
@@ -84,6 +85,15 @@ class NeuralInterfaceScreenHandler private constructor(
     return result
   }
 
+  /**
+   * The inventory on the client, which is filled by the server. It has to accept the same items, as they would otherwise
+   * be visible in a slot for a moment, until the server puts them back.
+   */
+  private class ClientInventory(private val registries: HolderLookup.Provider) : SimpleContainer(INV_SIZE) {
+    override fun canPlaceItem(slot: Int, stack: ItemStack) = NeuralHelpers.isItemValid(registries, slot, stack)
+    override fun getMaxStackSize() = 1
+  }
+
   companion object {
     /** The width of the border around the terminal. */
     const val BORDER = 8
@@ -119,6 +129,6 @@ class NeuralInterfaceScreenHandler private constructor(
 
     @JvmStatic
     fun of(syncId: Int, playerInv: Inventory, data: ComputerContainerData) =
-      NeuralInterfaceScreenHandler(syncId, playerInv, SimpleContainer(NeuralHelpers.INV_SIZE), { true }, null, data)
+      NeuralInterfaceScreenHandler(syncId, playerInv, ClientInventory(playerInv.player.registryAccess()), { true }, null, data)
   }
 }

@@ -28,6 +28,7 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.CreativeModeTabs
 import net.minecraft.world.item.Item
@@ -48,6 +49,7 @@ class NeuralScreenTests : FabricClientGameTest {
     override fun scenes() {
       scene("moving modules", modules = arrayOf(), block = ::movingModules)
       scene("moving peripherals", modules = arrayOf(), block = ::movingPeripherals)
+      scene("client predictions", modules = arrayOf(), block = ::predictions)
       scene("hidden slots", ModItems.GLASSES_MODULE) { hiddenSlots() }
       scene("hotbar keys", ModItems.GLASSES_MODULE) { hotbarKeys() }
       scene("screen and computer", ModItems.GLASSES_MODULE) { screenAndComputer() }
@@ -198,6 +200,40 @@ class NeuralScreenTests : FabricClientGameTest {
       // Modules go to the other view
       shiftClickSlot(HOTBAR + 1)
       checkEquals("0=wireless_modem_advanced 1=speaker 5=module_glasses", contents("shift-clicked module"), "shift-clicked module")
+    }
+
+    /**
+     * The client shows the result of a click before the server has answered. It should be right about this, as items would
+     * otherwise jump into a slot and back out of it.
+     */
+    private fun predictions() {
+      command("gamemode survival @a", "give @a plethora:module_laser 1", "give @a $MODEM 1", "give @a minecraft:dirt 1")
+      openScreen()
+      val laser = HOTBAR; val modem = HOTBAR + 1; val dirt = HOTBAR + 2
+
+      fun use(slot: Int, type: ContainerInput, expected: String, what: String, button: Int = 0) {
+        val predicted = onClient { mc ->
+          val menu = mc.player!!.containerMenu
+          mc.gameMode!!.handleContainerInput(menu.containerId, slot, button, type, mc.player!!)
+          describe(List(INV_SIZE) { menu.slots[it].item.copy() })
+        }
+        checkEquals(expected, predicted, "$what, before the server answers")
+        checkEquals(expected, contents(what), what)
+      }
+      fun click(slot: Int, expected: String, what: String) = use(slot, ContainerInput.PICKUP, expected, what)
+
+      click(laser, "", "picked up laser")
+      click(0, "", "laser as peripheral")
+      check(carried().`is`(ModItems.LASER_MODULE)) { "No longer carrying the laser" }
+      click(laser, "", "put back laser")
+      use(0, ContainerInput.SWAP, "", "laser as peripheral with a key")
+      use(laser, ContainerInput.QUICK_MOVE, "5=module_laser", "shift-clicked laser")
+      use(PERIPHERAL_SIZE, ContainerInput.QUICK_MOVE, "", "taken out laser")
+
+      click(modem, "", "picked up modem")
+      click(PERIPHERAL_SIZE, "", "modem as module")
+      click(0, "0=wireless_modem_advanced", "modem as peripheral")
+      use(dirt, ContainerInput.QUICK_MOVE, "0=wireless_modem_advanced", "shift-clicked dirt")
     }
 
     private fun hiddenSlots() {
