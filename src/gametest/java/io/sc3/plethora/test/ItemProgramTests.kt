@@ -141,8 +141,12 @@ class ItemProgramTests {
   fun woolFarm(helper: GameTestHelper) = with(helper) {
     placeFloor()
     val pos = BlockPos(3, 1, 3)
-    // Shut the sheep in, as its wool can jump away otherwise
-    for (side in listOf(pos.south().east(), pos.south().west(), pos.south(2))) setBlock(side, Blocks.GLASS)
+    // Shut the sheep in as we recommend. Wool regularly jumps over a single block.
+    for (side in listOf(pos.south().east(), pos.south().west(), pos.south(2))) {
+      setBlock(side, Blocks.GLASS)
+      setBlock(side.above(), Blocks.GLASS)
+    }
+    setBlock(pos.above(), Blocks.GLASS)
     val sheep = spawnWithNoFreeWill(EntityTypes.SHEEP, pos.south())
     val script = placeTurtle(pos, "turtle.select(2) turtle.equipLeft()\n" + example("wool_farm")) {
       it.setItem(0, ItemStack(Items.SHEARS))

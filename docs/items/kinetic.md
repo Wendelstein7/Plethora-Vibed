@@ -48,7 +48,8 @@ Lets a turtle shear a sheep each time its wool has grown back.
 ```lua
 -- Shears the sheep in front of a turtle, and keeps the wool.
 -- Needs a turtle with a kinetic augment, and shears in its first slot.
--- Keep the sheep in a pen of a single block, so that its wool can not fall out of reach.
+-- Keep the sheep in a pen of a single block, with walls of two blocks high. Also put a block on top of the turtle. The wool
+-- jumps out of reach otherwise.
 local kinetic = peripheral.find("plethora:kinetic") or error("This turtle has no kinetic augment", 0)
 
 while true do
