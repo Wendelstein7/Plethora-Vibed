@@ -339,4 +339,107 @@ class NeuralInterfaceTests {
     """))
   }
 
+
+  /** Peripherals can save data and change their item. This is kept after a restart, until the item is taken out. */
+  @GameTest(maxTicks = 600)
+  fun upgradeData(helper: GameTestHelper) = with(helper) {
+    val run = wear(
+      """
+      local book = peripheral.wrap("bottom")
+      local note = book.read()
+      if note == nil and not fs.exists("restarted") then
+        book.write("Buy milk")
+        book.rename("Notes")
+        expect(book.read(), "Buy milk", "after writing")
+        expect(peripheral.call("top", "read"), nil, "other book")
+        fs.open("restarted", "w").close()
+        test.put("written", true)
+        sleep(1000)
+      end
+
+      expect(note, "Buy milk", "after restarting")
+      test.put("restarted", true)
+      -- The test takes out the book, and puts it back in
+      os.pullEvent("peripheral_detach")
+      os.pullEvent("peripheral")
+      expect(peripheral.call("bottom", "read"), nil, "after taking it out")
+      peripheral.call("top", "write", "Something else")
+      expect(peripheral.call("top", "read"), "Something else", "other book")
+      """,
+      0 to ItemStack(Items.BOOK), 1 to ItemStack(Items.BOOK)
+    )
+    val (wearer, script) = run
+
+    onSignal(script, "written", 2) {
+      checkEquals("Notes", wearer.inventory.getItem(0).hoverName.string, "Renamed book")
+      checkEquals("Book", wearer.inventory.getItem(1).hoverName.string, "Other book")
+
+      // Save and load the item, and start a new computer
+      NeuralComputerHandler.tryGetServer(wearer.stack, wearer.player)!!.close()
+      val ops = RegistryOps.create(NbtOps.INSTANCE, level.registryAccess())
+      val loaded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, wearer.stack).getOrThrow()).getOrThrow()
+      loaded.remove(ModRegistry.DataComponents.COMPUTER.get())
+      wearer.slot.inventory().setItem(0, loaded)
+    }
+    var book = ItemStack.EMPTY
+    onSignal(script, "restarted", 5) { book = wearer.inventory.removeItem(0, 1) }
+    onSignal(script, "restarted", 15) { wearer.inventory.setItem(0, book) }
+    succeedAfter(run) { checkEquals("Notes", wearer.inventory.getItem(0).hoverName.string, "Book") }
+  }
+
+  /** Peripherals can remove themselves. This should not bring back the item if the screen is open. */
+  @GameTest(maxTicks = 400)
+  fun upgradeRemovesItself(helper: GameTestHelper) = with(helper) {
+    val run = wear(
+      """
+      test.put("ready", true)
+      sleep(0.5)
+      peripheral.call("bottom", "write", "Bye")
+      peripheral.call("bottom", "useUp")
+      expect(peripheral.getType("bottom"), nil, "bottom")
+      expect(peripheral.getType("top"), "notebook", "top")
+      test.put("removed", true)
+      sleep(0.5)
+      expect(peripheral.call("bottom", "read"), nil, "new book")
+      """,
+      0 to ItemStack(Items.BOOK), 1 to ItemStack(Items.BOOK)
+    )
+    val (wearer, script) = run
+    val player = wearer.player
+    var menu: NeuralInterfaceScreenHandler? = null
+    onSignal(script, "ready") {
+      menu = NeuralInterfaceScreenHandler.of(
+        1, player.inventory, player, wearer.stack, NeuralComputerHandler.tryGetServer(wearer.stack, player)!!
+      )
+    }
+    onSignal(script, "removed", 2) {
+      val slots = menu!!.slots
+      check(slots[0].item.isEmpty, "The screen still has ${slots[0].item}")
+      check(slots[1].hasItem(), "The screen does not have the other book")
+
+      // Changing something else should not put it back
+      player.inventory.setItem(9, ItemStack(ModItems.SCANNER_MODULE))
+      menu!!.clicked(slots.first { it.container === player.inventory && it.containerSlot == 9 }.index, 0, ContainerInput.QUICK_MOVE, player)
+      check(wearer.inventory.getItem(0).isEmpty, "The book is back")
+      check(wearer.inventory.getItem(1).`is`(Items.BOOK), "The other book is gone")
+      check(wearer.inventory.getItem(5).`is`(ModItems.SCANNER_MODULE), "The scanner was not inserted")
+      wearer.inventory.setItem(0, ItemStack(Items.BOOK))
+    }
+    succeedAfter(run)
+  }
+
+  /** The module with the longest range is used, no matter where it is. */
+  @GameTest(maxTicks = 200)
+  fun longestRange(helper: GameTestHelper) = with(helper) {
+    fun scanner(level: Int) = ItemStack(ModItems.SCANNER_MODULE).also { it.set(ModDataComponents.MODULE_LEVEL, level) }
+    val script = """
+      expectError("between -14 and 14", peripheral.call, "back", "getBlockMeta", 100, 0, 0)
+    """
+    val first = wear(script, 5 to scanner(2), 6 to scanner(0), 7 to scanner(1))
+    val last = wear(script, 5 to scanner(0), 6 to scanner(1), 7 to scanner(2))
+    succeedAfter(first.second, last.second) {
+      first.first.remove()
+      last.first.remove()
+    }
+  }
 }

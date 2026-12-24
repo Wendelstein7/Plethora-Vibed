@@ -80,6 +80,19 @@ class LuaApiTests {
     succeedAfter(placeComputer(COMPUTER, script("blocks")))
   }
 
+  /** The module with the longest range is used, no matter where it is. */
+  @GameTest(maxTicks = 200)
+  fun longestRange(helper: GameTestHelper) = with(helper) {
+    fun scanner(level: Int) = ItemStack(ModItems.SCANNER_MODULE).also { it.set(ModDataComponents.MODULE_LEVEL, level) }
+    val scripts = listOf(listOf(2, 0, 1), listOf(0, 1, 2)).mapIndexed { i, levels ->
+      placeManipulator(BlockPos(1, 1, 1 + i * 3), ModBlocks.MANIPULATOR_MARK_2, levels.map(::scanner))
+      placeComputer(BlockPos(2, 1, 1 + i * 3), """
+        expectError("between -14 and 14", peripheral.find("manipulator").getBlockMeta, 100, 0, 0)
+      """)
+    }
+    succeedAfter(*scripts.toTypedArray())
+  }
+
   @GameTest(maxTicks = 400)
   fun moduleLevels(helper: GameTestHelper) = with(helper) {
     val module = ItemStack(ModItems.SCANNER_MODULE)

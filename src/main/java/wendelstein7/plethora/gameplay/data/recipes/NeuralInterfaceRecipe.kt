@@ -8,8 +8,10 @@ import dan200.computercraft.shared.recipe.CustomShapedRecipe
 import dan200.computercraft.shared.recipe.ShapedRecipeSpec
 import wendelstein7.plethora.gameplay.neural.NeuralHelpers
 import wendelstein7.plethora.gameplay.registry.ModDataComponents.NEURAL_INVENTORY
+import wendelstein7.plethora.gameplay.registry.ModDataComponents.NEURAL_UPGRADE_DATA
 import wendelstein7.plethora.util.ServerRegistries
 import net.minecraft.core.NonNullList
+import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents.CUSTOM_NAME
 import net.minecraft.world.item.ItemStack
@@ -31,17 +33,24 @@ class NeuralInterfaceRecipe(recipe: ShapedRecipeSpec) : CustomShapedRecipe(recip
     // Forge/1.12.2 Plethora does not check if the source pocket computer has an upgrade, but I feel like it would kinda
     // suck to lose your pocket's ender modem when upgrading it to a neural interface, so let's grab that too.
     val inventory = NonNullList.withSize(NeuralHelpers.INV_SIZE, ItemStack.EMPTY)
-    addUpgrade(inventory, NeuralHelpers.BACK, old, PocketSide.BACK)
-    addUpgrade(inventory, TOP, old, PocketSide.TOP)
+    val data = mutableMapOf<Int, DataComponentPatch>()
+    addUpgrade(inventory, data, NeuralHelpers.BACK, old, PocketSide.BACK)
+    addUpgrade(inventory, data, TOP, old, PocketSide.TOP)
     if (inventory.any { !it.isEmpty }) result.set(NEURAL_INVENTORY, ItemContainerContents.fromItems(inventory))
+    if (data.isNotEmpty()) result.set(NEURAL_UPGRADE_DATA, data)
 
     return result
   }
 
-  private fun addUpgrade(inventory: NonNullList<ItemStack>, slot: Int, pocket: ItemStack, side: PocketSide) {
-    val stack = PocketComputerItem.getUpgradeWithData(pocket, side)?.item?.create() ?: return
+  private fun addUpgrade(
+    inventory: NonNullList<ItemStack>, data: MutableMap<Int, DataComponentPatch>, slot: Int, pocket: ItemStack, side: PocketSide
+  ) {
+    val upgrade = PocketComputerItem.getUpgradeWithData(pocket, side) ?: return
+    val stack = upgrade.item.create()
     // Check if the neural will actually accept the item before trying to add it.
-    if (NeuralHelpers.isItemValid(ServerRegistries.get(), slot, stack)) inventory[slot] = stack
+    if (!NeuralHelpers.isItemValid(ServerRegistries.get(), slot, stack)) return
+    inventory[slot] = stack
+    if (!upgrade.data.isEmpty) data[slot] = upgrade.data
   }
 
   private fun <T : Any> copy(type: DataComponentType<T>, from: ItemStack, to: ItemStack) {

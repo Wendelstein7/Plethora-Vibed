@@ -21,7 +21,17 @@ import net.minecraft.world.item.trading.Merchant
 import net.minecraft.world.level.Level
 
 object PlayerInteractionHelpers {
-  fun use(player: ServerPlayer, baseHit: HitResult, hand: InteractionHand, duration: Int): FutureMethodResult {
+  /**
+   * Right click with an item.
+   *
+   * @param duration How long to hold the item for, if this is possible.
+   * @param release  Called when it is time to let go of the item, with a function which does so. Players who only have their
+   *                 items during a call have to get them back here.
+   */
+  fun use(
+    player: ServerPlayer, baseHit: HitResult, hand: InteractionHand, duration: Int,
+    release: (() -> Boolean) -> Boolean = { it() }
+  ): FutureMethodResult {
     val stack = player.getItemInHand(hand)
     val world = player.level()
 
@@ -69,19 +79,25 @@ object PlayerInteractionHelpers {
         val active = player.useItem
         return if (!active.isEmpty) {
           FutureMethodResult.delayed(duration) {
-            // If we're still holding this item, it's still there, and we haven't started using something
-            // else.
-            if (
-              player.getItemInHand(hand) == active && !active.isEmpty &&
-              (player.useItem == active || player.useItem.isEmpty)
-            ) {
-              // Then stop it!
-              active.releaseUsing(world, player, active.getUseDuration(player) - duration)
-              player.stopUsingItem()
-              return@delayed FutureMethodResult.result(true, "item")
-            } else {
-              return@delayed FutureMethodResult.result(false)
+            val released = release {
+              // If we're still holding this item, it's still there, and we haven't started using something
+              // else.
+              if (
+                player.getItemInHand(hand) == active && !active.isEmpty &&
+                (player.useItem == active || player.useItem.isEmpty)
+              ) {
+                val remaining = active.getUseDuration(player) - duration
+                // Fake players are not ticked, but some items (such as crossbows) do their work while they are held.
+                if (player is FakePlayer) active.onUseTick(player.level(), player, remaining)
+                // Then stop it!
+                active.releaseUsing(player.level(), player, remaining)
+                player.stopUsingItem()
+                true
+              } else {
+                false
+              }
             }
+            if (released) FutureMethodResult.result(true, "item") else FutureMethodResult.result(false)
           }
         } else {
           FutureMethodResult.result(true, "item")

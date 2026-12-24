@@ -17,7 +17,7 @@ find something with a sensor and shoot it with a laser.
 
 - **Right-click** one of the five slots with a module to insert it, and with an empty hand to take it out again.
 - All modules are part of the same peripheral.
-- Several modules of the same kind have no use. With two scanners, the last one decides the range.
+- Several modules of the same kind have no use. With two scanners, the one with the longest range is used.
 - In all other ways it is the same as the [Mk I](../items/manipulator-mark-1.md#features).
 
 ![A manipulator with five modules next to a computer](../images/pages/manipulator-mark-2.png)

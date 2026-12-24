@@ -135,7 +135,15 @@ local ok, what = peripheral.find("plethora:kinetic").use()
 print(ok, what)
 ```
 
-Turtles can not use items which have to be held, such as bows.
+Turtles can shoot as well. A bow is at its strongest after 20 ticks, and the arrows can be in any slot:
+
+```lua
+turtle.select(1) -- With a bow in slot 1
+peripheral.find("plethora:kinetic").use(20)
+```
+
+Select something else in the meantime to stop drawing the bow. A crossbow has to be held for 25 ticks to load it, and is
+fired by using it again. Turtles can not eat or drink.
 
 ### swing
 

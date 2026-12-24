@@ -92,6 +92,75 @@ class UpgradeTests {
     }
   }
 
+  /** Items which have to be held work in the same way as for players. */
+  @GameTest(maxTicks = 800)
+  fun turtleKineticHold(helper: GameTestHelper) = with(helper) {
+    placeFloor()
+    val target = spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, TURTLE.south(3))
+    val script = placeTurtle(TURTLE, """
+      turtle.equipLeft()
+      local kinetic = peripheral.wrap("left")
+      local function count(slot) return turtle.getItemCount(slot) end
+
+      turtle.select(2)
+      expectAll("bow", { true, "item" }, kinetic.use(20))
+      expect(turtle.getItemDetail(2, true).damage, 1, "damage of the bow")
+      expect(count(3), 9, "arrows")
+
+      -- Holding a crossbow loads it, and using it again fires it
+      turtle.select(5)
+      expectAll("load crossbow", { true, "item" }, kinetic.use(30))
+      expect(count(3), 8, "arrows after loading")
+      expect(turtle.getItemDetail(5, true).damage, 0, "damage of the loaded crossbow")
+      expectAll("fire crossbow", { true, "item" }, kinetic.use())
+      expect(turtle.getItemDetail(5, true).damage, 1, "damage of the crossbow")
+
+      -- Selecting something else stops drawing the bow
+      turtle.select(2)
+      local result
+      parallel.waitForAll(function() result = kinetic.use(20) end, function() sleep(0.3) turtle.select(4) end)
+      expect(result, false, "selected something else")
+      expect(count(2), 1, "bow") expect(count(3), 8, "arrows") expect(count(4), 7, "dirt")
+
+      -- A bow needs arrows
+      turtle.select(3) turtle.drop() turtle.select(2)
+      expect(kinetic.use(20), false, "no arrows")
+      expect(turtle.getItemDetail(2, true).damage, 1, "damage of the bow without arrows")
+    """) {
+      it.setItem(0, ItemStack(ModItems.KINETIC_MODULE))
+      it.setItem(1, ItemStack(Items.BOW))
+      it.setItem(2, ItemStack(Items.ARROW, 10))
+      it.setItem(3, ItemStack(Items.DIRT, 7))
+      it.setItem(4, ItemStack(Items.CROSSBOW))
+    }
+    succeedAfter(script) { check(target.health < target.maxHealth, "Golem was not hit") }
+  }
+
+  /** Breaking a turtle while it draws a bow should not fire it, or duplicate anything. */
+  @GameTest(maxTicks = 300)
+  fun turtleBrokenWhileHolding(helper: GameTestHelper) = with(helper) {
+    placeFloor()
+    val script = placeTurtle(TURTLE, """
+      turtle.equipLeft()
+      turtle.select(2)
+      test.put("holding", true)
+      peripheral.call("left", "use", 40)
+      error("Should have been broken")
+    """) {
+      it.setItem(0, ItemStack(ModItems.KINETIC_MODULE))
+      it.setItem(1, ItemStack(Items.BOW))
+      it.setItem(2, ItemStack(Items.ARROW, 10))
+    }
+    onSignal(script, "holding", 10) { level.destroyBlock(absolutePos(TURTLE), true) }
+    onSignal(script, "holding", 80) {
+      assertItemEntityCountIs(Items.BOW, TURTLE, 3.0, 1)
+      assertItemEntityCountIs(Items.ARROW, TURTLE, 3.0, 10)
+      assertEntityNotPresent(EntityTypes.ARROW)
+      script.finished = true
+      succeed()
+    }
+  }
+
   @GameTest(maxTicks = 200)
   fun turtleKineticAttack(helper: GameTestHelper) = with(helper) {
     setBlock(TURTLE.south().below(), Blocks.STONE)

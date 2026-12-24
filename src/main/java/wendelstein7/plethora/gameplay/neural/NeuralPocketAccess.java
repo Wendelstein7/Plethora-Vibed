@@ -21,11 +21,13 @@ import java.lang.ref.WeakReference;
 @SuppressWarnings("NonExtendableApiUsage")
 public class NeuralPocketAccess implements IPocketAccess {
     private final NeuralComputer neural;
+    private final int slot;
     private final ComputerSide side;
     private final UpgradeHolder upgrade;
 
-    public NeuralPocketAccess(NeuralComputer neural, ComputerSide side, UpgradeData<IPocketUpgrade> upgrade) {
+    public NeuralPocketAccess(NeuralComputer neural, int slot, ComputerSide side, UpgradeData<IPocketUpgrade> upgrade) {
         this.neural = neural;
+        this.slot = slot;
         this.side = side;
         this.upgrade = new UpgradeHolder(upgrade);
     }
@@ -79,7 +81,7 @@ public class NeuralPocketAccess implements IPocketAccess {
     @Nullable
     @Override
     public MutableUpgradeHandle<IPocketUpgrade> getUpgrade() {
-        return upgrade.getHandle();
+        return neural.hasUpgrade(slot, this) ? upgrade.getHandle() : null;
     }
 
     @Override
@@ -87,21 +89,26 @@ public class NeuralPocketAccess implements IPocketAccess {
         neural.setPeripheral(side, upgrade.getUpgrade().createPeripheral(this));
     }
 
-    /** The upgrade in this slot. Changes made by the upgrade are kept until it is removed, but they are not saved. */
-    private static final class UpgradeHolder extends AbstractUpgradeHolder<IPocketUpgrade> {
+    /** The upgrade in this slot. Changes made by the upgrade are saved on the neural interface. */
+    private final class UpgradeHolder extends AbstractUpgradeHolder<IPocketUpgrade> {
         private UpgradeHolder(UpgradeData<IPocketUpgrade> upgrade) {
             super(upgrade);
         }
 
         @Override
-        protected void requireValid() {}
+        protected void requireValid() {
+            if (!neural.hasUpgrade(slot, NeuralPocketAccess.this)) throw new IllegalStateException("Upgrade is no longer present");
+            neural.requireStack();
+        }
 
         @Override
-        protected void setChanged() {}
+        protected void setChanged() {
+            neural.saveUpgrade(slot, getUpgradeData());
+        }
 
         @Override
         protected void remove() {
-            throw new UnsupportedOperationException("Cannot remove upgrades from a neural interface");
+            neural.removeUpgrade(slot);
         }
     }
 }

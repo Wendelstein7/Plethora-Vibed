@@ -10,6 +10,7 @@ import wendelstein7.plethora.api.module.BasicModuleContainer
 import wendelstein7.plethora.api.module.IModuleAccess
 import wendelstein7.plethora.api.module.IModuleContainer
 import wendelstein7.plethora.api.module.IModuleHandler
+import wendelstein7.plethora.gameplay.modules.LevelableModuleItem
 import wendelstein7.plethora.api.reference.ConstantReference
 import wendelstein7.plethora.api.reference.Reference
 import wendelstein7.plethora.core.AttachableWrapperPeripheral
@@ -83,7 +84,8 @@ object ManipulatorPeripheral {
       .addContext(ContextKeys.ORIGIN, manipulator, Reference.blockEntity(manipulator))
       .addContext(ContextKeys.ORIGIN, WorldLocation(manipulator.level!!, manipulator.blockPos))
 
-    for (handler in moduleHandlers) {
+    // The last module of each kind is used, so make sure that is the one with the longest range.
+    for (handler in moduleHandlers.sortedBy { LevelableModuleItem.getLevel(it.second) }) {
       val module = handler.first.module
       val access = accessMap[module]
         ?: ManipulatorAccess(manipulator, handler.first, container)

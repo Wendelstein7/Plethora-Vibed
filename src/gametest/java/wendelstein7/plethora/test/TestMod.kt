@@ -23,6 +23,7 @@ object TestMod : ModInitializer {
 
   override fun onInitialize() {
     ComputerCraftAPI.registerAPIFactory(::TestApi)
+    TestUpgrade.register()
 
     // The test server runs ticks as fast as it can, but computers run in real time. Slow the server down to its normal
     // speed while there are scripts running. All tests start their computers at the same time, which can take seconds on

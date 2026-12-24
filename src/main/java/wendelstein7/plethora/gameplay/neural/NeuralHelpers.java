@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.resources.Identifier;
+import wendelstein7.plethora.gameplay.modules.LevelableModuleItem;
 import wendelstein7.plethora.util.Tuple;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -80,7 +81,7 @@ public class NeuralHelpers {
                                                   final NonNullList<ItemStack> inventory, Entity owner) {
         final NonNullList<ItemStack> stacks = NonNullList.withSize(MODULE_SIZE, ItemStack.EMPTY);
         Set<Identifier> modules = new HashSet<>();
-        Set<Tuple<IModuleHandler, ItemStack>> moduleHandlers = new HashSet<>();
+        List<Tuple<IModuleHandler, ItemStack>> moduleHandlers = new ArrayList<>();
         final int moduleHash = computer.getModuleHash();
 
         for (int i = 0; i < MODULE_SIZE; i++) {
@@ -136,6 +137,8 @@ public class NeuralHelpers {
             .addContext(ContextKeys.ORIGIN, new EntityWorldLocation(owner))
             .addContext(ContextKeys.ORIGIN, owner, entity(owner));
 
+        // The last module of each kind is used, so make sure that is the one with the longest range.
+        moduleHandlers.sort(Comparator.comparingInt(handler -> LevelableModuleItem.getLevel(handler.getB())));
         for (Tuple<IModuleHandler, ItemStack> handler : moduleHandlers) {
             Identifier module = handler.getA().getModule();
             NeuralAccess access = accessMap.get(module);

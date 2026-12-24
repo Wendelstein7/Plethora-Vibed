@@ -37,7 +37,16 @@ object TurtleKineticMethods {
 
     return try {
       val hit = PlayerHelpers.raycast(fakePlayer, 1.5f)
-      PlayerInteractionHelpers.use(fakePlayer, hit, InteractionHand.MAIN_HAND, duration)
+      PlayerInteractionHelpers.use(fakePlayer, hit, InteractionHand.MAIN_HAND, duration) { release ->
+        // The turtle got its items back in the meantime, and may have turned, moved or been broken.
+        if (turtle.isRemoved) return@use false
+        TurtleFakePlayerProvider.load(fakePlayer, turtle, turtle.direction)
+        try {
+          release()
+        } finally {
+          TurtleFakePlayerProvider.unload(fakePlayer, turtle)
+        }
+      }
     } finally {
       TurtleFakePlayerProvider.unload(fakePlayer, turtle)
       fakePlayer.updateCooldown()

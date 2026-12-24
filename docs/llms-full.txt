@@ -1833,7 +1833,15 @@ local ok, what = peripheral.find("plethora:kinetic").use()
 print(ok, what)
 ```
 
-Turtles can not use items which have to be held, such as bows.
+Turtles can shoot as well. A bow is at its strongest after 20 ticks, and the arrows can be in any slot:
+
+```lua
+turtle.select(1) -- With a bow in slot 1
+peripheral.find("plethora:kinetic").use(20)
+```
+
+Select something else in the meantime to stop drawing the bow. A crossbow has to be held for 25 ticks to load it, and is
+fired by using it again. Turtles can not eat or drink.
 
 ### swing
 
@@ -2306,7 +2314,7 @@ find something with a sensor and shoot it with a laser.
 
 - **Right-click** one of the five slots with a module to insert it, and with an empty hand to take it out again.
 - All modules are part of the same peripheral.
-- Several modules of the same kind have no use. With two scanners, the last one decides the range.
+- Several modules of the same kind have no use. With two scanners, the one with the longest range is used.
 - In all other ways it is the same as the [Mk I](items/manipulator-mark-1.md#features).
 
 ## Crafting

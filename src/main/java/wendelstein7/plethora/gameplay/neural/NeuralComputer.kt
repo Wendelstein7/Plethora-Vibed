@@ -1,6 +1,8 @@
 package wendelstein7.plethora.gameplay.neural
 
+import dan200.computercraft.api.pocket.IPocketUpgrade
 import dan200.computercraft.core.computer.ComputerSide
+import dan200.computercraft.impl.UpgradeData
 import dan200.computercraft.shared.computer.core.ComputerFamily.ADVANCED
 import dan200.computercraft.shared.computer.core.ServerComputer
 import dan200.computercraft.shared.computer.core.TerminalSize
@@ -13,9 +15,11 @@ import wendelstein7.plethora.gameplay.neural.NeuralHelpers.INV_SIZE
 import wendelstein7.plethora.gameplay.neural.NeuralHelpers.PERIPHERAL_SIZE
 import wendelstein7.plethora.gameplay.registry.ModDataComponents.MODULE_DATA
 import wendelstein7.plethora.gameplay.registry.ModDataComponents.NEURAL_INVENTORY
+import wendelstein7.plethora.gameplay.registry.ModDataComponents.NEURAL_UPGRADE_DATA
 import wendelstein7.plethora.util.Helpers
 import net.minecraft.core.BlockPos
 import net.minecraft.core.NonNullList
+import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
@@ -43,6 +47,9 @@ class NeuralComputer(
   @Volatile
   var ownerPosition: Vec3 = pos
     private set
+
+  /** The neural interface this computer belongs to, as of the last update. */
+  private var neuralStack = ItemStack.EMPTY
 
   /** The inventory that [stacks] was read from. */
   private var inventory: ItemContainerContents? = null
@@ -85,6 +92,7 @@ class NeuralComputer(
     val ownerChanged = entity?.get() !== owner
     if (ownerChanged) entity = if (owner.isAlive) WeakReference(owner) else null
 
+    this.neuralStack = neuralStack
     setPosition(owner.level() as ServerLevel, owner.blockPosition())
     ownerPosition = owner.position()
 
@@ -150,17 +158,62 @@ class NeuralComputer(
     return changed
   }
 
+  /** The slots are in the same order as the sides, but without the back - which is used by the modules. */
+  private fun getSide(slot: Int) = ComputerSide.valueOf(if (slot < BACK) slot else slot + 1)
+
   private fun updatePeripheral(slot: Int) {
-    // The slots are in the same order as the sides, but without the back - which is used by the modules.
-    val side = ComputerSide.valueOf(if (slot < BACK) slot else slot + 1)
+    val side = getSide(slot)
 
     // Clear the old one first, so nothing is left behind if building the new one fails.
     peripherals[slot] = null
     setPeripheral(side, null)
 
     val upgrade = NeuralHelpers.getUpgrade(level.registryAccess(), stacks[slot]) ?: return
-    val access = NeuralPocketAccess(this, side, upgrade)
+    val data = neuralStack.get(NEURAL_UPGRADE_DATA)?.get(slot) ?: DataComponentPatch.EMPTY
+    val access = NeuralPocketAccess(this, slot, side, UpgradeData.of(upgrade.upgradeHolder, upgrade.item, data))
     peripherals[slot] = access
     access.invalidatePeripheral()
+  }
+
+  fun hasUpgrade(slot: Int, access: NeuralPocketAccess) = peripherals[slot] === access
+
+  /** Get the neural interface, or throw an error if it is no longer worn. */
+  fun requireStack(): ItemStack {
+    check(level.server.isSameThread) { "Must be called from the main thread" }
+    val owner = entity?.get()
+    check(owner != null && NeuralHelpers.getStack(owner).orElse(null) === neuralStack) { "Neural interface is not active" }
+    return neuralStack
+  }
+
+  /** Save the item and data of an upgrade after it has changed these, or remove the upgrade if it is null. */
+  fun saveUpgrade(slot: Int, upgrade: UpgradeData<IPocketUpgrade>?) {
+    val neuralStack = requireStack()
+
+    // Others may have changed the inventory since we last read it, so only touch our own slot.
+    val current = neuralStack.getOrDefault(NEURAL_INVENTORY, ItemContainerContents.EMPTY)
+    val items = NonNullList.withSize(INV_SIZE, ItemStack.EMPTY)
+    current.copyInto(items)
+    check(ItemStack.matches(items[slot], stacks[slot])) { "Upgrade is no longer present" }
+
+    val item = upgrade?.item?.create() ?: ItemStack.EMPTY
+    if (!ItemStack.matches(item, stacks[slot])) {
+      items[slot] = item
+      stacks[slot] = item.copy()
+      val contents = ItemContainerContents.fromItems(items)
+      if (inventory === current) inventory = contents
+      neuralStack.set(NEURAL_INVENTORY, contents)
+    }
+
+    val data = neuralStack.getOrDefault(NEURAL_UPGRADE_DATA, emptyMap()) - slot +
+      if (upgrade == null || upgrade.data.isEmpty) emptyMap() else mapOf(slot to upgrade.data)
+    if (data.isEmpty()) neuralStack.remove(NEURAL_UPGRADE_DATA) else neuralStack.set(NEURAL_UPGRADE_DATA, data)
+
+    entity?.get()?.let(NeuralHelpers::getSlot)?.ifPresent { it.inventory().setChanged() }
+  }
+
+  fun removeUpgrade(slot: Int) {
+    saveUpgrade(slot, null)
+    peripherals[slot] = null
+    setPeripheral(getSide(slot), null)
   }
 }
