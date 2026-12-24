@@ -1,0 +1,73 @@
+# Plethora
+
+> Plethora is an addon for CC: Tweaked (ComputerCraft), for Minecraft 26.3 with Fabric. It gives Lua programs access to
+> the world and the player: scanning blocks, sensing entities, reading inventories, firing lasers, moving, and drawing on
+> the screen and in the world.
+
+This is the documentation of Plethora-Fabric 2.x. The original Plethora for Minecraft 1.12 has different methods, so don't
+rely on knowledge or examples of that version.
+
+Keep these facts in mind when writing programs:
+
+- Programs run on CC: Tweaked, which uses Lua 5.2 with parts of 5.3. Its own documentation is at https://tweaked.cc.
+- Get the methods of modules with `peripheral.wrap("back")` in a neural interface, `peripheral.find("manipulator")` for a
+  manipulator, and for example `peripheral.find("plethora:scanner")` in a turtle or pocket computer.
+- Call methods with a dot, not a colon: `scanner.scan()`.
+- Only the methods of modules which are present exist. `getMetaOwner` needs both an introspection module and an entity
+  sensor.
+- Positions are relative to the module: `x` is east, `y` is up and `z` is south. In a neural interface they are relative
+  to the player's eyes, but in a pocket computer to their feet.
+- Yaw 0 is south, 90 is west, 180 is north and -90 is east. Pitch -90 is up and 90 is down.
+- Colours are `0xRRGGBBAA`. Always include the alpha: `0xFF0000FF` is red, but `0xFF0000` is not.
+- The 2D canvas is always 512 by 288. Create objects once and change them with their methods, instead of clearing and
+  redrawing the canvas.
+- A canvas keeps its contents after a program ends or the computer restarts, so start with `clear()`.
+- Use `getItemDetail(slot)`, and not `getItemMeta` or `getItem`, which only the original had.
+- Loops have to yield: use `sleep` or wait for an event.
+
+## Guides
+
+- [Getting started](guide/getting-started.md): What Plethora adds, and your first program.
+- [Scanner and sensor](guide/scanner-and-sensor.md): How positions, directions and ranges work.
+- [Using a neural interface](guide/neural-interface.md): A computer you wear, with modules and peripherals.
+- [Drawing with glasses](guide/glasses.md): Draw on your screen and in the world.
+- [Energy](guide/energy.md): Why some methods sometimes take longer.
+- [Examples](examples/README.md): Complete programs to use and change.
+- [Coming from the original](guide/original.md): What is different from Plethora for Minecraft 1.12.
+- [Using AI and editors](guide/ai.md): Let an AI assistant or your editor help you write programs.
+
+## Modules
+
+- [Block scanner](items/scanner.md): Find and inspect the blocks around you.
+- [Entity sensor](items/sensor.md): Find and inspect players, mobs and items.
+- [Introspection module](items/introspection.md): Read and change the inventory of a player.
+- [Frickin' laser beam](items/laser.md): Fire lasers at entities and blocks.
+- [Kinetic augment](items/kinetic.md): Move, attack and use items, as a player or turtle.
+- [Overlay glasses](items/glasses.md): Draw on your screen and in the world.
+- [Keyboard](items/keyboard.md): Type while you walk around, or from a distance.
+
+## Other items and blocks
+
+- [Neural interface](items/neural-interface.md): A computer you wear on your face.
+- [Neural connector](items/neural-connector.md): Opens the screen of your neural interface.
+- [Manipulator Mk I](items/manipulator-mark-1.md): Lets computers use one module.
+- [Manipulator Mk II](items/manipulator-mark-2.md): Lets computers use five modules at once.
+- [Redstone integrator](items/redstone-integrator.md): Read and give redstone signals on all sides.
+
+## Methods
+
+- [Methods of all modules](reference/modules.md): Methods to find out which modules and methods are available.
+- [2D canvas](reference/canvas-2d.md): All objects you can draw on your screen.
+- [3D canvas](reference/canvas-3d.md): All objects you can draw in the world.
+- [Furnaces, brewing stands and signs](reference/blocks.md): Extra methods for some of Minecraft's blocks.
+
+## Metadata
+
+- [Entity metadata](reference/metadata-entities.md): Everything you can find out about players, mobs and items.
+- [Block metadata](reference/metadata-blocks.md): Everything you can find out about blocks.
+- [Item details](reference/metadata-items.md): Everything you can find out about items.
+
+## Optional
+
+- [Everything in one file](llms-full.txt): All pages above, and the code of all examples.
+- [Lua type definitions](plethora.lua): All methods and fields, for the Lua language server.

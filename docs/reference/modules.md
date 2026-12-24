@@ -1,9 +1,6 @@
----
-title: Methods of all modules
-description: Methods to find out which modules and methods are available.
----
+<!-- Generated from the code and src/docs/modules.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Reference](README.md) › Methods of all modules
 
 # Methods of all modules
 
@@ -106,3 +103,7 @@ if owner.heldItem then
   print("Holding " .. owner.heldItem.getMetadata().displayName)
 end
 ```
+
+---
+
+[← Redstone integrator](../items/redstone-integrator.md) | [Index](../README.md) | [2D canvas →](canvas-2d.md)

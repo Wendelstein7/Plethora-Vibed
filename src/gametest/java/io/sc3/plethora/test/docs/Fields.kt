@@ -3,7 +3,7 @@ package io.sc3.plethora.test.docs
 /** A field of a table with metadata. */
 data class Field(val name: String, val type: String, val description: String)
 
-/** The fields of a table, as described in one of the `metadata` files of `docs/notes`. */
+/** The fields of a table, as described in one of the `metadata` files of `src/docs`. */
 class Fields(val name: String, val parent: String?, val fields: List<Field>) {
   companion object {
     private val FIELD = Regex("""- `([\w.]+)` \(([\w\[\]]+)\): (.+)""")

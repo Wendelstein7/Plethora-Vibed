@@ -1,7 +1,4 @@
----
-title: Using AI and editors
-description: Let an AI assistant or your editor help you write programs.
----
+[Plethora docs](../README.md) › [Guides](README.md) › Using AI and editors
 
 # Using AI and editors
 
@@ -9,25 +6,27 @@ description: Let an AI assistant or your editor help you write programs.
 
 AI assistants often know the original Plethora, or make up methods. Give them this documentation to prevent that.
 
-- **Chatting:** paste the contents of [llms-full.txt](https://wendelstein7.github.io/Plethora-Fabric/llms-full.txt) into
-  the chat or attach it as a file. It has all of this documentation.
-- **Tools which can read websites:** give them the address of
-  [llms.txt](https://wendelstein7.github.io/Plethora-Fabric/llms.txt). It lists all pages, so they can read what they need.
-- **A single page:** add `.md` to its address to get it as plain Markdown.
+- **Chatting:** attach [llms-full.txt](../llms-full.txt) to the chat, or paste its contents. It has all of this
+  documentation in a single file, including the example programs.
+- **Tools which can open files or links**, such as coding assistants: point them to [llms.txt](../llms.txt). It has the most
+  important facts and a list of all pages, so they can read what they need.
+- **A single page:** all pages are Markdown, so you can copy or attach just the one you need.
+
+These files are part of the repository of Plethora. Take them from the same version as the mod you are playing with.
 
 It also helps to tell the assistant which modules you have, and whether they are in a neural interface, a manipulator, a
 turtle or a pocket computer.
 
 For example:
 
-> Read https://wendelstein7.github.io/Plethora-Fabric/llms.txt. Write a program for my neural interface, with overlay
-> glasses and an entity sensor, which warns me when a creeper is close.
+> Read docs/llms.txt. Write a program for my neural interface, with overlay glasses and an entity sensor, which warns me
+> when a creeper is close.
 
 ## Your editor
 
-The [type definitions](https://wendelstein7.github.io/Plethora-Fabric/plethora.lua) let your editor complete the methods
-of Plethora, show their descriptions, and warn you about mistakes. They work with the
-[Lua language server](https://luals.github.io), which is available for Visual Studio Code and most other editors.
+The [type definitions](../plethora.lua) let your editor complete the methods of Plethora, show their descriptions, and warn
+you about mistakes. They work with the [Lua language server](https://luals.github.io), which is available for Visual Studio
+Code and most other editors.
 
 1. Save the file somewhere in your project.
 2. Tell your editor what your peripheral is:
@@ -50,3 +49,7 @@ These are the types you can use:
 | `plethora.Furnace`, `plethora.BrewingStand`, `plethora.Sign` | Blocks of Minecraft |
 
 The functions of CC: Tweaked itself are not part of this.
+
+---
+
+[← Coming from the original](original.md) | [Index](../README.md) | [Block scanner →](../items/scanner.md)

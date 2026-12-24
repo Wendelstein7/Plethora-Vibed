@@ -1,23 +1,19 @@
----
-title: Neural interface
-description: A computer you wear on your face.
----
+<!-- Generated from the code and src/docs/neural-interface.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Neural interface
 
 # Neural interface
 
-![Neural interface](../public/images/items/neural_interface.png)
+<img src="../images/items/neural_interface.png" alt="Neural interface" width="96">
 
 A neural interface is a computer which you wear on your face. It keeps running while you walk around.
 [The guide](../guide/neural-interface.md) explains how to use it.
 
 ## Features
 
-| | |
+| Name of the item | Stacks up to |
 | --- | --- |
-| Name of the item | `plethora:neural_interface` |
-| Stacks up to | 1 |
+| `plethora:neural_interface` | 1 |
 
 - It is an advanced computer with a colour screen, and runs all normal programs.
 - It has five slots for modules, and five for speakers and wireless modems.
@@ -25,17 +21,17 @@ A neural interface is a computer which you wear on your face. It keeps running w
 - Its files, name and modules stay in the item, also if you take it off or give it to somebody else.
 - You can put it in a disk drive to read and change its files with another computer.
 
-![A player who wears a neural interface](../public/images/pages/neural-interface.png)
+![A player who wears a neural interface](../images/pages/neural-interface.png)
 
 ## Crafting
 
-![Recipe: Gold Ingot, Iron Ingot, Advanced Pocket Computer, Redstone Dust, Any wired modem](../public/images/recipes/neural_interface.png)
+![Recipe: Gold Ingot, Iron Ingot, Advanced Pocket Computer, Redstone Dust, Any wired modem](../images/recipes/neural_interface.png)
 
-| | | |
-| :---: | :---: | :---: |
-| | | Gold Ingot |
-| Iron Ingot | Advanced Pocket Computer | Redstone Dust |
-| | Gold Ingot | Any wired modem |
+The rows of the crafting grid, from top to bottom:
+
+1. *empty*, *empty*, Gold Ingot
+2. Iron Ingot, Advanced Pocket Computer, Redstone Dust
+3. *empty*, Gold Ingot, Any wired modem
 
 The pocket computer has to be an advanced one. The neural interface keeps its files and name, and also its speaker or modem.
 
@@ -52,7 +48,7 @@ Open its screen with a [neural connector](../items/neural-connector.md) to see i
 | Top, bottom, left, right and front | A speaker, wireless modem or ender modem |
 | Five module slots | Any module of Plethora |
 
-![The screen of a neural interface, with its module slots at the right](../public/images/pages/neural-interface-screen.png)
+![The screen of a neural interface, with its module slots at the right](../images/pages/neural-interface-screen.png)
 
 ## Example
 
@@ -80,7 +76,7 @@ while true do
 end
 ```
 
-[Download this program](../examples/low_health.lua)
+[Open this program as a file](../examples/low_health.lua)
 
 ## Lua methods
 
@@ -99,3 +95,7 @@ of their slot, or use `peripheral.find`. The [methods of all modules](../referen
 there is at least one module.
 
 `getMetaOwner` is only available with an introspection module **and** an entity sensor.
+
+---
+
+[← Keyboard](keyboard.md) | [Index](../README.md) | [Neural connector →](neural-connector.md)

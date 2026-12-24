@@ -1,9 +1,6 @@
----
-title: Item details
-description: Everything you can find out about items.
----
+<!-- Generated from the code and src/docs/metadata-items.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Reference](README.md) › Item details
 
 # Item details
 
@@ -147,3 +144,7 @@ A potion:
   splash = true,
 }
 ```
+
+---
+
+[← Block metadata](metadata-blocks.md) | [Index](../README.md)

@@ -1,9 +1,6 @@
----
-title: Neural interface
-description: A computer you wear on your face, with modules and peripherals.
----
+[Plethora docs](../README.md) › [Guides](README.md) › Using a neural interface
 
-# Neural interface
+# Using a neural interface
 
 A neural interface is a computer which you wear. It keeps running while you walk around, which makes it perfect for
 programs that show or do something all the time.
@@ -89,3 +86,7 @@ while true do
   sleep(1)
 end
 ```
+
+---
+
+[← Scanner and sensor](scanner-and-sensor.md) | [Index](../README.md) | [Drawing with glasses →](glasses.md)

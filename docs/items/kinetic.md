@@ -1,39 +1,34 @@
----
-title: Kinetic augment
-description: Move, attack and use items, as a player or turtle.
----
+<!-- Generated from the code and src/docs/kinetic.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Kinetic augment
 
 # Kinetic augment
 
-![Kinetic augment](../public/images/items/module_kinetic.png)
+<img src="../images/items/module_kinetic.png" alt="Kinetic augment" width="96">
 
 The kinetic augment moves your body for you, and lets a turtle use items like a player.
 
 ## Features
 
-| | |
-| --- | --- |
-| Name of the item | `plethora:module_kinetic` |
-| Name of the module | `plethora:kinetic` |
-| Stacks up to | 16 |
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_kinetic` | `plethora:kinetic` | 16 |
 
 - In a **neural interface** or **pocket computer** it can launch you into the air, turn your head, and use or swing what you are holding.
 - In a **turtle** it can use any item on the block or entity in front of it, such as shears on a sheep or a bucket on a cow.
   It can also attack with a sword, or dig with any tool in its inventory.
 
-![A turtle in front of a sheep it has just sheared](../public/images/pages/kinetic.png)
+![A turtle in front of a sheep it has just sheared](../images/pages/kinetic.png)
 
 ## Crafting
 
-![Recipe: Redstone Dust, Gold Ingot, Piston, Any potion of leaping](../public/images/recipes/module_kinetic.png)
+![Recipe: Redstone Dust, Gold Ingot, Piston, Any potion of leaping](../images/recipes/module_kinetic.png)
 
-| | | |
-| :---: | :---: | :---: |
-| Redstone Dust | Gold Ingot | Redstone Dust |
-| Piston | Any potion of leaping | Piston |
-| Redstone Dust | Gold Ingot | Redstone Dust |
+The rows of the crafting grid, from top to bottom:
+
+1. Redstone Dust, Gold Ingot, Redstone Dust
+2. Piston, Any potion of leaping, Piston
+3. Redstone Dust, Gold Ingot, Redstone Dust
 
 The potion can be a splash or lingering potion, and of any strength or duration.
 
@@ -70,9 +65,9 @@ while true do
 end
 ```
 
-[Download this program](../examples/wool_farm.lua)
+[Open this program as a file](../examples/wool_farm.lua)
 
-For yourself, there is a [jetpack](../guide/examples.md#jetpack).
+For yourself, there is a [jetpack](../examples/README.md#jetpack).
 
 ## Lua methods
 
@@ -156,3 +151,7 @@ The second value is `"block"` or `"entity"`, or the reason why nothing happened.
 - **Turtles** hit the entity in front of them, or dig the block. Hard blocks need several calls, so keep going until the
   block is gone.
 - **Players** only hit entities.
+
+---
+
+[← Frickin' laser beam](laser.md) | [Index](../README.md) | [Overlay glasses →](glasses.md)

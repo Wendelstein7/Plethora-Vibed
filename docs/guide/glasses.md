@@ -1,14 +1,11 @@
----
-title: Overlay glasses
-description: Draw on your screen and in the world.
----
+[Plethora docs](../README.md) › [Guides](README.md) › Drawing with glasses
 
-# Overlay glasses
+# Drawing with glasses
 
 With [overlay glasses](../items/glasses.md) in your [neural interface](../guide/neural-interface.md), programs can draw on your
 screen and in the world. Only you can see it.
 
-![A list of ores on the screen, and boxes around ores in the world](../public/images/ore_xray.png)
+![A list of ores on the screen, and boxes around ores in the world](../images/ore_xray.png)
 
 ## On your screen
 
@@ -49,9 +46,9 @@ Colours are a single number: `0xRRGGBBAA`. It has two hexadecimal digits each fo
 | White | `0xFFFFFFFF` |
 | Half transparent black | `0x00000080` |
 
-::: warning Don't forget the alpha
-`0xFF0000` is not red. Without the last two digits everything shifts, and you get `0x00FF0000`: an invisible green.
-:::
+> [!WARNING]
+> **Don't forget the alpha.** `0xFF0000` is not red. Without the last two digits everything shifts, and you
+> get `0x00FF0000`: an invisible green.
 
 ## Groups
 
@@ -128,3 +125,7 @@ frame.addText({ 0, 0 }, "Hello world", 0xFFFFFFFF, 3)
 - Changing objects does not take a tick, so you can change hundreds of them at once. You see the result in the next tick.
 - Clear the canvas when your program starts, because it still has everything from the last time.
 - Each frame in the world needs some video memory. Dozens are fine, but thousands are not.
+
+---
+
+[← Using a neural interface](neural-interface.md) | [Index](../README.md) | [Energy →](energy.md)

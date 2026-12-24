@@ -1,7 +1,4 @@
----
-title: Coming from the original
-description: What is different from Plethora for Minecraft 1.12.
----
+[Plethora docs](../README.md) › [Guides](README.md) › Coming from the original
 
 # Coming from the original
 
@@ -41,3 +38,7 @@ This is a port of [SquidDev's Plethora](https://github.com/SquidDev-CC/plethora)
 - `trinkets` in the metadata of players
 - `getItemLimit` for inventories
 - More information about beehives, and both sides of signs
+
+---
+
+[← Examples](../examples/README.md) | [Index](../README.md) | [Using AI and editors →](ai.md)

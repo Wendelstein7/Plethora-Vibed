@@ -1,7 +1,4 @@
----
-title: Scanner and sensor
-description: How positions, directions and ranges work.
----
+[Plethora docs](../README.md) › [Guides](README.md) › Scanner and sensor
 
 # Scanner and sensor
 
@@ -94,3 +91,7 @@ computers can not hold a scanner or sensor with a higher level.
 - Don't call `getBlockMeta` for every block. A single `scan` is much faster, and has the name and state of all blocks.
 - The number of blocks grows quickly with the range: 4913 for 8 blocks, but 35937 for 16.
 - Each call takes at least one tick (1/20th of a second), so more than 20 per second is not possible one after another.
+
+---
+
+[← Getting started](getting-started.md) | [Index](../README.md) | [Using a neural interface →](neural-interface.md)

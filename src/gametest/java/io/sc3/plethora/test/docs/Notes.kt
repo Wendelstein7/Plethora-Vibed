@@ -4,7 +4,7 @@ import java.nio.file.Path
 import kotlin.io.path.name
 import kotlin.io.path.readText
 
-/** A section of a file in `docs/notes`. This starts with a list of parameters (or fields), followed by any other text. */
+/** A section of a file in `src/docs`. This starts with a list of parameters (or fields), followed by any other text. */
 class Section(val title: String, lines: List<String>) {
   val parameters = LinkedHashMap<String, String>()
   val text: String
@@ -24,6 +24,10 @@ class Section(val title: String, lines: List<String>) {
   }
 }
 
+/**
+ * The part of a page which is written by hand. Links in these files lead to the finished pages, and are changed to work from
+ * one of those pages.
+ */
 class Notes(path: Path) {
   val file = path.name
   val intro: String
@@ -33,7 +37,7 @@ class Notes(path: Path) {
     var title = ""
     var code = false
     val lines = LinkedHashMap<String, MutableList<String>>()
-    for (line in path.readText().lines()) {
+    for (line in read(path).lines()) {
       if (line.startsWith("```")) code = !code
       if (!code && line.startsWith("## ")) {
         title = line.removePrefix("## ")
@@ -46,5 +50,9 @@ class Notes(path: Path) {
 
     intro = lines.remove("").orEmpty().joinToString("\n").trim()
     sections = lines.mapValues { (title, body) -> Section(title, body) }
+  }
+
+  companion object {
+    fun read(path: Path) = SourceWarning.remove(path.readText()).replace("../../docs/", "../")
   }
 }

@@ -1,0 +1,45 @@
+> [!WARNING]
+> This is only a source file, and is not complete. Read the finished page instead: [Furnaces, brewing stands and signs](../../docs/reference/blocks.md).
+
+Plethora adds methods to some blocks of Minecraft. Put them next to a computer, or on a wired network, to use them as a
+peripheral. Those with an inventory also have [the methods of CC: Tweaked](https://tweaked.cc/generic_peripheral/inventory.html).
+
+## Furnace
+Also works for blast furnaces and smokers. Their types are `minecraft:furnace`, `minecraft:blast_furnace` and
+`minecraft:smoker`.
+
+## Furnace.getRemainingBurnTime
+A second is 20 ticks. Returns 0 if the furnace is not burning.
+
+```lua
+local furnace = peripheral.find("minecraft:furnace")
+if furnace.getRemainingBurnTime() == 0 then
+  print("Not burning")
+end
+```
+
+## Furnace.getBurnTime
+Coal burns for 1600 ticks, for instance. Together with `getRemainingBurnTime` this tells you how much of it is left.
+
+## Furnace.getCookTime
+A furnace needs 200 ticks for most items. Blast furnaces and smokers are twice as fast.
+
+## BrewingStand
+Its type is `minecraft:brewing_stand`.
+
+## BrewingStand.getBrewTime
+Brewing takes 400 ticks. Returns 0 if nothing is being brewed.
+
+## Sign
+All kinds of signs. Their type is `minecraft:sign`, or `minecraft:hanging_sign` for hanging signs.
+
+## Sign.getSignText
+The list always has eight lines. Empty ones are an empty string.
+
+## Sign.setSignText
+- `lines`: At most eight lines, of at most 384 characters each. Lines which are left out become empty.
+
+```lua
+local sign = peripheral.find("minecraft:sign")
+sign.setSignText("Shop", "", "Open from", "8 to 20")
+```

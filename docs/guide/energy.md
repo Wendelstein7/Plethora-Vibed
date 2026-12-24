@@ -1,7 +1,4 @@
----
-title: Energy
-description: Why some methods sometimes take longer.
----
+[Plethora docs](../README.md) › [Guides](README.md) › Energy
 
 # Energy
 
@@ -35,3 +32,7 @@ Several calls can wait at the same time, by using `parallel`.
 
 The owner of a server can change all of this in `config/plethora.hocon`, including the costs of each method. The numbers
 in this documentation are the default ones.
+
+---
+
+[← Drawing with glasses](glasses.md) | [Index](../README.md) | [Examples →](../examples/README.md)

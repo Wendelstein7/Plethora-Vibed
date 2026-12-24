@@ -1,38 +1,70 @@
-# Documentation
+<!-- Generated from Navigation.kt. Run ./gradlew generateDocs after changing it. -->
 
-The website with the documentation of Plethora, made with [VitePress](https://vitepress.dev).
+# Plethora documentation
 
-- `guide/`: guides, written by hand.
-- `examples/`: complete programs. Our tests run all of these.
-- `notes/`: explanations of each method and field, as well as recorded examples of metadata.
-- `public/images/items`, `recipes` and `pages`: **pictures**, which are taken by one of the client tests.
-- `items/`, `reference/` and `public/plethora.lua`: **generated**, so don't change these. They combine `notes/` with the
-  descriptions in the code, and with recipes and slots from the game.
+Plethora is an addon for [CC: Tweaked](https://tweaked.cc). It gives your computers eyes, hands and lasers: scan the blocks
+around you, sense mobs, move items, fly, and draw on your screen or in the world.
 
-After changing a method or its notes, run this in the root of the project:
+![Coloured boxes show where ores are inside a mountain](images/ore_xray.png)
 
-```bash
-./gradlew generateDocs
-```
+New here? Begin with [Getting started](guide/getting-started.md).
 
-After changing how something looks, or one of the recipes, also take the pictures again. This opens the game for about a
-minute:
+These pages are part of the mod's repository, so they describe exactly this version: **Plethora 2.0.0 for Minecraft 26.3**.
 
-```bash
-./gradlew generateDocsPictures
-```
+## Guides
 
-`./gradlew runGameTest` fails if these files are outdated, if a method, parameter or field is not explained, or if an
-example uses a method which does not exist.
+- [Getting started](guide/getting-started.md): What Plethora adds, and your first program.
+- [Scanner and sensor](guide/scanner-and-sensor.md): How positions, directions and ranges work.
+- [Using a neural interface](guide/neural-interface.md): A computer you wear, with modules and peripherals.
+- [Drawing with glasses](guide/glasses.md): Draw on your screen and in the world.
+- [Energy](guide/energy.md): Why some methods sometimes take longer.
+- [Examples](examples/README.md): Complete programs to use and change.
+- [Coming from the original](guide/original.md): What is different from Plethora for Minecraft 1.12.
+- [Using AI and editors](guide/ai.md): Let an AI assistant or your editor help you write programs.
 
-To look at the website while working on it:
+## Items and blocks
 
-```bash
-npm ci
-npm run dev
-```
+### Modules
 
-`npm run build` also writes the files for AI: `llms.txt`, `llms-full.txt` and every page as Markdown. The address of the
-website can be changed with `DOCS_URL`.
+| | Name | What it does |
+| --- | --- | --- |
+| <img src="images/items/module_scanner.png" alt="Block scanner" width="32"> | [Block scanner](items/scanner.md) | Find and inspect the blocks around you. |
+| <img src="images/items/module_sensor.png" alt="Entity sensor" width="32"> | [Entity sensor](items/sensor.md) | Find and inspect players, mobs and items. |
+| <img src="images/items/module_introspection.png" alt="Introspection module" width="32"> | [Introspection module](items/introspection.md) | Read and change the inventory of a player. |
+| <img src="images/items/module_laser.png" alt="Frickin' laser beam" width="32"> | [Frickin' laser beam](items/laser.md) | Fire lasers at entities and blocks. |
+| <img src="images/items/module_kinetic.png" alt="Kinetic augment" width="32"> | [Kinetic augment](items/kinetic.md) | Move, attack and use items, as a player or turtle. |
+| <img src="images/items/module_glasses.png" alt="Overlay glasses" width="32"> | [Overlay glasses](items/glasses.md) | Draw on your screen and in the world. |
+| <img src="images/items/module_keyboard.png" alt="Keyboard" width="32"> | [Keyboard](items/keyboard.md) | Type while you walk around, or from a distance. |
 
-Use relative links with `.md`, such as `../guide/energy.md`. These work on the website as well as on GitHub.
+### Other items and blocks
+
+| | Name | What it does |
+| --- | --- | --- |
+| <img src="images/items/neural_interface.png" alt="Neural interface" width="32"> | [Neural interface](items/neural-interface.md) | A computer you wear on your face. |
+| <img src="images/items/neural_connector.png" alt="Neural connector" width="32"> | [Neural connector](items/neural-connector.md) | Opens the screen of your neural interface. |
+| <img src="images/items/manipulator_mark_1.png" alt="Manipulator Mk I" width="32"> | [Manipulator Mk I](items/manipulator-mark-1.md) | Lets computers use one module. |
+| <img src="images/items/manipulator_mark_2.png" alt="Manipulator Mk II" width="32"> | [Manipulator Mk II](items/manipulator-mark-2.md) | Lets computers use five modules at once. |
+| <img src="images/items/redstone_integrator.png" alt="Redstone integrator" width="32"> | [Redstone integrator](items/redstone-integrator.md) | Read and give redstone signals on all sides. |
+
+## Reference
+
+### Methods
+
+- [Methods of all modules](reference/modules.md): Methods to find out which modules and methods are available.
+- [2D canvas](reference/canvas-2d.md): All objects you can draw on your screen.
+- [3D canvas](reference/canvas-3d.md): All objects you can draw in the world.
+- [Furnaces, brewing stands and signs](reference/blocks.md): Extra methods for some of Minecraft's blocks.
+
+### Metadata
+
+- [Entity metadata](reference/metadata-entities.md): Everything you can find out about players, mobs and items.
+- [Block metadata](reference/metadata-blocks.md): Everything you can find out about blocks.
+- [Item details](reference/metadata-items.md): Everything you can find out about items.
+
+## Files for AI assistants and editors
+
+See [Using AI and editors](guide/ai.md) for how to use these.
+
+- [llms.txt](llms.txt): The most important facts, and a list of all pages.
+- [llms-full.txt](llms-full.txt): All pages and programs in a single file.
+- [plethora.lua](plethora.lua): Type definitions for the Lua language server.

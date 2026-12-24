@@ -1,3 +1,5 @@
 src/generated/** linguist-generated
 gradlew linguist-vendored
 gradlew.bat linguist-vendored
+docs/llms-full.txt linguist-generated
+docs/plethora.lua linguist-generated

@@ -1,39 +1,34 @@
----
-title: Overlay glasses
-description: Draw on your screen and in the world.
----
+<!-- Generated from the code and src/docs/glasses.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Overlay glasses
 
 # Overlay glasses
 
-![Overlay glasses](../public/images/items/module_glasses.png)
+<img src="../images/items/module_glasses.png" alt="Overlay glasses" width="96">
 
 Overlay glasses draw on your screen and in the world. [The guide](../guide/glasses.md) explains how to use them.
 
 ## Features
 
-| | |
-| --- | --- |
-| Name of the item | `plethora:module_glasses` |
-| Name of the module | `plethora:glasses` |
-| Stacks up to | 16 |
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_glasses` | `plethora:glasses` | 16 |
 
 - The [2D canvas](../reference/canvas-2d.md) is for things on your screen, such as text, bars and items.
 - The [3D canvas](../reference/canvas-3d.md) is for things in the world, such as boxes around blocks, also through walls.
 - Only the player who wears them can see the result.
 
-![A clock at the top of the screen](../public/images/pages/glasses.png)
+![A clock at the top of the screen](../images/pages/glasses.png)
 
 ## Crafting
 
-![Recipe: Wireless Modem, Iron Ingot, Advanced Monitor, Iron Helmet](../public/images/recipes/module_glasses.png)
+![Recipe: Wireless Modem, Iron Ingot, Advanced Monitor, Iron Helmet](../images/recipes/module_glasses.png)
 
-| | | |
-| :---: | :---: | :---: |
-| Wireless Modem | Iron Ingot | Wireless Modem |
-| Advanced Monitor | Advanced Monitor | Advanced Monitor |
-| Iron Ingot | Iron Helmet | Iron Ingot |
+The rows of the crafting grid, from top to bottom:
+
+1. Wireless Modem, Iron Ingot, Wireless Modem
+2. Advanced Monitor, Advanced Monitor, Advanced Monitor
+3. Iron Ingot, Iron Helmet, Iron Ingot
 
 ## Where it fits
 
@@ -72,10 +67,10 @@ while true do
 end
 ```
 
-[Download this program](../examples/clock.lua)
+[Open this program as a file](../examples/clock.lua)
 
-More programs with glasses: [ore finder](../guide/examples.md#ore-finder), [radar](../guide/examples.md#radar) and
-[status display](../guide/examples.md#status-display).
+More programs with glasses: [ore finder](../examples/README.md#ore-finder), [radar](../examples/README.md#radar) and
+[status display](../examples/README.md#status-display).
 
 ## Lua methods
 
@@ -110,3 +105,7 @@ Get the 3D canvas, which is drawn in the world.
 **Returns** [`Canvas3d`](../reference/canvas-3d.md#canvas3d)
 
 Returns the same [canvas](../reference/canvas-3d.md) each time.
+
+---
+
+[← Kinetic augment](kinetic.md) | [Index](../README.md) | [Keyboard →](keyboard.md)

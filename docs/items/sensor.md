@@ -1,48 +1,43 @@
----
-title: Entity sensor
-description: Find and inspect players, mobs and items.
----
+<!-- Generated from the code and src/docs/sensor.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Entity sensor
 
 # Entity sensor
 
-![Entity sensor](../public/images/items/module_sensor.png)
+<img src="../images/items/module_sensor.png" alt="Entity sensor" width="96">
 
 The entity sensor finds players, mobs, dropped items and other entities. See
 [the guide](../guide/scanner-and-sensor.md) for how positions work.
 
 ## Features
 
-| | |
-| --- | --- |
-| Name of the item | `plethora:module_sensor` |
-| Name of the module | `plethora:sensor` |
-| Stacks up to | 16 |
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_sensor` | `plethora:sensor` | 16 |
 
 - It reaches 16 blocks in every direction. [Upgrading](../guide/scanner-and-sensor.md#upgrades) it increases this to at most 32.
 - **Hold it in either hand** to see nearby players and mobs through walls, without any computer.
 - Together with an [introspection module](../items/introspection.md), it also tells you everything about yourself.
 
-![Coloured lights show mobs behind a wall, while holding a sensor](../public/images/pages/sensor.png)
+![Coloured lights show mobs behind a wall, while holding a sensor](../images/pages/sensor.png)
 
 ## Crafting
 
-![Recipe: Eye of Ender, Rotten Flesh, Iron Ingot, Observer](../public/images/recipes/module_sensor.png)
+![Recipe: Eye of Ender, Rotten Flesh, Iron Ingot, Observer](../images/recipes/module_sensor.png)
 
-| | | |
-| :---: | :---: | :---: |
-| Eye of Ender | Rotten Flesh | Eye of Ender |
-| Iron Ingot | Observer | Iron Ingot |
-| Iron Ingot | Iron Ingot | Iron Ingot |
+The rows of the crafting grid, from top to bottom:
 
-Anywhere in the grid:
+1. Eye of Ender, Rotten Flesh, Eye of Ender
+2. Iron Ingot, Observer, Iron Ingot
+3. Iron Ingot, Iron Ingot, Iron Ingot
+
+![Recipe: Entity sensor, Nether Star, Netherite Ingot](../images/recipes/sensor_module_upgrade.png)
+
+Anywhere in the crafting grid:
 
 - Entity sensor
 - Nether Star
 - Netherite Ingot
-
-![Recipe: Entity sensor, Nether Star, Netherite Ingot](../public/images/recipes/sensor_module_upgrade.png)
 
 The second recipe increases the level of the sensor by one, until it reaches 32 blocks.
 
@@ -88,10 +83,10 @@ while true do
 end
 ```
 
-[Download this program](../examples/doorbell.lua)
+[Open this program as a file](../examples/doorbell.lua)
 
-More programs with a sensor: [radar](../guide/examples.md#radar), [laser turret](../guide/examples.md#laser-turret) and
-[a door for certain players](../guide/examples.md#door-for-certain-players).
+More programs with a sensor: [radar](../examples/README.md#radar), [laser turret](../examples/README.md#laser-turret) and
+[a door for certain players](../examples/README.md#door-for-certain-players).
 
 ## Lua methods
 
@@ -152,3 +147,7 @@ Get metadata about a nearby entity, by its name.
 
 Returns one of them if there are several, or `nil` if there are none. Names given with a name tag do not work here: use
 `sense` and look at `displayName` instead.
+
+---
+
+[← Block scanner](scanner.md) | [Index](../README.md) | [Introspection module →](introspection.md)

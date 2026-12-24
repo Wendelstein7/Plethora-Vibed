@@ -38,7 +38,7 @@ public interface IMethod<T> {
 	 * Types are any, nil, string, number, integer, boolean, table, or the name of an object in our documentation (such as
 	 * {@code Canvas2d}). Several types are separated by {@code |}, and {@code type[]} is a list.
 	 *
-	 * Our documentation is generated from this, together with the additional notes in {@code docs/notes}.
+	 * Our documentation is generated from this, together with the additional notes in {@code src/docs}.
 	 *
 	 * @return The doc string.
 	 */

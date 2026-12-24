@@ -1,23 +1,18 @@
----
-title: Introspection module
-description: Read and change the inventory of a player.
----
+<!-- Generated from the code and src/docs/introspection.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Introspection module
 
 # Introspection module
 
-![Introspection module](../public/images/items/module_introspection.png)
+<img src="../images/items/module_introspection.png" alt="Introspection module" width="96">
 
 The introspection module gives access to the inventory of a player, including their ender chest and what they wear.
 
 ## Features
 
-| | |
-| --- | --- |
-| Name of the item | `plethora:module_introspection` |
-| Name of the module | `plethora:introspection` |
-| Stacks up to | 16 |
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_introspection` | `plethora:introspection` | 16 |
 
 - **Right-click** with it to open your ender chest, wherever you are.
 - **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Do so again to remove the binding. A
@@ -26,13 +21,13 @@ The introspection module gives access to the inventory of a player, including th
 
 ## Crafting
 
-![Recipe: Gold Ingot, Ender Chest, Diamond Helmet](../public/images/recipes/module_introspection.png)
+![Recipe: Gold Ingot, Ender Chest, Diamond Helmet](../images/recipes/module_introspection.png)
 
-| | | |
-| :---: | :---: | :---: |
-| Gold Ingot | Ender Chest | Gold Ingot |
-| Ender Chest | Diamond Helmet | Ender Chest |
-| Gold Ingot | Ender Chest | Gold Ingot |
+The rows of the crafting grid, from top to bottom:
+
+1. Gold Ingot, Ender Chest, Gold Ingot
+2. Ender Chest, Diamond Helmet, Ender Chest
+3. Gold Ingot, Ender Chest, Gold Ingot
 
 ## Where it fits
 
@@ -88,10 +83,10 @@ while true do
 end
 ```
 
-[Download this program](../examples/restock.lua)
+[Open this program as a file](../examples/restock.lua)
 
-More programs with an introspection module: [status display](../guide/examples.md#status-display) and
-[automatic eating](../guide/examples.md#automatic-eating).
+More programs with an introspection module: [status display](../examples/README.md#status-display) and
+[automatic eating](../examples/README.md#automatic-eating).
 
 ## Lua methods
 
@@ -338,3 +333,7 @@ Drop an item on the ground. Returns the number of items dropped.
 
 Items are dropped at the player or manipulator which the module is in. Returns 0 if the slot is empty. Not available for
 equipment.
+
+---
+
+[← Entity sensor](sensor.md) | [Index](../README.md) | [Frickin' laser beam →](laser.md)

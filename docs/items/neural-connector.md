@@ -1,38 +1,34 @@
----
-title: Neural connector
-description: Opens the screen of your neural interface.
----
+<!-- Generated from the code and src/docs/neural-connector.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Neural connector
 
 # Neural connector
 
-![Neural connector](../public/images/items/neural_connector.png)
+<img src="../images/items/neural_connector.png" alt="Neural connector" width="96">
 
 The neural connector opens the screen of the [neural interface](../items/neural-interface.md) you are wearing.
 
 ## Features
 
-| | |
+| Name of the item | Stacks up to |
 | --- | --- |
-| Name of the item | `plethora:neural_connector` |
-| Stacks up to | 1 |
+| `plethora:neural_connector` | 1 |
 
 - **Right-click** while holding it to open the screen. This also turns on the computer if it is off.
 - The screen shows the terminal, along with the slots for modules, speakers and modems.
 - You don't need it to keep programs running, so you can leave it at home afterwards.
 
-![The screen of a neural interface, after running the program below](../public/images/pages/neural-connector.png)
+![The screen of a neural interface, after running the program below](../images/pages/neural-connector.png)
 
 ## Crafting
 
-![Recipe: Redstone Dust, Iron Ingot, Ender Pearl](../public/images/recipes/neural_connector.png)
+![Recipe: Redstone Dust, Iron Ingot, Ender Pearl](../images/recipes/neural_connector.png)
 
-| | | |
-| :---: | :---: | :---: |
-| | | Redstone Dust |
-| Iron Ingot | Iron Ingot | Redstone Dust |
-| Iron Ingot | Ender Pearl | Iron Ingot |
+The rows of the crafting grid, from top to bottom:
+
+1. *empty*, *empty*, Redstone Dust
+2. Iron Ingot, Iron Ingot, Redstone Dust
+3. Iron Ingot, Ender Pearl, Iron Ingot
 
 ## Where it fits
 
@@ -64,9 +60,13 @@ table.sort(methods)
 print("Methods: " .. table.concat(methods, ", "))
 ```
 
-[Download this program](../examples/whats_inside.lua)
+[Open this program as a file](../examples/whats_inside.lua)
 
 ## Lua methods
 
 The neural connector itself can not be used by programs. See the
 [neural interface](../items/neural-interface.md#lua-methods) for what its computer can do.
+
+---
+
+[← Neural interface](neural-interface.md) | [Index](../README.md) | [Manipulator Mk I →](manipulator-mark-1.md)

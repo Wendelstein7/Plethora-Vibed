@@ -1,0 +1,4226 @@
+# Plethora
+
+> Plethora is an addon for CC: Tweaked (ComputerCraft), for Minecraft 26.3 with Fabric. It gives Lua programs access to
+> the world and the player: scanning blocks, sensing entities, reading inventories, firing lasers, moving, and drawing on
+> the screen and in the world.
+
+This is the documentation of Plethora-Fabric 2.x. The original Plethora for Minecraft 1.12 has different methods, so don't
+rely on knowledge or examples of that version.
+
+Keep these facts in mind when writing programs:
+
+- Programs run on CC: Tweaked, which uses Lua 5.2 with parts of 5.3. Its own documentation is at https://tweaked.cc.
+- Get the methods of modules with `peripheral.wrap("back")` in a neural interface, `peripheral.find("manipulator")` for a
+  manipulator, and for example `peripheral.find("plethora:scanner")` in a turtle or pocket computer.
+- Call methods with a dot, not a colon: `scanner.scan()`.
+- Only the methods of modules which are present exist. `getMetaOwner` needs both an introspection module and an entity
+  sensor.
+- Positions are relative to the module: `x` is east, `y` is up and `z` is south. In a neural interface they are relative
+  to the player's eyes, but in a pocket computer to their feet.
+- Yaw 0 is south, 90 is west, 180 is north and -90 is east. Pitch -90 is up and 90 is down.
+- Colours are `0xRRGGBBAA`. Always include the alpha: `0xFF0000FF` is red, but `0xFF0000` is not.
+- The 2D canvas is always 512 by 288. Create objects once and change them with their methods, instead of clearing and
+  redrawing the canvas.
+- A canvas keeps its contents after a program ends or the computer restarts, so start with `clear()`.
+- Use `getItemDetail(slot)`, and not `getItemMeta` or `getItem`, which only the original had.
+- Loops have to yield: use `sleep` or wait for an event.
+
+---
+
+<!-- guide/getting-started.md -->
+
+# Getting started
+
+Plethora adds **modules** to Minecraft: items such as a block scanner or a laser, which your
+[CC: Tweaked](https://tweaked.cc) computers can use. This guide shows how to connect one to a computer.
+
+You need to know the basics of CC: Tweaked, such as how to write and run a program.
+
+## The modules
+
+| | Module | What it does |
+| --- | --- | --- |
+| | [Block scanner](items/scanner.md) | Finds and inspects the blocks around you |
+| | [Entity sensor](items/sensor.md) | Finds and inspects players, mobs and items |
+| | [Introspection module](items/introspection.md) | Reads and changes the inventory of a player |
+| | [Frickin' laser beam](items/laser.md) | Fires lasers |
+| | [Kinetic augment](items/kinetic.md) | Moves you, or lets a turtle use items like a player |
+| | [Overlay glasses](items/glasses.md) | Draw on your screen and in the world |
+| | [Keyboard](items/keyboard.md) | Lets you type while you walk around |
+
+## Other items and blocks
+
+| | Item | What it does |
+| --- | --- | --- |
+| | [Neural interface](items/neural-interface.md) | A computer you wear on your face |
+| | [Neural connector](items/neural-connector.md) | Opens the screen of your neural interface |
+| | [Manipulator Mk I](items/manipulator-mark-1.md) | A block which holds one module |
+| | [Manipulator Mk II](items/manipulator-mark-2.md) | A block which holds five modules |
+| | [Redstone integrator](items/redstone-integrator.md) | A block which reads and gives redstone signals on all sides |
+
+Each of these has its own page, with its recipe, where it fits, its methods and a program to try.
+
+## Where modules go
+
+| | Manipulator | Neural interface | Turtle | Pocket computer |
+| --- | --- | --- | --- | --- |
+| Block scanner | ✓ | ✓ | ✓ | ✓ |
+| Entity sensor | ✓ | ✓ | ✓ | ✓ |
+| Introspection module | ✓ (bound) | ✓ | | ✓ |
+| Frickin' laser beam | ✓ | ✓ | ✓ | ✓ |
+| Kinetic augment | | ✓ | ✓ | ✓ |
+| Overlay glasses | | ✓ | | |
+| Keyboard | | ✓ | | ✓ |
+
+- A **manipulator** is a block which makes modules available to the computer next to it. The Mk I holds one module, and
+  the Mk II holds five. Right-click a slot with a module to insert it, or with an empty hand to take it out.
+- A **[neural interface](guide/neural-interface.md)** is a computer you wear on your face.
+- **Turtles and pocket computers** hold modules as an upgrade, just like a modem. This does not work for a scanner or
+  sensor with [a higher level](guide/scanner-and-sensor.md#upgrades).
+
+"Bound" means that the module has to know which player it belongs to: sneak and right-click while holding it.
+
+## Your first program
+
+1. Place a manipulator next to a computer.
+2. Right-click the manipulator with a block scanner.
+3. Run this on the computer:
+
+```lua
+local scanner = peripheral.find("manipulator")
+
+local counts = {}
+for _, block in ipairs(scanner.scan()) do
+  counts[block.name] = (counts[block.name] or 0) + 1
+end
+
+for name, count in pairs(counts) do
+  print(count .. "x " .. name)
+end
+```
+
+It lists all blocks within 8 blocks of the manipulator.
+
+## Finding a module
+
+How to get hold of the methods depends on where the module is:
+
+```lua
+-- A manipulator next to the computer. All of its modules are available at once.
+local manipulator = peripheral.find("manipulator")
+
+-- A neural interface, also with all of its modules at once
+local interface = peripheral.wrap("back")
+
+-- The upgrade of a turtle or pocket computer
+local scanner = peripheral.find("plethora:scanner")
+```
+
+Not sure which methods you have? Ask for them:
+
+```lua
+local manipulator = peripheral.find("manipulator")
+for name, description in pairs(manipulator.getDocs()) do
+  print(name, description)
+end
+```
+
+## What now?
+
+- Read about [positions and directions](guide/scanner-and-sensor.md), which almost every program needs.
+- Build a [neural interface](guide/neural-interface.md), and draw on your screen with [glasses](guide/glasses.md).
+- Copy one of the [examples](examples/README.md) and change it.
+
+---
+
+<!-- guide/scanner-and-sensor.md -->
+
+# Scanner and sensor
+
+The [block scanner](items/scanner.md) and [entity sensor](items/sensor.md) tell you what is around you. This guide
+explains the numbers they give you.
+
+## Positions
+
+All positions are **relative**: they tell you how far away something is, and not its coordinates in the world.
+
+- `x` is the distance to the **east**, or to the west if it is negative.
+- `y` is the distance **up**, or down if it is negative.
+- `z` is the distance to the **south**, or to the north if it is negative.
+
+```lua
+local manipulator = peripheral.find("manipulator")
+local above = manipulator.getBlockMeta(0, 1, 0)
+print("Above the manipulator is " .. above.displayName)
+```
+
+What they are relative to depends on what you use:
+
+| | Blocks | Entities |
+| --- | --- | --- |
+| Manipulator or turtle | The block itself | The middle of the block |
+| Neural interface | The block your **eyes** are in | Your eyes |
+| Pocket computer | The block your **feet** are in | Your feet |
+
+So the block you are standing on is at `0, -2, 0` with a neural interface, and at `0, -1, 0` with a pocket computer.
+
+The position of an entity is also that of its eyes.
+
+## Directions
+
+Directions are two angles, in degrees:
+
+- **Yaw** is the horizontal direction: 0 is south, 90 is west, 180 is north and -90 is east.
+- **Pitch** is the vertical direction: -90 is straight up, 0 is level and 90 is straight down.
+
+These are the same as in Minecraft's F3 screen. To look or shoot at something, turn its position into angles:
+
+```lua
+local function aim(x, y, z)
+  local yaw = math.deg(math.atan2(-x, z))
+  local pitch = math.deg(-math.atan2(y, math.sqrt(x * x + z * z)))
+  return yaw, pitch
+end
+
+-- Look at the closest sheep
+local ni = peripheral.wrap("back")
+local sheep = ni.getMetaByName("Sheep")
+if sheep then ni.look(aim(sheep.x, sheep.y, sheep.z)) end
+```
+
+## Following an entity
+
+`sense` gives a new list each time. Remember the `id` of an entity to find it again:
+
+```lua
+local sensor = peripheral.find("manipulator")
+local target = sensor.sense()[1]
+
+while target do
+  target = sensor.getMetaByID(target.id)
+  if target then print(target.name, target.health) end
+  sleep(0.5)
+end
+print("It is gone")
+```
+
+## Range
+
+| | Without upgrades | At most |
+| --- | --- | --- |
+| Block scanner | 8 blocks | 16 blocks |
+| Entity sensor | 16 blocks | 32 blocks |
+
+This is the distance in each direction, so the area is a cube.
+
+## Upgrades
+
+Combine a scanner or sensor with a nether star and a netherite ingot to increase its level. Each level adds half of what
+is left until the largest range: a scanner reaches 12 blocks at level 1, 14 at level 2 and 15 at level 3.
+
+Using `scan` or `sense` then costs [energy](guide/energy.md), which limits how often you can do so. Turtles and pocket
+computers can not hold a scanner or sensor with a higher level.
+
+## Doing this quickly
+
+- Don't call `getBlockMeta` for every block. A single `scan` is much faster, and has the name and state of all blocks.
+- The number of blocks grows quickly with the range: 4913 for 8 blocks, but 35937 for 16.
+- Each call takes at least one tick (1/20th of a second), so more than 20 per second is not possible one after another.
+
+---
+
+<!-- guide/neural-interface.md -->
+
+# Using a neural interface
+
+A neural interface is a computer which you wear. It keeps running while you walk around, which makes it perfect for
+programs that show or do something all the time.
+
+## Putting it on
+
+Right-click while holding the neural interface to put it on. It goes in the face slot of
+[Trinkets Updated](https://modrinth.com/mod/trinkets-updated), next to your helmet.
+
+To open its screen, right-click with a **neural connector**.
+
+## Modules and peripherals
+
+On the right of the screen are the slots of the neural interface. The button below them switches between two views:
+
+- **Peripherals**: speakers and wireless modems, on the top, bottom, left, right or front.
+- **Modules**: five slots for any [modules](guide/getting-started.md#the-modules) of Plethora.
+
+All modules together are one peripheral on the **back**:
+
+```lua
+local ni = peripheral.wrap("back")
+if not ni then error("There are no modules in this neural interface", 0) end
+
+print("Hello " .. (ni.getName and ni.getName() or "stranger"))
+```
+
+Peripherals are on the side of their slot. This opens a modem at the bottom:
+
+```lua
+rednet.open("bottom")
+rednet.broadcast("Hello from my head!")
+```
+
+## Starting by itself
+
+The neural interface starts your `startup.lua` when you put it on or join the game, just like any other computer. As a
+canvas remembers its contents, most programs begin by clearing it:
+
+```lua
+local ni = peripheral.wrap("back")
+ni.canvas().clear()
+ni.canvas3d().clear()
+```
+
+## Typing
+
+With a **keyboard** in one of the module slots, the computer gets everything you type while no screen is open. These are
+the usual events of CC: Tweaked: `key`, `key_up` and `char`.
+
+```lua
+while true do
+  local _, key = os.pullEvent("key")
+  if key == keys.g then print("You pressed G") end
+end
+```
+
+Your keys also keep doing what they normally do in Minecraft. Choose keys that you don't use for anything else, or change
+the controls of Minecraft.
+
+A key which you release while a screen is open does not give a `key_up` event.
+
+You can also use the keyboard without a neural interface. Right-click any computer up to 32 blocks away to type on it.
+Sneak while doing so if the computer is close.
+
+## When programs stop
+
+A program gets an error if something it uses goes away:
+
+| Message | Meaning |
+| --- | --- |
+| The entity is no longer there | You died, or have left the game. The program has to get everything from `peripheral.wrap` again. |
+| The plethora:… module has been removed | You took out a module. |
+| A module has changed | You changed the modules while using an object such as a canvas. |
+| This object has been removed | You used a canvas object after `remove` or `clear`. |
+
+To keep going after dying, start your program in a loop:
+
+```lua
+while true do
+  local ok, err = pcall(shell.run, "my_program")
+  print(ok, err)
+  sleep(1)
+end
+```
+
+---
+
+<!-- guide/glasses.md -->
+
+# Drawing with glasses
+
+With [overlay glasses](items/glasses.md) in your [neural interface](guide/neural-interface.md), programs can draw on your
+screen and in the world. Only you can see it.
+
+## On your screen
+
+The [2D canvas](reference/canvas-2d.md) is 512 wide and 288 high, no matter the size of your screen. The position 0, 0 is at
+the top left.
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+canvas.clear()
+
+canvas.addRectangle(10, 10, 104, 14, 0x000000A0)
+local bar = canvas.addRectangle(12, 12, 50, 10, 0xFF3030FF)
+local text = canvas.addText({ 14, 13 }, "Half full")
+```
+
+Every method that adds something returns an **object**. Keep it to change it later, which is much better than clearing
+the canvas and drawing everything again:
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+canvas.clear()
+local clock = canvas.addText({ 10, 10 }, "")
+
+while true do
+  clock.setText(textutils.formatTime(os.time(), true))
+  sleep(0.5)
+end
+```
+
+## Colours
+
+Colours are a single number: `0xRRGGBBAA`. It has two hexadecimal digits each for red, green, blue and alpha.
+
+| Colour | Number |
+| --- | --- |
+| Red | `0xFF0000FF` |
+| Green | `0x00FF00FF` |
+| White | `0xFFFFFFFF` |
+| Half transparent black | `0x00000080` |
+
+> [!WARNING]
+> **Don't forget the alpha.** `0xFF0000` is not red. Without the last two digits everything shifts, and you
+> get `0x00FF0000`: an invisible green.
+
+## Groups
+
+Put things that belong together in a [group](reference/canvas-2d.md#canvas2daddgroup). Positions in a group are relative to
+it, so you can move all of it at once:
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+local window = canvas.addGroup({ 380, 20 })
+window.addRectangle(0, 0, 120, 30, 0x202020C0)
+window.addItem({ 4, 7 }, "minecraft:clock")
+window.addText({ 26, 11 }, "My window")
+window.setPosition(380, 200)
+```
+
+## In the world
+
+The [3D canvas](reference/canvas-3d.md) works with **origins**. An origin stays at a fixed place in the world, and
+everything you add to it is relative to that place. Sizes are in blocks.
+
+```lua
+local canvas = peripheral.wrap("back").canvas3d()
+canvas.clear()
+
+-- An origin at your eyes, and a box two blocks to the south of it
+local origin = canvas.create()
+local box = origin.addBox(-0.5, -0.5, 2, 1, 1, 1, 0x00FFFF60)
+```
+
+### Seeing through walls
+
+Objects are normally hidden by the blocks in front of them. Turn that off with
+[`setDepthTested`](reference/canvas-3d.md#setdepthtested):
+
+```lua
+local origin = peripheral.wrap("back").canvas3d().create()
+local box = origin.addBox(0, 0, 5)
+box.setDepthTested(false)
+```
+
+### Marking blocks
+
+A scanner gives positions relative to the block your eyes are in, while an origin is exactly at your eyes. Subtract where
+you are within that block, which you get from [`getMetaOwner`](items/introspection.md#getmetaowner):
+
+```lua
+local ni = peripheral.wrap("back")
+local origin = ni.canvas3d().create()
+
+local eyes = ni.getMetaOwner().withinBlock
+origin.recenter(-eyes.x, -eyes.y, -eyes.z)
+
+for _, block in ipairs(ni.scan()) do
+  if block.name == "minecraft:chest" then
+    local box = origin.addBox(block.x, block.y, block.z, 0xFFAA0060)
+    box.setDepthTested(false)
+  end
+end
+```
+
+### Text in the world
+
+Add a [frame](reference/canvas-3d.md#frame3d) to use the objects of the 2D canvas in the world. A frame always faces you,
+unless you set a rotation.
+
+```lua
+local origin = peripheral.wrap("back").canvas3d().create()
+local frame = origin.addFrame({ 0, 1, 4 })
+frame.addText({ 0, 0 }, "Hello world", 0xFFFFFFFF, 3)
+```
+
+## Good to know
+
+- Changing objects does not take a tick, so you can change hundreds of them at once. You see the result in the next tick.
+- Clear the canvas when your program starts, because it still has everything from the last time.
+- Each frame in the world needs some video memory. Dozens are fine, but thousands are not.
+
+---
+
+<!-- guide/energy.md -->
+
+# Energy
+
+Some methods cost energy. This has nothing to do with the fuel of a turtle or the energy of other mods: it only limits how
+often you can use them.
+
+| Method | Cost |
+| --- | --- |
+| [`fire`](items/laser.md#fire) | 10 for each unit of potency |
+| [`launch`](items/kinetic.md#launch) | 10 for each unit of power |
+| [`scan`](items/scanner.md#scan) | 50 for each level of the scanner |
+| [`sense`](items/sensor.md#sense) | 40 for each level of the sensor |
+
+All others are free. That includes `scan` and `sense` without upgrades.
+
+You start with 250 energy, which is also the most you can have, and get back 10 each tick (200 each second). It belongs to
+the player with the neural interface or pocket computer, or to the manipulator or turtle.
+
+If there is not enough, a method **waits** until there is. Your program does not get an error, but just takes longer:
+
+```lua
+local manipulator = peripheral.find("manipulator")
+local start = os.epoch("utc")
+for _ = 1, 10 do manipulator.fire(0, -90, 5) end -- This costs 500
+print(("This took %.1f seconds"):format((os.epoch("utc") - start) / 1000))
+```
+
+Several calls can wait at the same time, by using `parallel`.
+
+## Changing it
+
+The owner of a server can change all of this in `config/plethora.hocon`, including the costs of each method. The numbers
+in this documentation are the default ones.
+
+---
+
+<!-- examples/README.md -->
+
+# Examples
+
+These are complete programs, which are tested with every version of Plethora. Copy them to a computer to use them, or
+change them into something else.
+
+## Ore finder
+
+Shows ores through walls, with a list of what is nearby.
+
+- **Needs:** a [neural interface](items/neural-interface.md) with [overlay glasses](items/glasses.md), a
+  [block scanner](items/scanner.md), an [entity sensor](items/sensor.md) and an
+  [introspection module](items/introspection.md)
+- **Program:** [`ore_xray.lua`](examples/ore_xray.lua)
+
+```lua
+-- Shows ores through walls, and lists what is nearby.
+-- Needs overlay glasses, a scanner, a sensor and an introspection module.
+local ni = peripheral.wrap("back")
+
+local ores = {
+  coal = 0x505050, copper = 0xE07040, iron = 0xD8AF93, gold = 0xFCEE4B, redstone = 0xFF2020,
+  lapis = 0x4060FF, diamond = 0x20E0E0, emerald = 0x40F080, quartz = 0xEAE5DE,
+}
+
+local canvas, canvas3d = ni.canvas(), ni.canvas3d()
+canvas.clear()
+canvas3d.clear()
+local origin = canvas3d.create()
+
+-- Boxes are kept in a pool, as moving a box is faster than creating a new one
+local boxes, used = {}, 0
+local function drawBox(x, y, z, colour)
+  used = used + 1
+  local box = boxes[used]
+  if not box then
+    box = origin.addBox(0, 0, 0, 0.8, 0.8, 0.8)
+    box.setDepthTested(false)
+    boxes[used] = box
+  end
+  box.setPosition(x + 0.1, y + 0.1, z + 0.1)
+  box.setColour(colour * 256 + 0x90)
+end
+
+local list = canvas.addGroup({ 6, 60 })
+list.addRectangle(-3, -3, 90, 14, 0x000000A0)
+list.addText({ 0, 0 }, "Ores nearby", 0xFFFFFFFF)
+local lines = {}
+
+local function update()
+  -- Block positions are relative to the block our head is in, while the canvas is relative to our exact position.
+  local blocks, head = ni.scan(), ni.getMetaOwner().withinBlock
+  origin.recenter(-head.x, -head.y, -head.z)
+
+  used = 0
+  local counts, names = {}, {}
+  for _, block in pairs(blocks) do
+    local name = block.name:match(":deepslate_(.+)_ore$") or block.name:match(":nether_(.+)_ore$") or block.name:match(":(.+)_ore$")
+    if name and ores[name] then
+      drawBox(block.x, block.y, block.z, ores[name])
+      if not counts[name] then names[#names + 1] = name end
+      counts[name] = (counts[name] or 0) + 1
+    end
+  end
+  for i = #boxes, used + 1, -1 do table.remove(boxes).remove() end
+
+  table.sort(names, function(a, b) return counts[a] > counts[b] or counts[a] == counts[b] and a < b end)
+  for i, name in ipairs(names) do
+    local line = lines[i]
+    if not line then
+      line = { back = list.addRectangle(-3, i * 12 - 1, 90, 12, 0x00000080), text = list.addText({ 0, i * 12 + 1 }, "") }
+      lines[i] = line
+    end
+    line.text.setText(("%dx %s"):format(counts[name], name))
+    line.text.setColour(ores[name] * 256 + 0xFF)
+  end
+  while #lines > #names do
+    local line = table.remove(lines)
+    line.back.remove()
+    line.text.remove()
+  end
+end
+
+while true do
+  update()
+  sleep(0.1)
+end
+```
+
+## Radar
+
+Shows mobs on a round map, and their names in the world.
+
+- **Needs:** a [neural interface](items/neural-interface.md) with [overlay glasses](items/glasses.md), an
+  [entity sensor](items/sensor.md) and an [introspection module](items/introspection.md)
+- **Program:** [`radar.lua`](examples/radar.lua)
+
+```lua
+-- A radar with all nearby mobs, which also marks them in the world.
+-- Needs overlay glasses, a sensor and an introspection module.
+local ni = peripheral.wrap("back")
+local hostile = { ["minecraft:zombie"] = true, ["minecraft:husk"] = true, ["minecraft:skeleton"] = true, ["minecraft:creeper"] = true, ["minecraft:spider"] = true }
+
+local RADIUS, RANGE = 32, 16
+local canvas, canvas3d = ni.canvas(), ni.canvas3d()
+canvas.clear()
+canvas3d.clear()
+local origin = canvas3d.create()
+
+local radar = canvas.addGroup({ 512 - RADIUS - 8, RADIUS + 8 })
+local circle = {}
+for i = 1, 32 do
+  local angle = i / 32 * 2 * math.pi
+  circle[i] = { math.cos(angle) * RADIUS, math.sin(angle) * RADIUS }
+end
+radar.addPolygon(table.unpack(circle)).setColour(0x003000C0)
+circle[33], circle[34] = 0x00FF00FF, 2
+radar.addLines(table.unpack(circle))
+radar.addDot({ 0, 0 }, 0xFFFFFFFF, 3)
+
+local markers = {}
+local function update()
+  local yaw = math.rad(ni.getMetaOwner().yaw)
+  origin.recenter()
+
+  local me, seen = ni.getID(), {}
+  for _, entity in pairs(ni.sense()) do
+    if entity.id ~= me and entity.key ~= "minecraft:item" then
+      seen[entity.id] = true
+      local colour = hostile[entity.key] and 0xFF0000FF or 0x00FF00FF
+      local marker = markers[entity.id]
+      if not marker then
+        marker = { dot = radar.addDot({ 0, 0 }, colour, 4), frame = origin.addFrame({ 0, 0, 0 }) }
+        marker.frame.setDepthTested(false)
+        marker.text = marker.frame.addText({ 0, 0 }, "", colour, 2)
+        markers[entity.id] = marker
+      end
+
+      -- Turn the map, so that the direction we're looking in is at the top
+      local x, z = entity.x, entity.z
+      local right, forward = -x * math.cos(yaw) - z * math.sin(yaw), z * math.cos(yaw) - x * math.sin(yaw)
+      local scale = RADIUS / RANGE
+      marker.dot.setPosition(right * scale, -forward * scale)
+
+      local distance = math.sqrt(entity.x ^ 2 + entity.y ^ 2 + entity.z ^ 2)
+      marker.text.setText(("%s %.1fm"):format(entity.displayName, distance))
+      marker.frame.setPosition(entity.x, entity.y + 1, entity.z)
+    end
+  end
+
+  for id, marker in pairs(markers) do
+    if not seen[id] then
+      marker.dot.remove()
+      marker.frame.remove()
+      markers[id] = nil
+    end
+  end
+end
+
+while true do
+  update()
+  sleep(0.1)
+end
+```
+
+## Status display
+
+Shows your health, food, armour and what you are holding.
+
+- **Needs:** a [neural interface](items/neural-interface.md) with [overlay glasses](items/glasses.md), an
+  [entity sensor](items/sensor.md) and an [introspection module](items/introspection.md)
+- **Program:** [`status_hud.lua`](examples/status_hud.lua)
+
+```lua
+-- Shows your health, food, armour and what you're holding.
+-- Needs overlay glasses, a sensor and an introspection module.
+local ni = peripheral.wrap("back")
+local canvas = ni.canvas()
+canvas.clear()
+local panel = canvas.addGroup({ 8, 100 })
+panel.addRectangle(-4, -4, 120, 62, 0x101010C0)
+
+local function bar(y, colour, item)
+  panel.addItem({ 0, y - 3 }, item, 0.8)
+  panel.addRectangle(16, y, 80, 7, 0x404040FF)
+  return { bar = panel.addRectangle(16, y, 0, 7, colour), text = panel.addText({ 100, y }, "", 0xFFFFFFFF, 0.8) }
+end
+local health, food = bar(0, 0xE02020FF, "minecraft:golden_apple"), bar(14, 0xC08030FF, "minecraft:cooked_beef")
+local held, icon = panel.addText({ 18, 30 }, "", 0xFFFFFFFF), nil
+local slots = {}
+
+local function update()
+  local owner = ni.getMetaOwner()
+  health.bar.setSize(80 * owner.health / owner.maxHealth, 7)
+  health.text.setText(("%d"):format(math.ceil(owner.health)))
+  food.bar.setSize(80 * owner.food.hunger / 20, 7)
+  food.text.setText(tostring(owner.food.hunger))
+
+  local equipment = ni.getEquipment()
+  local item = equipment.getItemDetail(1)
+  if icon then icon.remove() icon = nil end
+  if item then
+    icon = panel.addItem({ 0, 26 }, item.name, 0.9)
+    local left = item.maxDamage and (" %d%%"):format(100 * (1 - (item.damage or 0) / item.maxDamage)) or (" x" .. item.count)
+    held.setText(item.displayName .. left)
+  else
+    held.setText("Nothing")
+  end
+
+  -- Armour, from head to feet
+  for i = 1, 4 do
+    local armour = equipment.list()[7 - i]
+    if slots[i] and (not armour or slots[i].getItem() ~= armour.name) then slots[i].remove() slots[i] = nil end
+    if armour and not slots[i] then slots[i] = panel.addItem({ (i - 1) * 18, 42 }, armour.name, 0.9) end
+  end
+end
+
+while true do
+  update()
+  sleep(0.1)
+end
+```
+
+## Jetpack
+
+Hold space to fly in the direction you are looking, without ever taking fall damage.
+
+- **Needs:** a [neural interface](items/neural-interface.md) with a [kinetic augment](items/kinetic.md), a
+  [keyboard](items/keyboard.md), an [entity sensor](items/sensor.md) and an
+  [introspection module](items/introspection.md)
+- **Program:** [`jetpack.lua`](examples/jetpack.lua)
+
+```lua
+-- Hold space to fly in the direction you're looking, and never take fall damage.
+-- Needs a kinetic augment, a keyboard, a sensor and an introspection module.
+local ni = peripheral.wrap("back")
+local flying = false
+
+parallel.waitForAny(function()
+  while true do
+    local event, key = os.pullEvent()
+    if event == "key" and key == keys.space then flying = true
+    elseif event == "key_up" and key == keys.space then flying = false end
+  end
+end, function()
+  while true do
+    local me = ni.getMetaOwner()
+    if flying then
+      ni.launch(me.yaw, math.min(me.pitch, -30), 1.5)
+    elseif me.isAirborne and me.motionY < -0.6 then
+      ni.launch(0, -90, 1) -- Slow down
+    end
+    sleep(0.1)
+  end
+end)
+```
+
+## Automatic eating
+
+Eats something when you are hungry, starting with the best food you have.
+
+- **Needs:** a [neural interface](items/neural-interface.md) with an [introspection module](items/introspection.md)
+  and an [entity sensor](items/sensor.md)
+- **Program:** [`auto_eat.lua`](examples/auto_eat.lua)
+
+```lua
+-- Eats something when you're hungry, starting with the best food you have.
+-- Needs an introspection module and an entity sensor.
+local ni = peripheral.wrap("back")
+local inventory = ni.getInventory()
+
+local function findFood()
+  local best
+  for slot in pairs(inventory.list()) do
+    local item = inventory.getItemDetail(slot)
+    if item and item.hunger and (not best or item.hunger > best.hunger) then
+      best = { slot = slot, hunger = item.hunger, name = item.displayName }
+    end
+  end
+  return best
+end
+
+while true do
+  -- Wait until nothing goes to waste
+  local missing = 20 - ni.getMetaOwner().food.hunger
+  local food = missing > 0 and findFood()
+  if food and food.hunger <= missing then
+    print("Eating " .. food.name)
+    inventory.consume(food.slot)
+  end
+  sleep(1)
+end
+```
+
+## Laser turret
+
+Shoots nearby monsters with a laser.
+
+- **Needs:** a [manipulator](items/manipulator-mark-2.md) with an [entity sensor](items/sensor.md) and a
+  [frickin' laser beam](items/laser.md)
+- **Program:** [`turret.lua`](examples/turret.lua)
+
+```lua
+-- Shoots nearby monsters with a laser.
+-- Needs a manipulator with an entity sensor and a frickin' laser beam.
+local manipulator = peripheral.find("manipulator") or error("No manipulator found", 0)
+
+local RANGE = 12
+local hostile = {
+  ["minecraft:zombie"] = true, ["minecraft:husk"] = true, ["minecraft:drowned"] = true,
+  ["minecraft:skeleton"] = true, ["minecraft:stray"] = true, ["minecraft:spider"] = true,
+  ["minecraft:creeper"] = true, ["minecraft:witch"] = true,
+}
+
+local function distance(entity)
+  return math.sqrt(entity.x ^ 2 + entity.y ^ 2 + entity.z ^ 2)
+end
+
+local function findTarget()
+  local closest
+  for _, entity in ipairs(manipulator.sense()) do
+    if hostile[entity.key] and distance(entity) <= RANGE then
+      if not closest or distance(entity) < distance(closest) then closest = entity end
+    end
+  end
+  return closest
+end
+
+while true do
+  local target = findTarget()
+  if target then
+    -- Aim at its body rather than its eyes, as that is easier to hit
+    local x, y, z = target.x, target.y - 0.5, target.z
+    local yaw = math.deg(math.atan2(-x, z))
+    local pitch = math.deg(-math.atan2(y, math.sqrt(x * x + z * z)))
+    manipulator.fire(yaw, pitch, 2)
+  end
+  sleep(0.5) -- Mobs can not be hurt again right away
+end
+```
+
+## Door for certain players
+
+Opens a door when one of the players on your list is close.
+
+- **Needs:** a [manipulator](items/manipulator-mark-1.md) with an [entity sensor](items/sensor.md), and a
+  [redstone integrator](items/redstone-integrator.md) next to an iron door
+- **Program:** [`sensor_door.lua`](examples/sensor_door.lua)
+
+```lua
+-- Opens a door for certain players only.
+-- Needs a manipulator with an entity sensor, and a redstone integrator next to an iron door.
+local allowed = { ["Steve"] = true, ["Alex"] = true }
+local DOOR = "north" -- The side of the integrator the door is on
+local RANGE = 4
+
+local manipulator = peripheral.find("manipulator") or error("No manipulator found", 0)
+local integrator = peripheral.find("redstone_integrator") or error("No redstone integrator found", 0)
+
+local function isWelcome(entity)
+  return entity.key == "minecraft:player" and allowed[entity.name]
+    and math.abs(entity.x) <= RANGE and math.abs(entity.y) <= RANGE and math.abs(entity.z) <= RANGE
+end
+
+while true do
+  local open = false
+  for _, entity in ipairs(manipulator.sense()) do
+    if isWelcome(entity) then open = true end
+  end
+  integrator.setOutput(DOOR, open)
+  sleep(0.25)
+end
+```
+
+## Small programs
+
+The page of each item has a shorter program to begin with:
+
+| Program | For |
+| --- | --- |
+| [Nearest ore](items/scanner.md#example) | Block scanner |
+| [Who comes and goes](items/sensor.md#example) | Entity sensor |
+| [Restocking your inventory](items/introspection.md#example) | Introspection module |
+| [Laser drill](items/laser.md#example) | Frickin' laser beam, in a turtle |
+| [Wool farm](items/kinetic.md#example) | Kinetic augment, in a turtle |
+| [Clock](items/glasses.md#example) | Overlay glasses |
+| [Stopwatch](items/keyboard.md#example) | Keyboard and overlay glasses |
+| [Low health warning](items/neural-interface.md#example) | Neural interface with a speaker |
+| [What is inside](items/neural-connector.md#example) | Any neural interface |
+| [Ripe crops](items/manipulator-mark-1.md#example) | Manipulator with a block scanner |
+| [Ore blaster](items/manipulator-mark-2.md#example) | Manipulator with a block scanner and a laser |
+| [Traffic light](items/redstone-integrator.md#example) | Redstone integrator |
+
+---
+
+<!-- guide/original.md -->
+
+# Coming from the original
+
+This is a port of [SquidDev's Plethora](https://github.com/SquidDev-CC/plethora) for Minecraft 1.12, by way of
+[SwitchCraft's version](https://github.com/SwitchCraftCC/Plethora-Fabric) for 1.20. Most programs only need small changes.
+
+## Changed
+
+| Original | Now |
+| --- | --- |
+| `inventory.getItemMeta(slot)` | `inventory.getItemDetail(slot)` |
+| `inventory.getItem(slot).consume()` | `inventory.consume(slot)` |
+| `inventory.getItem(slot).drop(limit)` | `inventory.drop(slot, limit)` |
+| `heal` of food | `hunger` |
+| `canvas.addItem(position, item, damage, scale)` | `canvas.addItem(position, item, scale)` |
+| `"inventory"` and `"ender_chest"` as names in `pushItems` | A [bound introspection module](items/introspection.md) |
+
+- Launching yourself costs [energy](guide/energy.md), but you have 250 instead of 100.
+- Upgrading a scanner or sensor also needs a netherite ingot.
+- A keyboard is no longer bound to a computer. Right-click any computer up to 32 blocks away instead.
+- The neural interface goes in the face slot of Trinkets Updated, instead of your helmet slot.
+
+## Not available
+
+- Neural interfaces on mobs, and the methods to control them
+- The chat recorder
+- Computers in minecarts
+- The clock, daylight sensor and note block as modules
+- Lines on the 3D canvas
+- `suck`, and methods to move fluids
+- Support for other mods
+
+## New
+
+- The metadata of entities has [`deltaPosX`, `deltaPosY` and `deltaPosZ`](reference/metadata-entities.md), which also work
+  for players who walk.
+- `trinkets` in the metadata of players
+- `getItemLimit` for inventories
+- More information about beehives, and both sides of signs
+
+---
+
+<!-- guide/ai.md -->
+
+# Using AI and editors
+
+## AI assistants
+
+AI assistants often know the original Plethora, or make up methods. Give them this documentation to prevent that.
+
+- **Chatting:** attach [llms-full.txt](llms-full.txt) to the chat, or paste its contents. It has all of this
+  documentation in a single file, including the example programs.
+- **Tools which can open files or links**, such as coding assistants: point them to [llms.txt](llms.txt). It has the most
+  important facts and a list of all pages, so they can read what they need.
+- **A single page:** all pages are Markdown, so you can copy or attach just the one you need.
+
+These files are part of the repository of Plethora. Take them from the same version as the mod you are playing with.
+
+It also helps to tell the assistant which modules you have, and whether they are in a neural interface, a manipulator, a
+turtle or a pocket computer.
+
+For example:
+
+> Read docs/llms.txt. Write a program for my neural interface, with overlay glasses and an entity sensor, which warns me
+> when a creeper is close.
+
+## Your editor
+
+The [type definitions](plethora.lua) let your editor complete the methods of Plethora, show their descriptions, and warn
+you about mistakes. They work with the [Lua language server](https://luals.github.io), which is available for Visual Studio
+Code and most other editors.
+
+1. Save the file somewhere in your project.
+2. Tell your editor what your peripheral is:
+
+```lua
+local ni = peripheral.wrap("back") --[[@as plethora.NeuralInterface]]
+local canvas = ni.canvas()
+canvas.addText({ 10, 10 }, "Your editor knows this method")
+```
+
+These are the types you can use:
+
+| Type | For |
+| --- | --- |
+| `plethora.NeuralInterface` | The modules in a neural interface |
+| `plethora.Manipulator` | The modules in a manipulator |
+| `plethora.Scanner`, `plethora.Sensor`, … | A single module |
+| `plethora.TurtleKinetic` | The kinetic augment of a turtle |
+| `plethora.RedstoneIntegrator` | A redstone integrator |
+| `plethora.Furnace`, `plethora.BrewingStand`, `plethora.Sign` | Blocks of Minecraft |
+
+The functions of CC: Tweaked itself are not part of this.
+
+---
+
+<!-- items/scanner.md -->
+
+# Block scanner
+
+The block scanner looks at the blocks around you. See [the guide](guide/scanner-and-sensor.md) for how positions work.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_scanner` | `plethora:scanner` | 16 |
+
+- It reaches 8 blocks in every direction. [Upgrading](guide/scanner-and-sensor.md#upgrades) it increases this to at most 16.
+- **Hold it in either hand** to see nearby ores through walls, without any computer. Each ore has its own colour, which
+  you can change in the settings of Plethora with Mod Menu.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Eye of Ender, Dirt, Eye of Ender
+2. Iron Ingot, Observer, Iron Ingot
+3. Iron Ingot, Iron Ingot, Iron Ingot
+
+Anywhere in the crafting grid:
+
+- Block scanner
+- Nether Star
+- Netherite Ingot
+
+The second recipe increases the level of the scanner by one, until it reaches 16 blocks.
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
+| Turtle | Left or right upgrade | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
+| Pocket computer | Back or top upgrade | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
+
+Turtles and pocket computers can not hold a scanner with a higher level.
+
+## Example
+
+Tells you how to get to the nearest ore. This works wherever the scanner is.
+
+```lua
+-- Tells you where the nearest ore is.
+-- Needs a block scanner, in anything it fits in.
+local scanner = peripheral.find("manipulator") or peripheral.find("plethora:scanner") or peripheral.wrap("back")
+if not scanner or not scanner.scan then error("This program needs a block scanner", 0) end
+
+local nearest, distance
+for _, block in ipairs(scanner.scan()) do
+  local steps = math.abs(block.x) + math.abs(block.y) + math.abs(block.z)
+  if block.name:find("_ore$") and (not nearest or steps < distance) then
+    nearest, distance = block, steps
+  end
+end
+
+if nearest then
+  print("Found " .. nearest.name)
+  if nearest.x ~= 0 then print(math.abs(nearest.x) .. (nearest.x > 0 and " east" or " west")) end
+  if nearest.y ~= 0 then print(math.abs(nearest.y) .. (nearest.y > 0 and " up" or " down")) end
+  if nearest.z ~= 0 then print(math.abs(nearest.z) .. (nearest.z > 0 and " south" or " north")) end
+else
+  print("There are no ores nearby")
+end
+```
+
+[Open this program as a file](examples/nearest_ore.lua)
+
+It prints something like this:
+
+```
+Found minecraft:deepslate_diamond_ore
+1 east
+1 up
+2 south
+```
+
+More programs with a scanner: [ore finder](examples/README.md#ore-finder), [ripe crops](items/manipulator-mark-1.md#example)
+and [ore blaster](items/manipulator-mark-2.md#example).
+
+## Lua methods
+
+The [methods of all modules](reference/modules.md) are available as well.
+
+### scan
+
+```lua
+scan(): ScannedBlock[]
+```
+
+Get all blocks nearby.
+
+**Returns** [`ScannedBlock[]`](reference/metadata-blocks.md#scannedblock)
+
+Returns a list with a table for each block, including air. That is 4913 blocks for a scanner without upgrades.
+
+This is free for a scanner without upgrades. Each level adds a cost of 50 [energy](guide/energy.md).
+
+```lua
+local scanner = peripheral.find("manipulator")
+for _, block in ipairs(scanner.scan()) do
+  if block.name == "minecraft:diamond_ore" then
+    print(block.x, block.y, block.z)
+  end
+end
+```
+
+### getBlockMeta
+
+```lua
+getBlockMeta(x: integer, y: integer, z: integer): BlockMeta
+```
+
+Get metadata about a single block nearby.
+
+**Parameters**
+
+- `x` (`integer`): How many blocks to the east, or to the west if negative.
+- `y` (`integer`): How many blocks up, or down if negative.
+- `z` (`integer`): How many blocks to the south, or to the north if negative.
+
+**Returns** [`BlockMeta`](reference/metadata-blocks.md#blockmeta)
+
+Gives more information than `scan`, such as the text on a sign. See [block metadata](reference/metadata-blocks.md).
+
+Errors with "X coordinate out of bounds" (or Y or Z) if it is too far away.
+
+---
+
+<!-- items/sensor.md -->
+
+# Entity sensor
+
+The entity sensor finds players, mobs, dropped items and other entities. See
+[the guide](guide/scanner-and-sensor.md) for how positions work.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_sensor` | `plethora:sensor` | 16 |
+
+- It reaches 16 blocks in every direction. [Upgrading](guide/scanner-and-sensor.md#upgrades) it increases this to at most 32.
+- **Hold it in either hand** to see nearby players and mobs through walls, without any computer.
+- Together with an [introspection module](items/introspection.md), it also tells you everything about yourself.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Eye of Ender, Rotten Flesh, Eye of Ender
+2. Iron Ingot, Observer, Iron Ingot
+3. Iron Ingot, Iron Ingot, Iron Ingot
+
+Anywhere in the crafting grid:
+
+- Entity sensor
+- Nether Star
+- Netherite Ingot
+
+The second recipe increases the level of the sensor by one, until it reaches 32 blocks.
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+| Turtle | Left or right upgrade | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+| Pocket computer | Back or top upgrade | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+
+Turtles and pocket computers can not hold a sensor with a higher level.
+
+## Example
+
+Tells you which players and mobs come and go. This works wherever the sensor is.
+
+```lua
+-- Tells you which players and mobs come and go.
+-- Needs an entity sensor, in anything it fits in.
+local sensor = peripheral.find("manipulator") or peripheral.find("plethora:sensor") or peripheral.wrap("back")
+if not sensor or not sensor.sense then error("This program needs an entity sensor", 0) end
+
+local RANGE = 5
+local present = {}
+
+while true do
+  local seen = {}
+  for _, entity in ipairs(sensor.sense()) do
+    local distance = math.sqrt(entity.x ^ 2 + entity.y ^ 2 + entity.z ^ 2)
+    if distance <= RANGE and entity.key ~= "minecraft:item" then
+      seen[entity.id] = entity.displayName
+      if not present[entity.id] then print(entity.displayName .. " is here") end
+    end
+  end
+
+  for id, name in pairs(present) do
+    if not seen[id] then print(name .. " has left") end
+  end
+  present = seen
+  sleep(0.5)
+end
+```
+
+[Open this program as a file](examples/doorbell.lua)
+
+More programs with a sensor: [radar](examples/README.md#radar), [laser turret](examples/README.md#laser-turret) and
+[a door for certain players](examples/README.md#door-for-certain-players).
+
+## Lua methods
+
+The [methods of all modules](reference/modules.md) are available as well.
+
+### sense
+
+```lua
+sense(): ScannedEntity[]
+```
+
+Get all entities nearby.
+
+**Returns** [`ScannedEntity[]`](reference/metadata-entities.md#scannedentity)
+
+Returns a list with a table for each entity, with its most important [metadata](reference/metadata-entities.md). This
+includes yourself, but not players in spectator mode.
+
+This is free for a sensor without upgrades. Each level adds a cost of 40 [energy](guide/energy.md).
+
+```lua
+local sensor = peripheral.find("manipulator")
+for _, entity in ipairs(sensor.sense()) do
+  print(entity.displayName, entity.x, entity.y, entity.z)
+end
+```
+
+### getMetaByID
+
+```lua
+getMetaByID(id: string): EntityMeta|nil
+```
+
+Get metadata about a nearby entity, by its UUID.
+
+**Parameters**
+
+- `id` (`string`): The UUID of the entity. You get this from the `id` field of `sense`.
+
+**Returns** [`EntityMeta`](reference/metadata-entities.md#entitymeta) or `nil`
+
+Returns `nil` if there is no such entity nearby (any more). Use this to follow one entity, as several can have the same
+name.
+
+### getMetaByName
+
+```lua
+getMetaByName(name: string): EntityMeta|nil
+```
+
+Get metadata about a nearby entity, by its name.
+
+**Parameters**
+
+- `name` (`string`): The name of a player, or the type of another entity: either its name (`"Sheep"`) or its ID (`"minecraft:sheep"`).
+
+**Returns** [`EntityMeta`](reference/metadata-entities.md#entitymeta) or `nil`
+
+Returns one of them if there are several, or `nil` if there are none. Names given with a name tag do not work here: use
+`sense` and look at `displayName` instead.
+
+---
+
+<!-- items/introspection.md -->
+
+# Introspection module
+
+The introspection module gives access to the inventory of a player, including their ender chest and what they wear.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_introspection` | `plethora:introspection` | 16 |
+
+- **Right-click** with it to open your ender chest, wherever you are.
+- **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Do so again to remove the binding. A
+  bound module glows, and shows the name of its player.
+- Together with an [entity sensor](items/sensor.md), it also tells you your health, food and much more.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Gold Ingot, Ender Chest, Gold Ingot
+2. Ender Chest, Diamond Helmet, Ender Chest
+3. Gold Ingot, Ender Chest, Gold Ingot
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | [`getEnder`](items/introspection.md#getender), [`getEquipment`](items/introspection.md#getequipment), [`getID`](items/introspection.md#getid), [`getInventory`](items/introspection.md#getinventory), [`getName`](items/introspection.md#getname) |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [`getEnder`](items/introspection.md#getender), [`getEquipment`](items/introspection.md#getequipment), [`getID`](items/introspection.md#getid), [`getInventory`](items/introspection.md#getinventory), [`getName`](items/introspection.md#getname) |
+| Turtle | Left or right upgrade | Nothing |
+| Pocket computer | Back or top upgrade | [`getEnder`](items/introspection.md#getender), [`getEquipment`](items/introspection.md#getequipment), [`getID`](items/introspection.md#getid), [`getInventory`](items/introspection.md#getinventory), [`getName`](items/introspection.md#getname) |
+
+- In a neural interface or pocket computer, it gives access to the player who has it.
+- In a manipulator, it gives access to the player it is bound to. Without a binding, it does nothing there.
+- Turtles and pocket computers can not hold a bound module.
+- `getMetaOwner` needs an entity sensor in the same place, so it does not work in a pocket computer.
+
+If the module is bound to a player who isn't on the server, `getInventory`, `getEquipment` and `getEnder` error with
+"Player is not online".
+
+## Example
+
+Moves junk out of your inventory while you play, and gives you new torches.
+
+```lua
+-- Puts junk from your inventory in a chest, and gives you new torches when you run out.
+-- Needs a manipulator with an introspection module which is bound to you, and a chest on top of the computer.
+local CHEST = "top"
+local JUNK = { ["minecraft:cobblestone"] = true, ["minecraft:dirt"] = true, ["minecraft:rotten_flesh"] = true }
+local WANTED, AMOUNT = "minecraft:torch", 32
+
+local manipulator = peripheral.find("manipulator") or error("No manipulator found", 0)
+local chest = peripheral.wrap(CHEST) or error("There is no chest", 0)
+
+local function restock()
+  local inventory = manipulator.getInventory()
+  local count = 0
+  for slot, item in pairs(inventory.list()) do
+    if JUNK[item.name] then inventory.pushItems(CHEST, slot) end
+    if item.name == WANTED then count = count + item.count end
+  end
+
+  for slot, item in pairs(chest.list()) do
+    if item.name == WANTED and count < AMOUNT then
+      count = count + inventory.pullItems(CHEST, slot, AMOUNT - count)
+    end
+  end
+end
+
+while true do
+  -- This fails while you're not on the server, so just try again later
+  local ok, message = pcall(restock)
+  if not ok then print(message) end
+  sleep(5)
+end
+```
+
+[Open this program as a file](examples/restock.lua)
+
+More programs with an introspection module: [status display](examples/README.md#status-display) and
+[automatic eating](examples/README.md#automatic-eating).
+
+## Lua methods
+
+The [methods of all modules](reference/modules.md) are available as well.
+
+### getID
+
+```lua
+getID(): string
+```
+
+Get your UUID, or that of the player the module is bound to.
+
+**Returns** `string`
+
+The ID of entities returned by [`sense`](items/sensor.md#sense) can be compared to this, for instance to ignore yourself.
+
+### getName
+
+```lua
+getName(): string
+```
+
+Get your name, or that of the player the module is bound to.
+
+**Returns** `string`
+
+Returns the name of the player.
+
+### getMetaOwner
+
+```lua
+getMetaOwner(): EntityMeta
+```
+
+Get metadata about yourself, or the player the module is bound to.
+
+**Returns** [`EntityMeta`](reference/metadata-entities.md#entitymeta)
+
+Needs an **entity sensor as well** as an introspection module. See [entity metadata](reference/metadata-entities.md) for
+everything it returns.
+
+```lua
+local me = peripheral.wrap("back").getMetaOwner()
+print(("Health: %d/%d"):format(me.health, me.maxHealth))
+print("Food: " .. me.food.hunger)
+```
+
+### getInventory
+
+```lua
+getInventory(): Inventory
+```
+
+Get your inventory, including the hotbar.
+
+**Returns** [`Inventory`](items/introspection.md#inventory)
+
+Slots 1 to 9 are the hotbar, and 10 to 36 the rest. Returns an [inventory](items/introspection.md#inventory).
+
+### getEquipment
+
+```lua
+getEquipment(): Inventory
+```
+
+Get the items you are holding and wearing.
+
+**Returns** [`Inventory`](items/introspection.md#inventory)
+
+Returns an [inventory](items/introspection.md#inventory) with these slots:
+
+| Slot | Contains |
+| --- | --- |
+| 1 | Main hand |
+| 2 | Off hand |
+| 3 | Boots |
+| 4 | Leggings |
+| 5 | Chestplate |
+| 6 | Helmet |
+
+### getEnder
+
+```lua
+getEnder(): Inventory
+```
+
+Get your ender chest.
+
+**Returns** [`Inventory`](items/introspection.md#inventory)
+
+Returns an [inventory](items/introspection.md#inventory) with 27 slots.
+
+## Inventory
+
+These methods are the same as those of a [chest in CC: Tweaked](https://tweaked.cc/generic_peripheral/inventory.html),
+with the addition of `consume` and `drop`.
+
+Methods: [`consume`](items/introspection.md#inventoryconsume), [`drop`](items/introspection.md#inventorydrop), [`getItemDetail`](items/introspection.md#inventorygetitemdetail), [`getItemLimit`](items/introspection.md#inventorygetitemlimit), [`list`](items/introspection.md#inventorylist), [`pullItems`](items/introspection.md#inventorypullitems), [`pushItems`](items/introspection.md#inventorypushitems), [`size`](items/introspection.md#inventorysize)
+
+### Inventory.size
+
+```lua
+size(): integer
+```
+
+Get the number of slots in this inventory.
+
+**Returns** `integer`
+
+Returns 36 for the inventory of a player, 27 for their ender chest and 6 for their equipment.
+
+### Inventory.list
+
+```lua
+list(): table
+```
+
+Get all items in this inventory, as a table with an entry for each slot which is not empty.
+
+**Returns** `table`
+
+Each entry has a `name` and a `count`. As empty slots are skipped, use `pairs` rather than `ipairs`:
+
+```lua
+local inventory = peripheral.wrap("back").getInventory()
+for slot, item in pairs(inventory.list()) do
+  print(slot, item.count, item.name)
+end
+```
+
+### Inventory.getItemDetail
+
+```lua
+getItemDetail(slot: integer): ItemDetails|nil
+```
+
+Get detailed information about an item.
+
+**Parameters**
+
+- `slot` (`integer`): The number of the slot, starting at 1.
+
+**Returns** [`ItemDetails`](reference/metadata-items.md#itemdetails) or `nil`
+
+Returns `nil` if the slot is empty. See [item details](reference/metadata-items.md) for everything it returns.
+
+### Inventory.getItemLimit
+
+```lua
+getItemLimit(slot: integer): integer
+```
+
+Get the maximum number of items which fit in a slot.
+
+**Parameters**
+
+- `slot` (`integer`): The number of the slot, starting at 1.
+
+**Returns** `integer`
+
+This depends on the item in the slot: a sword has a limit of 1.
+
+### Inventory.pushItems
+
+```lua
+pushItems(toName: string, fromSlot: integer[, limit: integer[, toSlot: integer]]): integer
+```
+
+Move items to another inventory. Returns the number of items moved.
+
+**Parameters**
+
+- `toName` (`string`): The name of the inventory to move the items to. This has to be a peripheral which is attached to the same computer.
+- `fromSlot` (`integer`): The slot to take the items from.
+- `limit` (`integer`, optional): The largest number of items to move. The whole stack by default.
+- `toSlot` (`integer`, optional): The slot to put the items in. Any slot by default.
+
+**Returns** `integer`
+
+Errors with "Target '…' does not exist" if there is no such inventory.
+
+```lua
+-- Put all cobblestone in the chest on top of the computer
+local inventory = peripheral.find("manipulator").getInventory()
+for slot, item in pairs(inventory.list()) do
+  if item.name == "minecraft:cobblestone" then
+    inventory.pushItems("top", slot)
+  end
+end
+```
+
+### Inventory.pullItems
+
+```lua
+pullItems(fromName: string, fromSlot: integer[, limit: integer[, toSlot: integer]]): integer
+```
+
+Move items from another inventory into this one. Returns the number of items moved.
+
+**Parameters**
+
+- `fromName` (`string`): The name of the inventory to take the items from. This has to be a peripheral which is attached to the same computer.
+- `fromSlot` (`integer`): The slot to take the items from.
+- `limit` (`integer`, optional): The largest number of items to move. The whole stack by default.
+- `toSlot` (`integer`, optional): The slot to put the items in. Any slot by default.
+
+**Returns** `integer`
+
+Errors with "Source '…' does not exist" if there is no such inventory.
+
+### Inventory.consume
+
+```lua
+consume(slot: integer): boolean
+```
+
+Eat or drink an item. Returns whether this is possible.
+
+**Parameters**
+
+- `slot` (`integer`): The number of the slot, starting at 1.
+
+**Returns** `boolean`
+
+Returns `false` if this is not something you can eat or drink. This happens at once, without the usual waiting. Not
+available for equipment.
+
+### Inventory.drop
+
+```lua
+drop(slot: integer[, limit: integer[, direction: string]]): integer
+```
+
+Drop an item on the ground. Returns the number of items dropped.
+
+**Parameters**
+
+- `slot` (`integer`): The number of the slot, starting at 1.
+- `limit` (`integer`, optional): The largest number of items to move. The whole stack by default.
+- `direction` (`string`, optional): Where to drop it: `"forward"`, `"backward"`, or a side such as `"up"` or `"north"`. By default it is dropped on the spot.
+
+**Returns** `integer`
+
+Items are dropped at the player or manipulator which the module is in. Returns 0 if the slot is empty. Not available for
+equipment.
+
+---
+
+<!-- items/laser.md -->
+
+# Frickin' laser beam
+
+The frickin' laser beam fires lasers, which hurt entities and break blocks.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_laser` | `plethora:laser` | 16 |
+
+- **Hold right-click** to charge it, and let go to fire. After one and a half seconds it is at its strongest, and exactly
+  on target. This needs no computer and no energy.
+- Blocks which are broken by a laser drop their items.
+- A laser lights TNT, and also nether portals if you hit the obsidian.
+- Blazes, magma cubes and zombified piglins like lasers: these heal them and make them stronger.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Iron Ingot, Iron Ingot, Iron Ingot
+2. Any glass, Diamond, Book, weapon or tool with Flame or Fire Aspect
+3. *empty*, *empty*, Iron Ingot
+
+The book can also be any weapon or tool with Flame or Fire Aspect.
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | [`fire`](items/laser.md#fire) |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [`fire`](items/laser.md#fire) |
+| Turtle | Left or right upgrade | [`fire`](items/laser.md#fire) |
+| Pocket computer | Back or top upgrade | [`fire`](items/laser.md#fire) |
+
+## Example
+
+Lets a turtle dig a tunnel, without needing a pickaxe.
+
+```lua
+-- Digs a tunnel in front of a turtle, and collects what it finds.
+-- Needs a turtle with a frickin' laser beam and some fuel.
+local LENGTH = 8
+local YAW = 0 -- The direction the turtle looks in: 0 is south, 90 is west, 180 is north and 270 is east
+
+local laser = peripheral.find("plethora:laser") or error("This turtle has no laser", 0)
+
+local dug, tries = 0, 0
+while dug < LENGTH do
+  if turtle.detect() then
+    tries = tries + 1
+    if tries > 10 then error("This block is too hard", 0) end
+    laser.fire(YAW, 0, 5) -- Goes through three blocks of stone
+    sleep(0.25)
+  elseif turtle.forward() then
+    dug, tries = dug + 1, 0
+    while turtle.suck() or turtle.suckDown() do end
+  else
+    error("Can't move: " .. (turtle.getFuelLevel() == 0 and "out of fuel" or "something is in the way"), 0)
+  end
+end
+print("Dug " .. dug .. " blocks")
+```
+
+[Open this program as a file](examples/laser_drill.lua)
+
+More programs with a laser: [laser turret](examples/README.md#laser-turret) and
+[ore blaster](items/manipulator-mark-2.md#example).
+
+## Lua methods
+
+The [methods of all modules](reference/modules.md) are available as well.
+
+### fire
+
+```lua
+fire(yaw: number, pitch: number, potency: number)
+```
+
+Fire a laser in a direction.
+
+**Parameters**
+
+- `yaw` (`number`): The [horizontal direction](guide/scanner-and-sensor.md#directions) in degrees: 0 is south, 90 is west, 180 is north and -90 is east.
+- `pitch` (`number`): The [vertical direction](guide/scanner-and-sensor.md#directions) in degrees: -90 is up, 0 is straight ahead and 90 is down.
+- `potency` (`number`): How strong the laser is, from 0.5 to 5.
+
+A laser does 4 damage (two hearts) for each unit of potency. It breaks a block if its potency is at least the
+[hardness](reference/metadata-blocks.md) of that block, and then goes on with that much less potency. Stone has a hardness
+of 1.5, so a laser with a potency of 5 breaks three blocks of it.
+
+This costs 10 [energy](guide/energy.md) for each unit of potency.
+
+```lua
+-- Fire straight up
+peripheral.find("manipulator").fire(0, -90, 1)
+```
+
+To aim at an entity, turn its position into angles:
+
+```lua
+local manipulator = peripheral.find("manipulator")
+local target = manipulator.getMetaByName("Zombie")
+if target then
+  local x, y, z = target.x, target.y, target.z
+  local yaw = math.deg(math.atan2(-x, z))
+  local pitch = math.deg(-math.atan2(y, math.sqrt(x * x + z * z)))
+  manipulator.fire(yaw, pitch, 2)
+end
+```
+
+Errors with "Potency out of range" if the potency is too low or high.
+
+---
+
+<!-- items/kinetic.md -->
+
+# Kinetic augment
+
+The kinetic augment moves your body for you, and lets a turtle use items like a player.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_kinetic` | `plethora:kinetic` | 16 |
+
+- In a **neural interface** or **pocket computer** it can launch you into the air, turn your head, and use or swing what you are holding.
+- In a **turtle** it can use any item on the block or entity in front of it, such as shears on a sheep or a bucket on a cow.
+  It can also attack with a sword, or dig with any tool in its inventory.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Redstone Dust, Gold Ingot, Redstone Dust
+2. Piston, Any potion of leaping, Piston
+3. Redstone Dust, Gold Ingot, Redstone Dust
+
+The potion can be a splash or lingering potion, and of any strength or duration.
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | Nothing |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [`launch`](items/kinetic.md#launch), [`look`](items/kinetic.md#look), [`swing`](items/kinetic.md#swing), [`use`](items/kinetic.md#use) |
+| Turtle | Left or right upgrade | [`swing`](items/kinetic.md#swing), [`use`](items/kinetic.md#use) |
+| Pocket computer | Back or top upgrade | [`launch`](items/kinetic.md#launch), [`look`](items/kinetic.md#look), [`swing`](items/kinetic.md#swing), [`use`](items/kinetic.md#use) |
+
+## Example
+
+Lets a turtle shear a sheep each time its wool has grown back.
+
+```lua
+-- Shears the sheep in front of a turtle, and keeps the wool.
+-- Needs a turtle with a kinetic augment, and shears in its first slot.
+-- Keep the sheep in a pen of a single block, so that its wool can not fall out of reach.
+local kinetic = peripheral.find("plethora:kinetic") or error("This turtle has no kinetic augment", 0)
+
+while true do
+  turtle.select(1)
+  if turtle.getItemCount() == 0 then error("The shears are gone", 0) end
+
+  kinetic.use() -- Does nothing if there is no sheep, or if it has no wool
+  sleep(1) -- Wait for the wool to land
+
+  local found = false
+  while turtle.suck() do found = true end
+  if found then print("Got some wool") end
+  sleep(2)
+end
+```
+
+[Open this program as a file](examples/wool_farm.lua)
+
+For yourself, there is a [jetpack](examples/README.md#jetpack).
+
+## Lua methods
+
+The [methods of all modules](reference/modules.md) are available as well.
+
+### launch
+
+```lua
+launch(yaw: number, pitch: number, power: number)
+```
+
+Launch yourself in a direction.
+
+**Parameters**
+
+- `yaw` (`number`): The [horizontal direction](guide/scanner-and-sensor.md#directions) in degrees: 0 is south, 90 is west, 180 is north and -90 is east.
+- `pitch` (`number`): The [vertical direction](guide/scanner-and-sensor.md#directions) in degrees: -90 is up, 0 is straight ahead and 90 is down.
+- `power` (`number`): How hard to launch, from 0 to 4.
+
+Not available in a turtle. This costs 10 [energy](guide/energy.md) for each unit of power. You fall more softly if you
+launch yourself upwards while falling.
+
+```lua
+-- Jump high
+peripheral.wrap("back").launch(0, -90, 2)
+```
+
+### look
+
+```lua
+look(yaw: number, pitch: number)
+```
+
+Look in a direction.
+
+**Parameters**
+
+- `yaw` (`number`): The [horizontal direction](guide/scanner-and-sensor.md#directions) in degrees: 0 is south, 90 is west, 180 is north and -90 is east.
+- `pitch` (`number`): The [vertical direction](guide/scanner-and-sensor.md#directions) in degrees: -90 is up, 0 is straight ahead and 90 is down.
+
+Not available in a turtle.
+
+### use
+
+```lua
+use([duration: integer[, hand: string]]): boolean, string|nil
+```
+
+Right click with the item you are holding. Returns whether this did something, and what it was used on.
+
+**Parameters**
+
+- `duration` (`integer`, optional): How long to hold the button, in ticks (1/20th of a second). This is needed for things such as bows. 0 by default.
+- `hand` (`string`, optional): Either `"main"` or `"off"`. The main hand by default. Turtles do not have this argument, and always use the selected slot.
+
+**Returns** `boolean`, `string` or `nil`
+
+The second value is `"block"`, `"entity"` or `"item"`, depending on what it was used on.
+
+```lua
+-- Till the ground in front of a turtle
+turtle.select(1) -- With a hoe in slot 1
+local ok, what = peripheral.find("plethora:kinetic").use()
+print(ok, what)
+```
+
+Turtles can not use items which have to be held, such as bows.
+
+### swing
+
+```lua
+swing(): boolean, string|nil
+```
+
+Left click with the item in your main hand. Returns whether this did something, and what it was used on.
+
+**Returns** `boolean`, `string` or `nil`
+
+The second value is `"block"` or `"entity"`, or the reason why nothing happened.
+
+- **Turtles** hit the entity in front of them, or dig the block. Hard blocks need several calls, so keep going until the
+  block is gone.
+- **Players** only hit entities.
+
+---
+
+<!-- items/glasses.md -->
+
+# Overlay glasses
+
+Overlay glasses draw on your screen and in the world. [The guide](guide/glasses.md) explains how to use them.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_glasses` | `plethora:glasses` | 16 |
+
+- The [2D canvas](reference/canvas-2d.md) is for things on your screen, such as text, bars and items.
+- The [3D canvas](reference/canvas-3d.md) is for things in the world, such as boxes around blocks, also through walls.
+- Only the player who wears them can see the result.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Wireless Modem, Iron Ingot, Wireless Modem
+2. Advanced Monitor, Advanced Monitor, Advanced Monitor
+3. Iron Ingot, Iron Helmet, Iron Ingot
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | Nothing |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [`canvas`](items/glasses.md#canvas), [`canvas3d`](items/glasses.md#canvas3d) |
+| Turtle | Does not fit |  |
+| Pocket computer | Does not fit |  |
+
+Glasses only work in a neural interface.
+
+## Example
+
+Shows the time at the top of your screen, as in the picture above.
+
+```lua
+-- Shows the time at the top of your screen, with a bar for how much of the day is left.
+-- Needs overlay glasses.
+local canvas = peripheral.wrap("back").canvas()
+canvas.clear()
+
+local clock = canvas.addGroup({ 226, 6 })
+clock.addRectangle(0, 0, 60, 20, 0x101010C0)
+local text = clock.addText({ 8, 4 }, "", 0xFFFFFFFF)
+clock.addRectangle(4, 15, 52, 2, 0x404040FF)
+local bar = clock.addRectangle(4, 15, 0, 2, 0xFFC020FF)
+
+while true do
+  local time = os.time() -- From 0 to 24
+  local isDay = time >= 6 and time < 18.5
+  text.setText(textutils.formatTime(time, true))
+  text.setColour(isDay and 0xFFFFFFFF or 0x8090FFFF)
+  bar.setSize(isDay and 52 * (18.5 - time) / 12.5 or 0, 2)
+  sleep(0.5)
+end
+```
+
+[Open this program as a file](examples/clock.lua)
+
+More programs with glasses: [ore finder](examples/README.md#ore-finder), [radar](examples/README.md#radar) and
+[status display](examples/README.md#status-display).
+
+## Lua methods
+
+The [methods of all modules](reference/modules.md) are available as well.
+
+### canvas
+
+```lua
+canvas(): Canvas2d
+```
+
+Get the 2D canvas, which is drawn on your screen.
+
+**Returns** [`Canvas2d`](reference/canvas-2d.md#canvas2d)
+
+Returns the same [canvas](reference/canvas-2d.md) each time.
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+canvas.clear()
+canvas.addText({ 10, 10 }, "Hello!")
+```
+
+### canvas3d
+
+```lua
+canvas3d(): Canvas3d
+```
+
+Get the 3D canvas, which is drawn in the world.
+
+**Returns** [`Canvas3d`](reference/canvas-3d.md#canvas3d)
+
+Returns the same [canvas](reference/canvas-3d.md) each time.
+
+---
+
+<!-- items/keyboard.md -->
+
+# Keyboard
+
+The keyboard sends what you type to a computer: your neural interface while you walk around, or any other computer from
+a distance.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_keyboard` | `plethora:keyboard` | 16 |
+
+- **Right-click a computer** up to 32 blocks away to type on it. Press Escape to stop. Sneak while doing so if the computer
+  is close, as you would otherwise open its screen.
+- **In a neural interface**, your programs get everything you type while no screen is open.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. *empty*, *empty*, Networking Cable
+2. Stone, Stone, Iron Ingot
+3. Stone, Stone, Stone
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | Nothing |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [Events](items/keyboard.md#events) for the keys you press |
+| Turtle | Does not fit |  |
+| Pocket computer | Back or top upgrade | [Events](items/keyboard.md#events) for the keys you press |
+
+## Example
+
+A stopwatch on your screen, which also needs [overlay glasses](items/glasses.md).
+
+```lua
+-- A stopwatch on your screen: press K to start and stop, and L to reset.
+-- Needs a keyboard and overlay glasses.
+local canvas = peripheral.wrap("back").canvas()
+canvas.clear()
+local text = canvas.addText({ 8, 8 }, "0.0", 0xFFFFFFFF, 2)
+
+local total, started = 0, nil
+
+local function elapsed()
+  return total + (started and os.clock() - started or 0)
+end
+
+parallel.waitForAny(function()
+  while true do
+    local _, key, held = os.pullEvent("key")
+    if key == keys.k and not held then
+      total = elapsed()
+      started = not started and os.clock() or nil
+    elseif key == keys.l then
+      total, started = 0, nil
+    end
+  end
+end, function()
+  while true do
+    text.setText(("%.1f"):format(elapsed()))
+    text.setColour(started and 0x80FF80FF or 0xFFFFFFFF)
+    sleep(0.1)
+  end
+end)
+```
+
+[Open this program as a file](examples/stopwatch.lua)
+
+Another program with a keyboard is the [jetpack](examples/README.md#jetpack).
+
+## Lua methods
+
+The keyboard has no methods of its own. The [methods of all modules](reference/modules.md) are available, such as
+`hasModule` to check that there is a keyboard.
+
+## Events
+
+These are the same [events](https://tweaked.cc/event/key.html) as when typing on a normal computer:
+
+| Event | Values |
+| --- | --- |
+| `key` | The key, and whether it is being held down |
+| `key_up` | The key |
+| `char` | The character you typed |
+
+```lua
+while true do
+  local _, key, held = os.pullEvent("key")
+  if key == keys.g and not held then print("You pressed G") end
+end
+```
+
+- Your keys also keep doing what they normally do in Minecraft, so choose keys that you don't use for anything else.
+- A key which you release while a screen is open does not give a `key_up` event.
+
+---
+
+<!-- items/neural-interface.md -->
+
+# Neural interface
+
+A neural interface is a computer which you wear on your face. It keeps running while you walk around.
+[The guide](guide/neural-interface.md) explains how to use it.
+
+## Features
+
+| Name of the item | Stacks up to |
+| --- | --- |
+| `plethora:neural_interface` | 1 |
+
+- It is an advanced computer with a colour screen, and runs all normal programs.
+- It has five slots for modules, and five for speakers and wireless modems.
+- It starts by itself when you put it on or join the game, so `startup.lua` always runs.
+- Its files, name and modules stay in the item, also if you take it off or give it to somebody else.
+- You can put it in a disk drive to read and change its files with another computer.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. *empty*, *empty*, Gold Ingot
+2. Iron Ingot, Advanced Pocket Computer, Redstone Dust
+3. *empty*, Gold Ingot, Any wired modem
+
+The pocket computer has to be an advanced one. The neural interface keeps its files and name, and also its speaker or modem.
+
+## Where it fits
+
+**Right-click** to put it on. It goes in the face slot of
+[Trinkets Updated](https://modrinth.com/mod/trinkets-updated), next to your helmet, so you can wear both. Only players can
+wear one.
+
+Open its screen with a [neural connector](items/neural-connector.md) to see its own slots:
+
+| Slots | For |
+| --- | --- |
+| Top, bottom, left, right and front | A speaker, wireless modem or ender modem |
+| Five module slots | Any module of Plethora |
+
+## Example
+
+Warns you with a sound when your health is low. This uses both kinds of slots: a speaker as well as modules.
+
+```lua
+-- Beeps when your health is low, faster as it gets worse.
+-- Needs a speaker, an introspection module and an entity sensor.
+local ni = peripheral.wrap("back")
+local speaker = peripheral.find("speaker") or error("There is no speaker", 0)
+local WARN_BELOW = 8 -- Four hearts
+
+local warned = false
+while true do
+  local health = ni.getMetaOwner().health
+  if health > 0 and health < WARN_BELOW then
+    if not warned then print(("Careful, you only have %.1f hearts left!"):format(health / 2)) end
+    warned = true
+    speaker.playNote("bell", 3, 24 - health)
+    sleep(0.2 + health / 10)
+  else
+    warned = false
+    sleep(0.5)
+  end
+end
+```
+
+[Open this program as a file](examples/low_health.lua)
+
+## Lua methods
+
+| Module | What it adds |
+| --- | --- |
+| [Overlay glasses](items/glasses.md) | [`canvas`](items/glasses.md#canvas), [`canvas3d`](items/glasses.md#canvas3d) |
+| [Introspection module](items/introspection.md) | [`getEnder`](items/introspection.md#getender), [`getEquipment`](items/introspection.md#getequipment), [`getID`](items/introspection.md#getid), [`getInventory`](items/introspection.md#getinventory), [`getName`](items/introspection.md#getname) |
+| [Keyboard](items/keyboard.md) | [Events](items/keyboard.md#events) for the keys you press |
+| [Kinetic augment](items/kinetic.md) | [`launch`](items/kinetic.md#launch), [`look`](items/kinetic.md#look), [`swing`](items/kinetic.md#swing), [`use`](items/kinetic.md#use) |
+| [Frickin' laser beam](items/laser.md) | [`fire`](items/laser.md#fire) |
+| [Block scanner](items/scanner.md) | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
+| [Entity sensor](items/sensor.md) | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+
+Use these with `peripheral.wrap("back")`, which has the methods of all modules at once. Speakers and modems are on the side
+of their slot, or use `peripheral.find`. The [methods of all modules](reference/modules.md) are available as soon as
+there is at least one module.
+
+`getMetaOwner` is only available with an introspection module **and** an entity sensor.
+
+---
+
+<!-- items/neural-connector.md -->
+
+# Neural connector
+
+The neural connector opens the screen of the [neural interface](items/neural-interface.md) you are wearing.
+
+## Features
+
+| Name of the item | Stacks up to |
+| --- | --- |
+| `plethora:neural_connector` | 1 |
+
+- **Right-click** while holding it to open the screen. This also turns on the computer if it is off.
+- The screen shows the terminal, along with the slots for modules, speakers and modems.
+- You don't need it to keep programs running, so you can leave it at home afterwards.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. *empty*, *empty*, Redstone Dust
+2. Iron Ingot, Iron Ingot, Redstone Dust
+3. Iron Ingot, Ender Pearl, Iron Ingot
+
+## Where it fits
+
+Hold it in either hand. It does nothing if you are not wearing a neural interface.
+
+## Example
+
+A good first program after opening your neural interface: it shows everything that is in it.
+
+```lua
+-- Shows which modules and peripherals are in your neural interface, and what you can do with them.
+local ni = peripheral.wrap("back")
+
+print("Computer " .. os.getComputerID())
+for _, side in ipairs(peripheral.getNames()) do
+  if side ~= "back" then print(side .. ": " .. peripheral.getType(side)) end
+end
+
+if not ni then
+  print("There are no modules. Click the button below the slots to insert some.")
+  return
+end
+
+for _, module in ipairs(ni.listModules()) do print("module: " .. module) end
+
+local methods = {}
+for name in pairs(ni.getDocs()) do methods[#methods + 1] = name end
+table.sort(methods)
+print("Methods: " .. table.concat(methods, ", "))
+```
+
+[Open this program as a file](examples/whats_inside.lua)
+
+## Lua methods
+
+The neural connector itself can not be used by programs. See the
+[neural interface](items/neural-interface.md#lua-methods) for what its computer can do.
+
+---
+
+<!-- items/manipulator-mark-1.md -->
+
+# Manipulator Mk I
+
+A manipulator is a block which makes modules available to computers. The Mk I holds a single module.
+
+## Features
+
+| Name of the item | Stacks up to |
+| --- | --- |
+| `plethora:manipulator_mark_1` | 64 |
+
+- **Right-click** the middle with a module to insert it, and with an empty hand to take it out again.
+- It can be placed in any direction, on floors as well as walls and ceilings.
+- It keeps its module when the chunk unloads, and drops it when you break the block. You need a pickaxe to do so.
+- Has its own [energy](guide/energy.md), which it does not share with players or other manipulators.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Any glass, Gold Ingot, Any glass
+2. Redstone Dust, Networking Cable, Redstone Dust
+3. Iron Ingot, Iron Ingot, Iron Ingot
+
+## Where it fits
+
+Place it next to a computer or turtle, or connect it with a wired modem. Computers only see a manipulator which has a
+module.
+
+## Example
+
+Shows how many crops around the manipulator are ripe, using a [block scanner](items/scanner.md).
+
+```lua
+-- Shows how many of the crops around a manipulator are ripe.
+-- Needs a manipulator with a block scanner. Also works on a monitor: monitor top crop_watch
+local RIPE = { ["minecraft:wheat"] = 7, ["minecraft:carrots"] = 7, ["minecraft:potatoes"] = 7, ["minecraft:beetroots"] = 3 }
+
+local scanner = peripheral.find("manipulator") or error("No manipulator found", 0)
+
+while true do
+  local ripe, total = {}, {}
+  for _, block in ipairs(scanner.scan()) do
+    local age = RIPE[block.name]
+    if age then
+      total[block.name] = (total[block.name] or 0) + 1
+      if block.state.age == age then ripe[block.name] = (ripe[block.name] or 0) + 1 end
+    end
+  end
+
+  term.clear()
+  term.setCursorPos(1, 1)
+  if not next(total) then print("There are no crops nearby") end
+  for name, count in pairs(total) do
+    print(("%s: %d of %d are ripe"):format(name:gsub("minecraft:", ""), ripe[name] or 0, count))
+  end
+  sleep(10)
+end
+```
+
+[Open this program as a file](examples/crop_watch.lua)
+
+## Lua methods
+
+| Module | What it adds |
+| --- | --- |
+| [Overlay glasses](items/glasses.md) | Nothing |
+| [Introspection module](items/introspection.md) | [`getEnder`](items/introspection.md#getender), [`getEquipment`](items/introspection.md#getequipment), [`getID`](items/introspection.md#getid), [`getInventory`](items/introspection.md#getinventory), [`getName`](items/introspection.md#getname) |
+| [Keyboard](items/keyboard.md) | Nothing |
+| [Kinetic augment](items/kinetic.md) | Nothing |
+| [Frickin' laser beam](items/laser.md) | [`fire`](items/laser.md#fire) |
+| [Block scanner](items/scanner.md) | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
+| [Entity sensor](items/sensor.md) | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+
+Use these with `peripheral.find("manipulator")`. The [methods of all modules](reference/modules.md) are available as
+well.
+
+An introspection module has to be [bound to a player](items/introspection.md#features) first.
+
+---
+
+<!-- items/manipulator-mark-2.md -->
+
+# Manipulator Mk II
+
+The Mk II is a [manipulator](items/manipulator-mark-1.md) with five slots. Its modules work together, so one program can
+find something with a sensor and shoot it with a laser.
+
+## Features
+
+| Name of the item | Stacks up to |
+| --- | --- |
+| `plethora:manipulator_mark_2` | 64 |
+
+- **Right-click** one of the five slots with a module to insert it, and with an empty hand to take it out again.
+- All modules are part of the same peripheral.
+- Several modules of the same kind have no use. With two scanners, the last one decides the range.
+- In all other ways it is the same as the [Mk I](items/manipulator-mark-1.md#features).
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Gold Ingot, Gold Ingot, Gold Ingot
+2. Redstone Dust, Manipulator Mk I, Redstone Dust
+3. Iron Ingot, Iron Ingot, Iron Ingot
+
+## Where it fits
+
+Place it next to a computer or turtle, or connect it with a wired modem. Computers only see a manipulator which has a
+module.
+
+## Example
+
+Finds ores with a [block scanner](items/scanner.md), and shoots them with a [laser](items/laser.md).
+
+```lua
+-- Shoots all ores around it with a laser, so you only have to pick up what drops.
+-- Needs a manipulator with a block scanner and a frickin' laser beam. It breaks everything that is in the way!
+local manipulator = peripheral.find("manipulator") or error("No manipulator found", 0)
+
+local function isThere(ore)
+  return manipulator.getBlockMeta(ore.x, ore.y, ore.z).name == ore.name
+end
+
+for _, ore in ipairs(manipulator.scan()) do
+  if ore.name:find("_ore$") then
+    local yaw = math.deg(math.atan2(-ore.x, ore.z))
+    local pitch = math.deg(-math.atan2(ore.y, math.sqrt(ore.x ^ 2 + ore.z ^ 2)))
+
+    local shots = 0
+    while isThere(ore) and shots < 10 do
+      manipulator.fire(yaw, pitch, 5)
+      shots = shots + 1
+      sleep(0.5) -- Give the laser some time to get there
+    end
+    print(isThere(ore) and "Could not reach " .. ore.name or "Got " .. ore.name)
+  end
+end
+```
+
+[Open this program as a file](examples/ore_blaster.lua)
+
+Also have a look at the [laser turret](examples/README.md#laser-turret).
+
+## Lua methods
+
+| Module | What it adds |
+| --- | --- |
+| [Overlay glasses](items/glasses.md) | Nothing |
+| [Introspection module](items/introspection.md) | [`getEnder`](items/introspection.md#getender), [`getEquipment`](items/introspection.md#getequipment), [`getID`](items/introspection.md#getid), [`getInventory`](items/introspection.md#getinventory), [`getName`](items/introspection.md#getname) |
+| [Keyboard](items/keyboard.md) | Nothing |
+| [Kinetic augment](items/kinetic.md) | Nothing |
+| [Frickin' laser beam](items/laser.md) | [`fire`](items/laser.md#fire) |
+| [Block scanner](items/scanner.md) | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
+| [Entity sensor](items/sensor.md) | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+
+Use these with `peripheral.find("manipulator")`. The [methods of all modules](reference/modules.md) are available as
+well.
+
+An introspection module has to be [bound to a player](items/introspection.md#features) first. `getMetaOwner` is only
+available with an introspection module **and** an entity sensor.
+
+---
+
+<!-- items/redstone-integrator.md -->
+
+# Redstone integrator
+
+The redstone integrator is a block which reads and gives redstone signals on all six of its sides.
+
+## Features
+
+| Name of the item | Stacks up to |
+| --- | --- |
+| `plethora:redstone_integrator` | 64 |
+
+- It is a normal peripheral with the type `redstone_integrator`, so one computer can use many of them.
+- It uses the directions of the world (`north`, `south`, `east`, `west`, `up` and `down`), and not the sides of the
+  computer. `top` and `bottom` can be used instead of `up` and `down`.
+- Signals can be on or off, have a strength from 0 to 15, or be bundled with 16 colours.
+- It also powers the blocks next to it, just like a repeater does.
+- Like any solid block, it passes on the power of a lever or button on it to everything around it. Put these on a block
+  next to it instead.
+- You need a pickaxe to break it.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Stone, Redstone Dust, Stone
+2. Redstone Dust, Networking Cable, Redstone Dust
+3. Stone, Redstone Dust, Stone
+
+## Where it fits
+
+Place it next to a computer, or connect it with a wired modem to use it from far away.
+
+## Example
+
+A traffic light, which you can turn on and off with a lever.
+
+```lua
+-- A traffic light with three lamps, which only works while a lever is on.
+-- Needs a redstone integrator with lamps on three sides, and a block with a lever on top of it.
+-- Do not put the lever on the integrator itself, as that turns on all lamps at once.
+local integrator = peripheral.find("redstone_integrator") or error("No redstone integrator found", 0)
+local RED, YELLOW, GREEN = "north", "east", "south"
+
+local function show(lamp)
+  for _, side in ipairs { RED, YELLOW, GREEN } do
+    integrator.setOutput(side, side == lamp)
+  end
+end
+
+while true do
+  if integrator.getInput("up") then
+    show(RED) sleep(3)
+    show(GREEN) sleep(3)
+    show(YELLOW) sleep(1)
+  else
+    show(nil)
+    os.pullEvent("redstone") -- Wait until the lever changes
+  end
+end
+```
+
+[Open this program as a file](examples/traffic_light.lua)
+
+Also have a look at [a door for certain players](examples/README.md#door-for-certain-players).
+
+## Lua methods
+
+All methods which have `Analog` in their name are also available with `Analogue`.
+
+## Events
+
+A `redstone` event is queued when an input changes. Unlike that of a computer, it contains the name of the integrator:
+
+```lua
+local integrator = peripheral.find("redstone_integrator")
+while true do
+  local _, name = os.pullEvent("redstone")
+  if name then print("Changed: " .. name, integrator.getInput("north")) end
+end
+```
+
+### getSides
+
+```lua
+getSides(): string[]
+```
+
+Get the names of all sides.
+
+**Returns** `string[]`
+
+Returns the names in capital letters, such as `"NORTH"`. Other methods ignore the difference.
+
+### setOutput
+
+```lua
+setOutput(side: string, on: boolean)
+```
+
+Turn the redstone signal of a side on (at full strength) or off.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+- `on` (`boolean`): Whether to give a signal.
+
+### getOutput
+
+```lua
+getOutput(side: string): boolean
+```
+
+Get whether we are giving a redstone signal on a side.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+
+**Returns** `boolean`
+
+### getInput
+
+```lua
+getInput(side: string): boolean
+```
+
+Get whether a side receives a redstone signal.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+
+**Returns** `boolean`
+
+### setAnalogOutput
+
+```lua
+setAnalogOutput(side: string, strength: integer)
+```
+
+Set the strength of the redstone signal of a side.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+- `strength` (`integer`): The strength of the signal, from 0 to 15.
+
+Errors with "Power out of range" for any other number.
+
+### getAnalogOutput
+
+```lua
+getAnalogOutput(side: string): integer
+```
+
+Get the strength of the redstone signal we are giving on a side.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+
+**Returns** `integer`
+
+### getAnalogInput
+
+```lua
+getAnalogInput(side: string): integer
+```
+
+Get the strength of the redstone signal a side receives.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+
+**Returns** `integer`
+
+Returns the strength of the signal, from 0 to 15.
+
+### setBundledOutput
+
+```lua
+setBundledOutput(side: string, colours: integer)
+```
+
+Set the bundled cable signal of a side.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+- `colours` (`integer`): The colours which are on, as used by [`colours`](https://tweaked.cc/module/colors.html).
+
+Bundled signals work between redstone integrators and computers, and with mods which add bundled cables.
+
+```lua
+local integrator = peripheral.find("redstone_integrator")
+integrator.setBundledOutput("up", colours.combine(colours.red, colours.blue))
+```
+
+### getBundledOutput
+
+```lua
+getBundledOutput(side: string): integer
+```
+
+Get the bundled cable signal we are giving on a side.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+
+**Returns** `integer`
+
+### getBundledInput
+
+```lua
+getBundledInput(side: string): integer
+```
+
+Get the bundled cable signal a side receives.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+
+**Returns** `integer`
+
+### testBundledInput
+
+```lua
+testBundledInput(side: string, colours: integer): boolean
+```
+
+Get whether a side receives all of the given colours of a bundled cable signal.
+
+**Parameters**
+
+- `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
+- `colours` (`integer`): The colours to check. All of them have to be on.
+
+**Returns** `boolean`
+
+---
+
+<!-- reference/modules.md -->
+
+# Methods of all modules
+
+These methods are available on everything that has modules: a [neural interface](guide/neural-interface.md), a
+manipulator, and turtles and pocket computers with a module.
+
+## listModules
+
+```lua
+listModules(): string[]
+```
+
+Get the modules which are available.
+
+**Returns** `string[]`
+
+Returns names such as `"plethora:scanner"`.
+
+```lua
+for _, module in ipairs(peripheral.wrap("back").listModules()) do
+  print(module)
+end
+```
+
+## hasModule
+
+```lua
+hasModule(module: string): boolean
+```
+
+Check whether a module is available.
+
+**Parameters**
+
+- `module` (`string`): The name of the module, such as `"plethora:scanner"`.
+
+**Returns** `boolean`
+
+Use this to give a clear message if something is missing, rather than failing halfway through your program:
+
+```lua
+local ni = peripheral.wrap("back")
+if not ni or not ni.hasModule("plethora:scanner") then
+  error("This program needs a block scanner", 0)
+end
+```
+
+## filterModules
+
+```lua
+filterModules(names...: string): table|nil
+```
+
+Get a copy of this object with only the methods of these modules.
+
+**Parameters**
+
+- `names` (`string`, repeated): The names of the modules to keep.
+
+**Returns** `table` or `nil`
+
+Returns `nil` if none of these modules are available.
+
+## getDocs
+
+```lua
+getDocs([name: string]): string|table
+```
+
+Get the description of a method, or a table with those of all methods.
+
+**Parameters**
+
+- `name` (`string`, optional): The name of a method. Leave it out to get all of them.
+
+**Returns** `string` or `table`
+
+Works on every object of Plethora, also on a canvas or a rectangle. Errors with "No such method" if there is none with
+that name.
+
+```lua
+print(peripheral.wrap("back").getDocs("scan"))
+```
+
+## getMetadata
+
+```lua
+getMetadata(): table
+```
+
+Get metadata about this object.
+
+**Returns** `table`
+
+Available on objects which stand for something else, such as an item in the metadata of an entity:
+
+```lua
+local owner = peripheral.wrap("back").getMetaOwner()
+if owner.heldItem then
+  print("Holding " .. owner.heldItem.getMetadata().displayName)
+end
+```
+
+---
+
+<!-- reference/canvas-2d.md -->
+
+# 2D canvas
+
+Everything which can be drawn on your screen, or in a [frame](reference/canvas-3d.md#frame3d) in the world.
+[The guide](guide/glasses.md) explains the basics.
+
+A canvas is always 512 wide and 288 high, with 0, 0 at the top left. It is stretched to fill the whole screen. Objects are
+drawn in the order they were created, so later ones cover earlier ones.
+
+An object which has been removed can not be used any more: its methods error with "This object has been removed".
+
+## Canvas2d
+
+Returned by [`canvas`](items/glasses.md#canvas). Groups and frames have the same methods to add objects.
+
+Methods: [`addDot`](reference/canvas-2d.md#canvas2dadddot), [`addGroup`](reference/canvas-2d.md#canvas2daddgroup), [`addItem`](reference/canvas-2d.md#canvas2dadditem), [`addLine`](reference/canvas-2d.md#canvas2daddline), [`addLines`](reference/canvas-2d.md#canvas2daddlines), [`addPolygon`](reference/canvas-2d.md#canvas2daddpolygon), [`addRectangle`](reference/canvas-2d.md#canvas2daddrectangle), [`addText`](reference/canvas-2d.md#canvas2daddtext), [`addTriangle`](reference/canvas-2d.md#canvas2daddtriangle), [`clear`](reference/canvas-2d.md#canvas2dclear), [`getSize`](reference/canvas-2d.md#canvas2dgetsize)
+
+### Canvas2d.addRectangle
+
+```lua
+addRectangle(x: number, y: number, width: number, height: number[, colour: integer]): Rectangle2d
+```
+
+Create a new rectangle.
+
+**Parameters**
+
+- `x` (`number`): The position from left to right.
+- `y` (`number`): The position from top to bottom.
+- `width` (`number`): How wide it is.
+- `height` (`number`): How high it is.
+- `colour` (`integer`, optional): The [colour](guide/glasses.md#colours), as `0xRRGGBBAA`. White by default.
+
+**Returns** [`Rectangle2d`](reference/canvas-2d.md#rectangle2d)
+
+### Canvas2d.addLine
+
+```lua
+addLine(start: table, finish: table[, colour: integer[, thickness: number]]): Line2d
+```
+
+Create a new line.
+
+**Parameters**
+
+- `start` (`table`): Where the line starts, as `{ x, y }`.
+- `finish` (`table`): Where the line ends, as `{ x, y }`.
+- `colour` (`integer`, optional): The [colour](guide/glasses.md#colours), as `0xRRGGBBAA`. White by default.
+- `thickness` (`number`, optional): How thick the lines are. 1 by default.
+
+**Returns** [`Line2d`](reference/canvas-2d.md#line2d)
+
+### Canvas2d.addDot
+
+```lua
+addDot(position: table[, colour: integer[, size: number]]): Dot2d
+```
+
+Create a new dot, which is a square centred on its position.
+
+**Parameters**
+
+- `position` (`table`): The position, as `{ x, y }` or `{ x = 1, y = 2 }`.
+- `colour` (`integer`, optional): The [colour](guide/glasses.md#colours), as `0xRRGGBBAA`. White by default.
+- `size` (`number`, optional): How large it is. 1 by default.
+
+**Returns** [`Dot2d`](reference/canvas-2d.md#dot2d)
+
+### Canvas2d.addText
+
+```lua
+addText(position: table, contents: string[, colour: integer[, size: number]]): Text2d
+```
+
+Create a new text object.
+
+**Parameters**
+
+- `position` (`table`): The position, as `{ x, y }` or `{ x = 1, y = 2 }`.
+- `contents` (`string`): The text, of at most 512 characters.
+- `colour` (`integer`, optional): The [colour](guide/glasses.md#colours), as `0xRRGGBBAA`. White by default.
+- `size` (`number`, optional): The scale of the text. At a size of 1, letters are 7 high.
+
+**Returns** [`Text2d`](reference/canvas-2d.md#text2d)
+
+The text can contain new lines (`\n`), tabs (`\t`) and Minecraft's formatting codes, which start with `\167`:
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+canvas.addText({ 10, 10 }, "\167cRed \167lbold\n\167rNormal")
+```
+
+### Canvas2d.addTriangle
+
+```lua
+addTriangle(p1: table, p2: table, p3: table[, colour: integer]): Triangle2d
+```
+
+Create a new triangle, composed of three points.
+
+**Parameters**
+
+- `p1` (`table`): The first point, as `{ x, y }`.
+- `p2` (`table`): The second point.
+- `p3` (`table`): The third point.
+- `colour` (`integer`, optional): The [colour](guide/glasses.md#colours), as `0xRRGGBBAA`. White by default.
+
+**Returns** [`Triangle2d`](reference/canvas-2d.md#triangle2d)
+
+### Canvas2d.addPolygon
+
+```lua
+addPolygon(points...: table[, colour: integer]): Polygon2d
+```
+
+Create a new polygon, composed of many points.
+
+**Parameters**
+
+- `points` (`table`, repeated): Each point, as `{ x, y }`. There can be at most 255 of them.
+- `colour` (`integer`, optional): The [colour](guide/glasses.md#colours), as `0xRRGGBBAA`. White by default.
+
+**Returns** [`Polygon2d`](reference/canvas-2d.md#polygon2d)
+
+This only looks right for convex shapes: those without a dent. Combine several polygons for other shapes.
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+canvas.addPolygon({ 50, 10 }, { 90, 40 }, { 75, 90 }, { 25, 90 }, { 10, 40 }, 0xFF8800FF)
+```
+
+### Canvas2d.addLines
+
+```lua
+addLines(points...: table[, colour: integer[, thickness: number]]): Lines2d
+```
+
+Create lines between many points, and back to the first one.
+
+**Parameters**
+
+- `points` (`table`, repeated): Each point, as `{ x, y }`. There can be at most 255 of them.
+- `colour` (`integer`, optional): The [colour](guide/glasses.md#colours), as `0xRRGGBBAA`. White by default.
+- `thickness` (`number`, optional): How thick the lines are. 1 by default.
+
+**Returns** [`Lines2d`](reference/canvas-2d.md#lines2d)
+
+### Canvas2d.addItem
+
+```lua
+addItem(position: table, item: string[, scale: number]): Item2d
+```
+
+Create a new item icon.
+
+**Parameters**
+
+- `position` (`table`): The position, as `{ x, y }` or `{ x = 1, y = 2 }`.
+- `item` (`string`): The name of an item, such as `"minecraft:diamond"`.
+- `scale` (`number`, optional): How large it is, which has to be more than 0. 1 by default.
+
+**Returns** [`Item2d`](reference/canvas-2d.md#item2d)
+
+### Canvas2d.addGroup
+
+```lua
+addGroup(position: table): Group2d
+```
+
+Create a new group, which moves everything in it.
+
+**Parameters**
+
+- `position` (`table`): The position, as `{ x, y }` or `{ x = 1, y = 2 }`.
+
+**Returns** [`Group2d`](reference/canvas-2d.md#group2d)
+
+The positions of objects in a group are relative to the group. Moving a group moves everything in it, and removing it
+removes everything in it.
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+local window = canvas.addGroup({ 20, 20 })
+window.addRectangle(0, 0, 100, 40, 0x000000A0)
+window.addText({ 5, 5 }, "In a group")
+window.setPosition(200, 100)
+```
+
+### Canvas2d.clear
+
+```lua
+clear()
+```
+
+Remove all objects from this group.
+
+A canvas keeps its contents when the computer restarts, so most programs start with this.
+
+### Canvas2d.getSize
+
+```lua
+getSize(): integer, integer
+```
+
+Get the width and height of this canvas.
+
+**Returns** `integer`, `integer`
+
+Always returns 512 and 288. Not available on groups.
+
+## Group2d
+
+Returned by [`addGroup`](reference/canvas-2d.md#canvas2daddgroup). Has the methods of [Canvas2d](reference/canvas-2d.md#canvas2d) to add objects.
+
+Methods: [`addDot`](reference/canvas-2d.md#canvas2dadddot), [`addGroup`](reference/canvas-2d.md#canvas2daddgroup), [`addItem`](reference/canvas-2d.md#canvas2dadditem), [`addLine`](reference/canvas-2d.md#canvas2daddline), [`addLines`](reference/canvas-2d.md#canvas2daddlines), [`addPolygon`](reference/canvas-2d.md#canvas2daddpolygon), [`addRectangle`](reference/canvas-2d.md#canvas2daddrectangle), [`addText`](reference/canvas-2d.md#canvas2daddtext), [`addTriangle`](reference/canvas-2d.md#canvas2daddtriangle), [`clear`](reference/canvas-2d.md#canvas2dclear), [`getPosition`](reference/canvas-2d.md#getposition), [`remove`](reference/canvas-2d.md#remove), [`setPosition`](reference/canvas-2d.md#setposition)
+
+## Rectangle2d
+
+Methods: [`getAlpha`](reference/canvas-2d.md#getalpha), [`getColour`](reference/canvas-2d.md#getcolour), [`getPosition`](reference/canvas-2d.md#getposition), [`getSize`](reference/canvas-2d.md#rectangle2dgetsize), [`remove`](reference/canvas-2d.md#remove), [`setAlpha`](reference/canvas-2d.md#setalpha), [`setColour`](reference/canvas-2d.md#setcolour), [`setPosition`](reference/canvas-2d.md#setposition), [`setSize`](reference/canvas-2d.md#rectangle2dsetsize)
+
+### Rectangle2d.setSize
+
+```lua
+setSize(width: number, height: number)
+```
+
+Set the size of this rectangle.
+
+**Parameters**
+
+- `width` (`number`): How wide it is.
+- `height` (`number`): How high it is.
+
+### Rectangle2d.getSize
+
+```lua
+getSize(): number, number
+```
+
+Get the width and height of this rectangle.
+
+**Returns** `number`, `number`
+
+## Line2d
+
+The scale of a line is its thickness.
+
+Methods: [`getAlpha`](reference/canvas-2d.md#getalpha), [`getColour`](reference/canvas-2d.md#getcolour), [`getPoint`](reference/canvas-2d.md#getpoint), [`getScale`](reference/canvas-2d.md#getscale), [`remove`](reference/canvas-2d.md#remove), [`setAlpha`](reference/canvas-2d.md#setalpha), [`setColour`](reference/canvas-2d.md#setcolour), [`setPoint`](reference/canvas-2d.md#setpoint), [`setScale`](reference/canvas-2d.md#setscale)
+
+## Lines2d
+
+Lines between several points, and from the last one back to the first. The scale is the thickness of the lines.
+
+Methods: [`getAlpha`](reference/canvas-2d.md#getalpha), [`getColour`](reference/canvas-2d.md#getcolour), [`getPoint`](reference/canvas-2d.md#getpoint), [`getPointCount`](reference/canvas-2d.md#getpointcount), [`getScale`](reference/canvas-2d.md#getscale), [`insertPoint`](reference/canvas-2d.md#insertpoint), [`remove`](reference/canvas-2d.md#remove), [`removePoint`](reference/canvas-2d.md#removepoint), [`setAlpha`](reference/canvas-2d.md#setalpha), [`setColour`](reference/canvas-2d.md#setcolour), [`setPoint`](reference/canvas-2d.md#setpoint), [`setScale`](reference/canvas-2d.md#setscale)
+
+## Dot2d
+
+A square. Its position is that of its centre, and its scale is its width.
+
+Methods: [`getAlpha`](reference/canvas-2d.md#getalpha), [`getColour`](reference/canvas-2d.md#getcolour), [`getPosition`](reference/canvas-2d.md#getposition), [`getScale`](reference/canvas-2d.md#getscale), [`remove`](reference/canvas-2d.md#remove), [`setAlpha`](reference/canvas-2d.md#setalpha), [`setColour`](reference/canvas-2d.md#setcolour), [`setPosition`](reference/canvas-2d.md#setposition), [`setScale`](reference/canvas-2d.md#setscale)
+
+## Triangle2d
+
+Methods: [`getAlpha`](reference/canvas-2d.md#getalpha), [`getColour`](reference/canvas-2d.md#getcolour), [`getPoint`](reference/canvas-2d.md#getpoint), [`remove`](reference/canvas-2d.md#remove), [`setAlpha`](reference/canvas-2d.md#setalpha), [`setColour`](reference/canvas-2d.md#setcolour), [`setPoint`](reference/canvas-2d.md#setpoint)
+
+## Polygon2d
+
+Methods: [`getAlpha`](reference/canvas-2d.md#getalpha), [`getColour`](reference/canvas-2d.md#getcolour), [`getPoint`](reference/canvas-2d.md#getpoint), [`getPointCount`](reference/canvas-2d.md#getpointcount), [`insertPoint`](reference/canvas-2d.md#insertpoint), [`remove`](reference/canvas-2d.md#remove), [`removePoint`](reference/canvas-2d.md#removepoint), [`setAlpha`](reference/canvas-2d.md#setalpha), [`setColour`](reference/canvas-2d.md#setcolour), [`setPoint`](reference/canvas-2d.md#setpoint)
+
+## Text2d
+
+Methods: [`getAlpha`](reference/canvas-2d.md#getalpha), [`getColour`](reference/canvas-2d.md#getcolour), [`getLineHeight`](reference/canvas-2d.md#text2dgetlineheight), [`getPosition`](reference/canvas-2d.md#getposition), [`getScale`](reference/canvas-2d.md#getscale), [`getText`](reference/canvas-2d.md#text2dgettext), [`hasShadow`](reference/canvas-2d.md#text2dhasshadow), [`remove`](reference/canvas-2d.md#remove), [`setAlpha`](reference/canvas-2d.md#setalpha), [`setColour`](reference/canvas-2d.md#setcolour), [`setLineHeight`](reference/canvas-2d.md#text2dsetlineheight), [`setPosition`](reference/canvas-2d.md#setposition), [`setScale`](reference/canvas-2d.md#setscale), [`setShadow`](reference/canvas-2d.md#text2dsetshadow), [`setText`](reference/canvas-2d.md#text2dsettext)
+
+### Text2d.getText
+
+```lua
+getText(): string
+```
+
+Get the text of this object.
+
+**Returns** `string`
+
+### Text2d.setText
+
+```lua
+setText(contents: string)
+```
+
+Set the text of this object.
+
+**Parameters**
+
+- `contents` (`string`): The text, of at most 512 characters. See [`addText`](reference/canvas-2d.md#canvas2daddtext).
+
+### Text2d.hasShadow
+
+```lua
+hasShadow(): boolean
+```
+
+Get whether the text has a shadow.
+
+**Returns** `boolean`
+
+### Text2d.setShadow
+
+```lua
+setShadow(shadow: boolean)
+```
+
+Set whether the text has a shadow.
+
+**Parameters**
+
+- `shadow` (`boolean`): Whether the text has a shadow, which makes it easier to read.
+
+### Text2d.getLineHeight
+
+```lua
+getLineHeight(): integer
+```
+
+Get the distance between two lines of text.
+
+**Returns** `integer`
+
+This is 9 by default.
+
+### Text2d.setLineHeight
+
+```lua
+setLineHeight(height: integer)
+```
+
+Set the distance between two lines of text.
+
+**Parameters**
+
+- `height` (`integer`): How high it is.
+
+## Item2d
+
+At a scale of 1, an item is 16 wide and 16 high.
+
+Methods: [`getItem`](reference/canvas-2d.md#item2dgetitem), [`getPosition`](reference/canvas-2d.md#getposition), [`getScale`](reference/canvas-2d.md#getscale), [`remove`](reference/canvas-2d.md#remove), [`setItem`](reference/canvas-2d.md#item2dsetitem), [`setPosition`](reference/canvas-2d.md#setposition), [`setScale`](reference/canvas-2d.md#setscale)
+
+### Item2d.getItem
+
+```lua
+getItem(): string
+```
+
+Get the name of the item which is shown.
+
+**Returns** `string`
+
+### Item2d.setItem
+
+```lua
+setItem(item: string)
+```
+
+Set the item to show.
+
+**Parameters**
+
+- `item` (`string`): The name of an item, such as `"minecraft:diamond"`.
+
+Errors with "Unknown item" if there is no item with that name.
+
+## Methods of several objects
+
+Each object above lists which of these it has.
+
+### remove
+
+```lua
+remove()
+```
+
+Remove this object, and everything in it, from the canvas.
+
+Does not return anything. Using the object afterwards is an error.
+
+### getPosition
+
+```lua
+getPosition(): number, number
+```
+
+Get the position of this object.
+
+**Returns** `number`, `number`
+
+Returns the X and Y position.
+
+### setPosition
+
+```lua
+setPosition(x: number, y: number)
+```
+
+Set the position of this object.
+
+**Parameters**
+
+- `x` (`number`): The position from left to right.
+- `y` (`number`): The position from top to bottom.
+
+### getColour
+
+```lua
+getColour(): integer
+```
+
+Get the colour of this object.
+
+**Returns** `integer`
+
+`getColor` does the same.
+
+### setColour
+
+```lua
+setColour(colour: integer)
+setColour(r: integer, g: integer, b: integer[, alpha: integer])
+```
+
+Set the colour of this object.
+
+**Parameters**
+
+- `colour` (`integer`): The new [colour](guide/glasses.md#colours), as `0xRRGGBBAA`.
+- `r` (`integer`): How much red, from 0 to 255.
+- `g` (`integer`): How much green, from 0 to 255.
+- `b` (`integer`): How much blue, from 0 to 255.
+- `alpha` (`integer`, optional): The opacity, from 0 (invisible) to 255. Stays the same if you leave it out.
+
+`setColor` does the same.
+
+```lua
+local canvas = peripheral.wrap("back").canvas()
+local dot = canvas.addDot({ 100, 100 }, 0xFF0000FF, 10)
+dot.setColour(0x00FF0080) -- Translucent green
+dot.setColour(0, 0, 255) -- Blue, and still translucent
+```
+
+### getAlpha
+
+```lua
+getAlpha(): integer
+```
+
+Get the alpha (opacity) of this object.
+
+**Returns** `integer`
+
+### setAlpha
+
+```lua
+setAlpha(alpha: integer)
+```
+
+Set the alpha (opacity) of this object, leaving the rest of its colour as it is.
+
+**Parameters**
+
+- `alpha` (`integer`): The opacity, from 0 (invisible) to 255.
+
+### getScale
+
+```lua
+getScale(): number
+```
+
+Get the scale of this object, or the thickness of a line.
+
+**Returns** `number`
+
+### setScale
+
+```lua
+setScale(scale: number)
+```
+
+Set the scale of this object, or the thickness of a line.
+
+**Parameters**
+
+- `scale` (`number`): The new scale, which has to be more than 0.
+
+Errors with "Scale must be > 0" if it is not.
+
+### getPoint
+
+```lua
+getPoint(index: integer): number, number
+```
+
+Get the position of one of the points.
+
+**Parameters**
+
+- `index` (`integer`): The number of the point, starting at 1.
+
+**Returns** `number`, `number`
+
+Returns the X and Y position of the point.
+
+### setPoint
+
+```lua
+setPoint(index: integer, x: number, y: number)
+```
+
+Move one of the points.
+
+**Parameters**
+
+- `index` (`integer`): The number of the point, starting at 1.
+- `x` (`number`): The position from left to right.
+- `y` (`number`): The position from top to bottom.
+
+### getPointCount
+
+```lua
+getPointCount(): integer
+```
+
+Get the number of points.
+
+**Returns** `integer`
+
+### insertPoint
+
+```lua
+insertPoint([index: integer, ]x: number, y: number)
+```
+
+Add a point, at the end unless an index is given.
+
+**Parameters**
+
+- `index` (`integer`, optional): Where to insert the point. It goes before the one which is there now.
+- `x` (`number`): The position from left to right.
+- `y` (`number`): The position from top to bottom.
+
+Errors with "Too many vertices" if there are already 255 points.
+
+### removePoint
+
+```lua
+removePoint(index: integer)
+```
+
+Remove one of the points.
+
+**Parameters**
+
+- `index` (`integer`): The number of the point, starting at 1.
+
+---
+
+<!-- reference/canvas-3d.md -->
+
+# 3D canvas
+
+Everything which can be drawn in the world. [The guide](guide/glasses.md) explains the basics.
+
+Sizes and positions are in blocks. Objects are put in an [origin](reference/canvas-3d.md#origin3d), and their positions are relative to it.
+
+## Canvas3d
+
+Returned by [`canvas3d`](items/glasses.md#canvas3d).
+
+Methods: [`clear`](reference/canvas-3d.md#canvas3dclear), [`create`](reference/canvas-3d.md#canvas3dcreate)
+
+### Canvas3d.create
+
+```lua
+create([offset: table]): Origin3d
+```
+
+Create a new origin to put 3D objects in, relative to your current position.
+
+**Parameters**
+
+- `offset` (`table`, optional): Where to put the origin relative to your eyes, as `{ x, y, z }`. Exactly at your eyes by default.
+
+**Returns** [`Origin3d`](reference/canvas-3d.md#origin3d)
+
+The origin stays where it is when you walk away. Use [`recenter`](reference/canvas-3d.md#origin3drecenter) to move it.
+
+### Canvas3d.clear
+
+```lua
+clear()
+```
+
+Remove all objects from this group.
+
+A canvas keeps its contents when the computer restarts, so most programs start with this.
+
+## Origin3d
+
+Returned by [`create`](reference/canvas-3d.md#canvas3dcreate). It is only visible in the dimension it was created in, and if it is closer than
+your render distance.
+
+Methods: [`addBox`](reference/canvas-3d.md#origin3daddbox), [`addFrame`](reference/canvas-3d.md#origin3daddframe), [`addItem`](reference/canvas-3d.md#origin3dadditem), [`clear`](reference/canvas-3d.md#origin3dclear), [`recenter`](reference/canvas-3d.md#origin3drecenter), [`remove`](reference/canvas-3d.md#origin3dremove)
+
+### Origin3d.addBox
+
+```lua
+addBox(x: number, y: number, z: number[, width: number, height: number, depth: number][, colour: integer]): Box3d
+```
+
+Create a new box.
+
+**Parameters**
+
+- `x` (`number`): The position of the western side.
+- `y` (`number`): The position of the bottom.
+- `z` (`number`): The position of the northern side.
+- `width` (`number`, optional): The size from west to east. 1 by default.
+- `height` (`number`, optional): The size from bottom to top. 1 by default.
+- `depth` (`number`, optional): The size from north to south. 1 by default.
+- `colour` (`integer`, optional): The [colour](guide/glasses.md#colours), as `0xRRGGBBAA`. White by default.
+
+**Returns** [`Box3d`](reference/canvas-3d.md#box3d)
+
+The size can be left out, while still giving a colour:
+
+```lua
+local origin = peripheral.wrap("back").canvas3d().create()
+origin.addBox(2, 0, 0, 0xFF000080) -- A red cube
+origin.addBox(4, 0, 0, 0.5, 2, 0.5, 0x00FF0080) -- A green pole
+```
+
+### Origin3d.addItem
+
+```lua
+addItem(position: table, item: string[, scale: number]): Item3d
+```
+
+Create a new item model.
+
+**Parameters**
+
+- `position` (`table`): The position, as `{ x, y, z }` or `{ x = 1, y = 2, z = 3 }`.
+- `item` (`string`): The name of an item, such as `"minecraft:diamond"`.
+- `scale` (`number`, optional): How large it is, which has to be more than 0. 1 by default.
+
+**Returns** [`Item3d`](reference/canvas-3d.md#item3d)
+
+### Origin3d.addFrame
+
+```lua
+addFrame(position: table): Frame3d
+```
+
+Create a new frame, which shows 2D objects in the world.
+
+**Parameters**
+
+- `position` (`table`): The position, as `{ x, y, z }` or `{ x = 1, y = 2, z = 3 }`.
+
+**Returns** [`Frame3d`](reference/canvas-3d.md#frame3d)
+
+### Origin3d.recenter
+
+```lua
+recenter([offsetX: number, offsetY: number, offsetZ: number])
+```
+
+Move this origin to your current position, plus an offset.
+
+**Parameters**
+
+- `offsetX` (`number`, optional): How far to the east of your eyes. 0 by default.
+- `offsetY` (`number`, optional): How far above your eyes. 0 by default.
+- `offsetZ` (`number`, optional): How far to the south of your eyes. 0 by default.
+
+Call this again and again to keep things around you while you walk.
+
+### Origin3d.remove
+
+```lua
+remove()
+```
+
+Remove this object, and everything in it, from the canvas.
+
+### Origin3d.clear
+
+```lua
+clear()
+```
+
+Remove all objects from this group.
+
+## Box3d
+
+Methods: [`getAlpha`](reference/canvas-3d.md#getalpha), [`getColour`](reference/canvas-3d.md#getcolour), [`getPosition`](reference/canvas-3d.md#getposition), [`getSize`](reference/canvas-3d.md#box3dgetsize), [`isDepthTested`](reference/canvas-3d.md#isdepthtested), [`remove`](reference/canvas-3d.md#remove), [`setAlpha`](reference/canvas-3d.md#setalpha), [`setColour`](reference/canvas-3d.md#setcolour), [`setDepthTested`](reference/canvas-3d.md#setdepthtested), [`setPosition`](reference/canvas-3d.md#setposition), [`setSize`](reference/canvas-3d.md#box3dsetsize)
+
+### Box3d.getSize
+
+```lua
+getSize(): number, number, number
+```
+
+Get the width, height and depth of this box.
+
+**Returns** `number`, `number`, `number`
+
+### Box3d.setSize
+
+```lua
+setSize(width: number, height: number, depth: number)
+```
+
+Set the size of this box.
+
+**Parameters**
+
+- `width` (`number`): How wide it is.
+- `height` (`number`): How high it is.
+- `depth` (`number`): How deep it is, from north to south.
+
+## Item3d
+
+Methods: [`getItem`](reference/canvas-3d.md#item3dgetitem), [`getPosition`](reference/canvas-3d.md#getposition), [`getRotation`](reference/canvas-3d.md#getrotation), [`getScale`](reference/canvas-3d.md#getscale), [`isDepthTested`](reference/canvas-3d.md#isdepthtested), [`remove`](reference/canvas-3d.md#remove), [`setDepthTested`](reference/canvas-3d.md#setdepthtested), [`setItem`](reference/canvas-3d.md#item3dsetitem), [`setPosition`](reference/canvas-3d.md#setposition), [`setRotation`](reference/canvas-3d.md#setrotation), [`setScale`](reference/canvas-3d.md#setscale)
+
+### Item3d.getItem
+
+```lua
+getItem(): string
+```
+
+Get the name of the item which is shown.
+
+**Returns** `string`
+
+### Item3d.setItem
+
+```lua
+setItem(item: string)
+```
+
+Set the item to show.
+
+**Parameters**
+
+- `item` (`string`): The name of an item, such as `"minecraft:diamond"`.
+
+Errors with "Unknown item" if there is no item with that name.
+
+## Frame3d
+
+A frame is a [2D canvas](reference/canvas-2d.md) in the world, on which you can use all of its objects. 64 units are one
+block, so it is 8 blocks wide and 4.5 blocks high. Its position is that of its top left corner.
+
+By default it always faces the player, which is useful for text:
+
+```lua
+local origin = peripheral.wrap("back").canvas3d().create()
+local frame = origin.addFrame({ 0, 1, 3 })
+frame.setDepthTested(false)
+frame.addText({ 0, 0 }, "Look at me", 0xFFFF00FF, 2)
+```
+
+Methods: [`getPosition`](reference/canvas-3d.md#getposition), [`getRotation`](reference/canvas-3d.md#getrotation), [`isDepthTested`](reference/canvas-3d.md#isdepthtested), [`remove`](reference/canvas-3d.md#remove), [`setDepthTested`](reference/canvas-3d.md#setdepthtested), [`setPosition`](reference/canvas-3d.md#setposition), [`setRotation`](reference/canvas-3d.md#setrotation)
+
+## Methods of several objects
+
+Each object above lists which of these it has.
+
+### remove
+
+```lua
+remove()
+```
+
+Remove this object, and everything in it, from the canvas.
+
+Does not return anything. Using the object afterwards is an error.
+
+### getPosition
+
+```lua
+getPosition(): number, number, number
+```
+
+Get the position of this object.
+
+**Returns** `number`, `number`, `number`
+
+Returns the X, Y and Z position.
+
+### setPosition
+
+```lua
+setPosition(x: number, y: number, z: number)
+```
+
+Set the position of this object.
+
+**Parameters**
+
+- `x` (`number`): The position from west to east.
+- `y` (`number`): The position from bottom to top.
+- `z` (`number`): The position from north to south.
+
+### isDepthTested
+
+```lua
+isDepthTested(): boolean
+```
+
+Get whether this object is hidden by the blocks in front of it.
+
+**Returns** `boolean`
+
+This is `true` by default.
+
+### setDepthTested
+
+```lua
+setDepthTested(depthTested: boolean)
+```
+
+Set whether this object is hidden by the blocks in front of it. If not, it is visible through walls.
+
+**Parameters**
+
+- `depthTested` (`boolean`): `true` to hide the object behind blocks, or `false` to see it through walls.
+
+### getRotation
+
+```lua
+getRotation(): number|nil, number|nil, number|nil
+```
+
+Get the rotation of this object in degrees, or nil if it always faces the player.
+
+**Returns** `number` or `nil`, `number` or `nil`, `number` or `nil`
+
+### setRotation
+
+```lua
+setRotation([x: number, y: number, z: number])
+```
+
+Set the rotation of this object in degrees. Without arguments it always faces the player.
+
+**Parameters**
+
+- `x` (`number`, optional): The rotation around the X axis.
+- `y` (`number`, optional): The rotation around the Y axis. This turns it to the left or right.
+- `z` (`number`, optional): The rotation around the Z axis.
+
+### getColour
+
+```lua
+getColour(): integer
+```
+
+Get the colour of this object.
+
+**Returns** `integer`
+
+`getColor` does the same.
+
+### setColour
+
+```lua
+setColour(colour: integer)
+setColour(r: integer, g: integer, b: integer[, alpha: integer])
+```
+
+Set the colour of this object.
+
+**Parameters**
+
+- `colour` (`integer`): The new [colour](guide/glasses.md#colours), as `0xRRGGBBAA`.
+- `r` (`integer`): How much red, from 0 to 255.
+- `g` (`integer`): How much green, from 0 to 255.
+- `b` (`integer`): How much blue, from 0 to 255.
+- `alpha` (`integer`, optional): The opacity, from 0 (invisible) to 255. Stays the same if you leave it out.
+
+`setColor` does the same.
+
+### getAlpha
+
+```lua
+getAlpha(): integer
+```
+
+Get the alpha (opacity) of this object.
+
+**Returns** `integer`
+
+### setAlpha
+
+```lua
+setAlpha(alpha: integer)
+```
+
+Set the alpha (opacity) of this object, leaving the rest of its colour as it is.
+
+**Parameters**
+
+- `alpha` (`integer`): The opacity, from 0 (invisible) to 255.
+
+### getScale
+
+```lua
+getScale(): number
+```
+
+Get the scale of this object, or the thickness of a line.
+
+**Returns** `number`
+
+### setScale
+
+```lua
+setScale(scale: number)
+```
+
+Set the scale of this object, or the thickness of a line.
+
+**Parameters**
+
+- `scale` (`number`): The new scale, which has to be more than 0.
+
+Errors with "Scale must be > 0" if it is not.
+
+---
+
+<!-- reference/blocks.md -->
+
+# Furnaces, brewing stands and signs
+
+Plethora adds methods to some blocks of Minecraft. Put them next to a computer, or on a wired network, to use them as a
+peripheral. Those with an inventory also have [the methods of CC: Tweaked](https://tweaked.cc/generic_peripheral/inventory.html).
+
+## Furnace
+
+Also works for blast furnaces and smokers. Their types are `minecraft:furnace`, `minecraft:blast_furnace` and
+`minecraft:smoker`.
+
+Methods: [`getBurnTime`](reference/blocks.md#furnacegetburntime), [`getCookTime`](reference/blocks.md#furnacegetcooktime), [`getRemainingBurnTime`](reference/blocks.md#furnacegetremainingburntime)
+
+### Furnace.getRemainingBurnTime
+
+```lua
+getRemainingBurnTime(): integer
+```
+
+Get how many ticks the current fuel will keep burning.
+
+**Returns** `integer`
+
+A second is 20 ticks. Returns 0 if the furnace is not burning.
+
+```lua
+local furnace = peripheral.find("minecraft:furnace")
+if furnace.getRemainingBurnTime() == 0 then
+  print("Not burning")
+end
+```
+
+### Furnace.getBurnTime
+
+```lua
+getBurnTime(): integer
+```
+
+Get how many ticks the current fuel burns in total.
+
+**Returns** `integer`
+
+Coal burns for 1600 ticks, for instance. Together with `getRemainingBurnTime` this tells you how much of it is left.
+
+### Furnace.getCookTime
+
+```lua
+getCookTime(): integer
+```
+
+Get how many ticks the current item has been cooking for.
+
+**Returns** `integer`
+
+A furnace needs 200 ticks for most items. Blast furnaces and smokers are twice as fast.
+
+## BrewingStand
+
+Its type is `minecraft:brewing_stand`.
+
+Methods: [`getBrewTime`](reference/blocks.md#brewingstandgetbrewtime)
+
+### BrewingStand.getBrewTime
+
+```lua
+getBrewTime(): integer
+```
+
+Get how many ticks are left until the potions are done.
+
+**Returns** `integer`
+
+Brewing takes 400 ticks. Returns 0 if nothing is being brewed.
+
+## Sign
+
+All kinds of signs. Their type is `minecraft:sign`, or `minecraft:hanging_sign` for hanging signs.
+
+Methods: [`getSignText`](reference/blocks.md#signgetsigntext), [`setSignText`](reference/blocks.md#signsetsigntext)
+
+### Sign.getSignText
+
+```lua
+getSignText(): string[]
+```
+
+Get all lines of text: four on the front, and then four on the back.
+
+**Returns** `string[]`
+
+The list always has eight lines. Empty ones are an empty string.
+
+### Sign.setSignText
+
+```lua
+setSignText(lines...: string)
+```
+
+Set all lines of text: four on the front, and then four on the back.
+
+**Parameters**
+
+- `lines` (`string`, repeated): At most eight lines, of at most 384 characters each. Lines which are left out become empty.
+
+```lua
+local sign = peripheral.find("minecraft:sign")
+sign.setSignText("Shop", "", "Open from", "8 to 20")
+```
+
+---
+
+<!-- reference/metadata-entities.md -->
+
+# Entity metadata
+
+This is what [`sense`](items/sensor.md#sense), [`getMetaByID`](items/sensor.md#getmetabyid),
+[`getMetaByName`](items/sensor.md#getmetabyname) and [`getMetaOwner`](items/introspection.md#getmetaowner) return.
+
+A field is missing if it does not apply to an entity, so always check for `nil`. Angles are in degrees and speeds in
+blocks per tick.
+
+`heldItem`, `offhandItem` and the pieces of armour are objects. Call `getMetadata()` on them to get their
+[item details](reference/metadata-items.md).
+
+## ScannedEntity
+
+Every entity. This is also everything that `sense` returns: use `getMetaByID` to get the rest.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Its UUID, which is different for every entity. |
+| `key` | `string` | The ID of its type, such as `"minecraft:sheep"`. |
+| `name` | `string` | The name of its type, such as `"Sheep"`, or the name of a player. |
+| `displayName` | `string` | The name given with a name tag, or otherwise the same as `name`. |
+| `x` | `number` | How far to the east its eyes are, seen from the sensor. |
+| `y` | `number` | How far up its eyes are, seen from the sensor. |
+| `z` | `number` | How far to the south its eyes are, seen from the sensor. |
+| `yaw` | `number` | The horizontal direction it looks in, from -180 to 180. |
+| `pitch` | `number` | The vertical direction it looks in, from -90 (up) to 90 (down). |
+| `motionX` | `number` | Its speed according to the server. For players, this only includes movement caused by the server, such as knockback. |
+| `motionY` | `number` | See `motionX`. |
+| `motionZ` | `number` | See `motionX`. |
+| `deltaPosX` | `number` | How far it really moved in the last tick. Use this for players, as it includes walking. |
+| `deltaPosY` | `number` | See `deltaPosX`. |
+| `deltaPosZ` | `number` | See `deltaPosX`. |
+
+## EntityMeta
+
+All fields of [`ScannedEntity`](reference/metadata-entities.md#scannedentity), as well as:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `withinBlock.x` | `number` | Where in its block the entity's eyes are, from 0 to 1. |
+| `withinBlock.y` | `number` | See `withinBlock.x`. |
+| `withinBlock.z` | `number` | See `withinBlock.x`. |
+
+### Mobs and players
+| Field | Type | Description |
+| --- | --- | --- |
+| `health` | `number` | Its health. A heart is 2. |
+| `maxHealth` | `number` | Its health when it is not hurt. |
+| `absorption` | `number` | Its extra (yellow) hearts. |
+| `armor.helmet` | [`Item`](reference/metadata-items.md) | What it wears on its head. |
+| `armor.chestplate` | [`Item`](reference/metadata-items.md) | What it wears on its body. |
+| `armor.leggings` | [`Item`](reference/metadata-items.md) | What it wears on its legs. |
+| `armor.boots` | [`Item`](reference/metadata-items.md) | What it wears on its feet. |
+| `heldItem` | [`Item`](reference/metadata-items.md) | What it holds in its main hand. |
+| `offhandItem` | [`Item`](reference/metadata-items.md) | What it holds in its other hand. |
+| `trinkets` | `table` | Worn trinkets, by group, slot and number: `trinkets.head.face[1]` is a neural interface. |
+| `potionEffects` | `string[]` | The names of its effects, such as `"Speed"`. |
+| `isAirborne` | `boolean` | Whether it is off the ground. |
+| `isAlive` | `boolean` | Whether it is alive. |
+| `isBurning` | `boolean` | Whether it is on fire. |
+| `isChild` | `boolean` | Whether it is a baby. |
+| `isDead` | `boolean` | Whether it is dying. |
+| `isElytraFlying` | `boolean` | Whether it is flying with elytra. |
+| `isInWater` | `boolean` | Whether it is in water. |
+| `isOnLadder` | `boolean` | Whether it is on a ladder or something else it can climb. |
+| `isRiding` | `boolean` | Whether it is riding something. |
+| `isSleeping` | `boolean` | Whether it is asleep. |
+| `isSneaking` | `boolean` | Whether it is sneaking. |
+| `isSprinting` | `boolean` | Whether it is sprinting. |
+| `isWet` | `boolean` | Whether it is in water or in the rain. |
+
+### Players
+| Field | Type | Description |
+| --- | --- | --- |
+| `food.hunger` | `integer` | How much food they have, from 0 to 20. |
+| `food.saturation` | `number` | How long it takes before they lose food again. |
+| `food.hungry` | `boolean` | Whether they can eat. |
+| `heldItemSlot` | `integer` | The selected slot of the hotbar, from 0 to 8. Add 1 to use it with an inventory. |
+
+### Dropped items
+| Field | Type | Description |
+| --- | --- | --- |
+| `item` | [`ItemDetails`](reference/metadata-items.md#itemdetails) | The [details](reference/metadata-items.md) of the item. |
+
+### Sheep
+| Field | Type | Description |
+| --- | --- | --- |
+| `woolColour` | `string` | The colour of its wool, such as `"light_blue"`. Also available as `woolColor`. |
+| `woolColor` | `string` | See `woolColour`. |
+
+## Examples
+
+A player, from `getMetaOwner`:
+
+```lua
+{
+  absorption = 0,
+  armor = {
+    helmet = { getMetadata = function() ... end }, -- iron_helmet
+  },
+  deltaPosX = 0,
+  deltaPosY = 0,
+  deltaPosZ = 0,
+  displayName = "Steve",
+  food = { hunger = 20, hungry = false, saturation = 5 },
+  health = 20,
+  heldItem = { getMetadata = function() ... end }, -- wooden_pickaxe
+  heldItemSlot = 0,
+  id = "8667ba71-b85a-4004-af54-457a9734eed7",
+  isAirborne = false,
+  isAlive = true,
+  isBurning = false,
+  isChild = false,
+  isDead = false,
+  isElytraFlying = false,
+  isInWater = false,
+  isOnLadder = false,
+  isRiding = false,
+  isSleeping = false,
+  isSneaking = false,
+  isSprinting = false,
+  isWet = false,
+  key = "minecraft:player",
+  maxHealth = 20,
+  motionX = 0,
+  motionY = 0,
+  motionZ = 0,
+  name = "Steve",
+  pitch = 0,
+  potionEffects = { "Speed" },
+  trinkets = {
+    head = {
+      face = {
+        { getMetadata = function() ... end }, -- plethora:neural_interface
+      },
+    },
+  },
+  withinBlock = { x = 0.5, y = 0.62, z = 0.5 },
+  x = 0,
+  y = 0,
+  yaw = 0,
+  z = 0,
+}
+```
+
+A sheep, from `getMetaByID`:
+
+```lua
+{
+  absorption = 0,
+  armor = {},
+  deltaPosX = 0,
+  deltaPosY = 0,
+  deltaPosZ = 0,
+  displayName = "Dolly",
+  health = 8,
+  id = "8667ba71-b85a-4004-af54-457a9734eed7",
+  isAirborne = false,
+  isAlive = true,
+  isBurning = false,
+  isChild = false,
+  isDead = false,
+  isElytraFlying = false,
+  isInWater = false,
+  isOnLadder = false,
+  isRiding = false,
+  isSleeping = false,
+  isSneaking = false,
+  isSprinting = false,
+  isWet = false,
+  key = "minecraft:sheep",
+  maxHealth = 8,
+  motionX = 0,
+  motionY = 0,
+  motionZ = 0,
+  name = "Sheep",
+  pitch = 0,
+  potionEffects = {},
+  trinkets = {},
+  withinBlock = { x = 0.5, y = 0.24, z = 0.5 },
+  woolColor = "light_blue",
+  woolColour = "light_blue",
+  x = 2,
+  y = -0.38,
+  yaw = 90,
+  z = 2,
+}
+```
+
+The same sheep, from `sense`:
+
+```lua
+{
+  deltaPosX = 0,
+  deltaPosY = 0,
+  deltaPosZ = 0,
+  displayName = "Dolly",
+  id = "8667ba71-b85a-4004-af54-457a9734eed7",
+  key = "minecraft:sheep",
+  motionX = 0,
+  motionY = 0,
+  motionZ = 0,
+  name = "Sheep",
+  pitch = 0,
+  x = 2,
+  y = -0.38,
+  yaw = 90,
+  z = 2,
+}
+```
+
+---
+
+<!-- reference/metadata-blocks.md -->
+
+# Block metadata
+
+This is what [`scan`](items/scanner.md#scan) and [`getBlockMeta`](items/scanner.md#getblockmeta) return.
+
+## ScannedBlock
+
+What `scan` returns for each block.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `x` | `integer` | How many blocks to the east, seen from the scanner. |
+| `y` | `integer` | How many blocks up, seen from the scanner. |
+| `z` | `integer` | How many blocks to the south, seen from the scanner. |
+| `name` | `string` | Its ID, such as `"minecraft:furnace"`. |
+| `state` | `table` | Its properties, such as `{ facing = "north", lit = false }`. These are the same as in the F3 screen. |
+
+## BlockMeta
+
+What `getBlockMeta` returns.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Its ID, such as `"minecraft:furnace"`. |
+| `displayName` | `string` | Its name, such as `"Furnace"`. |
+| `translationKey` | `string` | The key of its name, such as `"block.minecraft.furnace"`. |
+| `state` | `table` | Its properties, such as `{ facing = "north", lit = false }`. These are the same as in the F3 screen. |
+| `hardness` | `number` | How hard it is to break. -1 for blocks which can not be broken, such as bedrock. |
+| `colour` | `integer` | Its colour on a map, as `0xRRGGBB`. Also available as `color`. |
+| `color` | `integer` | See `colour`. |
+
+### Signs
+| Field | Type | Description |
+| --- | --- | --- |
+| `lines` | `string[]` | All lines of text: four on the front, and then four on the back. |
+
+### Beehives and bee nests
+| Field | Type | Description |
+| --- | --- | --- |
+| `beeCount` | `integer` | How many bees are inside. |
+| `honeyLevel` | `integer` | How much honey there is, from 0 to 5. |
+
+## Examples
+
+A furnace, from `getBlockMeta`:
+
+```lua
+{
+  color = 7368816,
+  colour = 7368816,
+  displayName = "Furnace",
+  hardness = 3.5,
+  name = "minecraft:furnace",
+  state = { facing = "north", lit = false },
+  translationKey = "block.minecraft.furnace",
+}
+```
+
+A sign, from `getBlockMeta`:
+
+```lua
+{
+  color = 9402184,
+  colour = 9402184,
+  displayName = "Oak Sign",
+  hardness = 1,
+  lines = { "Shop", "", "Open from", "8 to 20", "", "", "", "" },
+  name = "minecraft:oak_sign",
+  state = { rotation = 8, waterlogged = false },
+  translationKey = "block.minecraft.oak_sign",
+}
+```
+
+The same furnace, from `scan`:
+
+```lua
+{
+  name = "minecraft:furnace",
+  state = { facing = "north", lit = false },
+  x = 1,
+  y = -1,
+  z = 3,
+}
+```
+
+---
+
+<!-- reference/metadata-items.md -->
+
+# Item details
+
+This is what [`getItemDetail`](items/introspection.md#inventorygetitemdetail) returns. The same goes for that of any
+other inventory, such as a chest, and for `turtle.getItemDetail(slot, true)`: Plethora adds its fields to those of
+CC: Tweaked.
+
+A field is missing if it does not apply to an item, so always check for `nil`.
+
+## ItemDetails
+
+These come from CC: Tweaked itself, which also has [some others](https://tweaked.cc/generic_peripheral/inventory.html):
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Its ID, such as `"minecraft:diamond_sword"`. |
+| `displayName` | `string` | Its name, including one given with an anvil. |
+| `count` | `integer` | How many there are. |
+| `maxCount` | `integer` | How many fit in a stack. |
+| `damage` | `integer` | How much a tool has been used. Only for things which can break. |
+| `maxDamage` | `integer` | How much a tool can be used before it breaks. |
+| `durability` | `number` | How much is left of a tool, from 0 to 1. |
+| `enchantments` | `table` | A list of enchantments, each with a `name`, `level` and `displayName`. |
+
+These are added by Plethora:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `rawName` | `string` | The key of its name, such as `"item.minecraft.diamond_sword"`. |
+
+### Tools and armour
+| Field | Type | Description |
+| --- | --- | --- |
+| `material` | `string` | What it is made of, such as `"diamond"`. |
+| `armor.armorType` | `string` | Where it is worn: `"head"`, `"chest"`, `"legs"` or `"feet"`. |
+| `armor.colour` | `integer` | The colour of leather armour, as `0xRRGGBB`. Also available as `armor.color`. |
+| `armor.color` | `integer` | See `armor.colour`. |
+
+### Food
+| Field | Type | Description |
+| --- | --- | --- |
+| `hunger` | `integer` | How much food it restores. |
+| `saturation` | `number` | How filling it is: 0.6 for bread, and 1.2 for a golden carrot. |
+
+### Potions
+| Field | Type | Description |
+| --- | --- | --- |
+| `potion` | `string` | The ID of the potion, such as `"minecraft:swiftness"`. |
+| `potionType` | `string` | `"normal"`, `"splash"` or `"lingering"`. |
+| `splash` | `boolean` | Whether it is a splash potion. |
+| `effects` | `table` | A list of effects, each with a `name`, `amplifier`, `duration` in seconds, `color`, and whether it is `instant`. |
+
+### Books
+| Field | Type | Description |
+| --- | --- | --- |
+| `pages` | `string[]` | The text on each page. |
+| `author` | `string` | Who signed it. |
+| `generation` | `integer` | 0 for an original, 1 for a copy and 2 for a copy of a copy. |
+| `opened` | `boolean` | Whether it has been opened since it was made. |
+
+### Banners
+| Field | Type | Description |
+| --- | --- | --- |
+| `banner` | `table` | A list of at most six patterns, each with an `id` and a `colour`. |
+
+### Computers
+| Field | Type | Description |
+| --- | --- | --- |
+| `computer.id` | `integer` | The ID of the computer, turtle, pocket computer or neural interface. |
+| `computer.label` | `string` | Its label. |
+| `computer.family` | `string` | `"normal"`, `"advanced"` or `"command"`. |
+| `turtle.fuel` | `integer` | How much fuel a turtle has. |
+| `turtle.colour` | `integer` | The colour of a turtle, as `0xRRGGBB`. Also available as `turtle.color`. |
+| `turtle.color` | `integer` | See `turtle.colour`. |
+| `turtle.left` | `table` | The upgrade on the left of a turtle, with an `id`, `adjective` and `type`. |
+| `turtle.right` | `table` | The upgrade on the right of a turtle. |
+| `pocket.colour` | `integer` | The colour of a pocket computer, as `0xRRGGBB`. Also available as `pocket.color`. |
+| `pocket.color` | `integer` | See `pocket.colour`. |
+| `pocket.back` | `table` | The upgrade on the back of a pocket computer, with an `id` and `adjective`. |
+| `pocket.top` | `table` | The upgrade on the top of a pocket computer. |
+
+### Disks and printouts
+| Field | Type | Description |
+| --- | --- | --- |
+| `media.label` | `string` | The label of a disk, or the title of a song. |
+| `media.recordTitle` | `string` | The title of the song on a music disc. |
+| `media.recordName` | `string` | The ID of the song on a music disc. |
+| `printout.title` | `string` | The title of printed pages. |
+| `printout.type` | `string` | `"page"`, `"pages"` or `"book"`. |
+| `printout.pages` | `integer` | How many pages there are. |
+| `printout.lines` | `string[]` | Every line of text. |
+
+### Modules
+| Field | Type | Description |
+| --- | --- | --- |
+| `bound.id` | `string` | The UUID of the player an introspection module is bound to. |
+| `bound.name` | `string` | The name of that player. |
+
+## Examples
+
+A sword with an enchantment:
+
+```lua
+{
+  count = 1,
+  damage = 10,
+  displayName = "Slicer",
+  durability = 1,
+  enchantments = {
+    { displayName = "Sharpness III", level = 3, name = "minecraft:sharpness" },
+  },
+  material = "diamond",
+  maxCount = 1,
+  maxDamage = 1561,
+  name = "minecraft:diamond_sword",
+  rawName = "item.minecraft.diamond_sword",
+}
+```
+
+A potion:
+
+```lua
+{
+  count = 1,
+  displayName = "Splash Potion of Healing",
+  effects = {
+    {
+      amplifier = 0,
+      color = 16262179,
+      duration = 0,
+      instant = true,
+      name = "Instant Health",
+    },
+  },
+  maxCount = 1,
+  name = "minecraft:splash_potion",
+  potion = "minecraft:healing",
+  potionEffects = { { displayName = "Instant Health", name = "minecraft:instant_health" } },
+  potionType = "splash",
+  rawName = "item.minecraft.splash_potion.effect.healing",
+  splash = true,
+}
+```

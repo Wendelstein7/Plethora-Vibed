@@ -1,40 +1,36 @@
----
-title: Manipulator Mk II
-description: Lets computers use five modules at once.
----
+<!-- Generated from the code and src/docs/manipulator-mark-2.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Manipulator Mk II
 
 # Manipulator Mk II
 
-![Manipulator Mk II](../public/images/items/manipulator_mark_2.png)
+<img src="../images/items/manipulator_mark_2.png" alt="Manipulator Mk II" width="96">
 
 The Mk II is a [manipulator](../items/manipulator-mark-1.md) with five slots. Its modules work together, so one program can
 find something with a sensor and shoot it with a laser.
 
 ## Features
 
-| | |
+| Name of the item | Stacks up to |
 | --- | --- |
-| Name of the item | `plethora:manipulator_mark_2` |
-| Stacks up to | 64 |
+| `plethora:manipulator_mark_2` | 64 |
 
 - **Right-click** one of the five slots with a module to insert it, and with an empty hand to take it out again.
 - All modules are part of the same peripheral.
 - Several modules of the same kind have no use. With two scanners, the last one decides the range.
 - In all other ways it is the same as the [Mk I](../items/manipulator-mark-1.md#features).
 
-![A manipulator with five modules next to a computer](../public/images/pages/manipulator-mark-2.png)
+![A manipulator with five modules next to a computer](../images/pages/manipulator-mark-2.png)
 
 ## Crafting
 
-![Recipe: Gold Ingot, Redstone Dust, Manipulator Mk I, Iron Ingot](../public/images/recipes/manipulator_mark_2.png)
+![Recipe: Gold Ingot, Redstone Dust, Manipulator Mk I, Iron Ingot](../images/recipes/manipulator_mark_2.png)
 
-| | | |
-| :---: | :---: | :---: |
-| Gold Ingot | Gold Ingot | Gold Ingot |
-| Redstone Dust | Manipulator Mk I | Redstone Dust |
-| Iron Ingot | Iron Ingot | Iron Ingot |
+The rows of the crafting grid, from top to bottom:
+
+1. Gold Ingot, Gold Ingot, Gold Ingot
+2. Redstone Dust, Manipulator Mk I, Redstone Dust
+3. Iron Ingot, Iron Ingot, Iron Ingot
 
 ## Where it fits
 
@@ -70,11 +66,11 @@ for _, ore in ipairs(manipulator.scan()) do
 end
 ```
 
-[Download this program](../examples/ore_blaster.lua)
+[Open this program as a file](../examples/ore_blaster.lua)
 
-![The manipulator shoots at ores in a wall of stone](../public/images/pages/laser.png)
+![The manipulator shoots at ores in a wall of stone](../images/pages/laser.png)
 
-Also have a look at the [laser turret](../guide/examples.md#laser-turret).
+Also have a look at the [laser turret](../examples/README.md#laser-turret).
 
 ## Lua methods
 
@@ -93,3 +89,7 @@ well.
 
 An introspection module has to be [bound to a player](../items/introspection.md#features) first. `getMetaOwner` is only
 available with an introspection module **and** an entity sensor.
+
+---
+
+[← Manipulator Mk I](manipulator-mark-1.md) | [Index](../README.md) | [Redstone integrator →](redstone-integrator.md)

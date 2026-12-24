@@ -1,47 +1,42 @@
----
-title: Block scanner
-description: Find and inspect the blocks around you.
----
+<!-- Generated from the code and src/docs/scanner.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Block scanner
 
 # Block scanner
 
-![Block scanner](../public/images/items/module_scanner.png)
+<img src="../images/items/module_scanner.png" alt="Block scanner" width="96">
 
 The block scanner looks at the blocks around you. See [the guide](../guide/scanner-and-sensor.md) for how positions work.
 
 ## Features
 
-| | |
-| --- | --- |
-| Name of the item | `plethora:module_scanner` |
-| Name of the module | `plethora:scanner` |
-| Stacks up to | 16 |
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_scanner` | `plethora:scanner` | 16 |
 
 - It reaches 8 blocks in every direction. [Upgrading](../guide/scanner-and-sensor.md#upgrades) it increases this to at most 16.
 - **Hold it in either hand** to see nearby ores through walls, without any computer. Each ore has its own colour, which
   you can change in the settings of Plethora with Mod Menu.
 
-![Coloured lights show ores through the ground, while holding a scanner](../public/images/pages/scanner.png)
+![Coloured lights show ores through the ground, while holding a scanner](../images/pages/scanner.png)
 
 ## Crafting
 
-![Recipe: Eye of Ender, Dirt, Iron Ingot, Observer](../public/images/recipes/module_scanner.png)
+![Recipe: Eye of Ender, Dirt, Iron Ingot, Observer](../images/recipes/module_scanner.png)
 
-| | | |
-| :---: | :---: | :---: |
-| Eye of Ender | Dirt | Eye of Ender |
-| Iron Ingot | Observer | Iron Ingot |
-| Iron Ingot | Iron Ingot | Iron Ingot |
+The rows of the crafting grid, from top to bottom:
 
-Anywhere in the grid:
+1. Eye of Ender, Dirt, Eye of Ender
+2. Iron Ingot, Observer, Iron Ingot
+3. Iron Ingot, Iron Ingot, Iron Ingot
+
+![Recipe: Block scanner, Nether Star, Netherite Ingot](../images/recipes/scanner_module_upgrade.png)
+
+Anywhere in the crafting grid:
 
 - Block scanner
 - Nether Star
 - Netherite Ingot
-
-![Recipe: Block scanner, Nether Star, Netherite Ingot](../public/images/recipes/scanner_module_upgrade.png)
 
 The second recipe increases the level of the scanner by one, until it reaches 16 blocks.
 
@@ -84,7 +79,7 @@ else
 end
 ```
 
-[Download this program](../examples/nearest_ore.lua)
+[Open this program as a file](../examples/nearest_ore.lua)
 
 It prints something like this:
 
@@ -95,7 +90,7 @@ Found minecraft:deepslate_diamond_ore
 2 south
 ```
 
-More programs with a scanner: [ore finder](../guide/examples.md#ore-finder), [ripe crops](../items/manipulator-mark-1.md#example)
+More programs with a scanner: [ore finder](../examples/README.md#ore-finder), [ripe crops](../items/manipulator-mark-1.md#example)
 and [ore blaster](../items/manipulator-mark-2.md#example).
 
 ## Lua methods
@@ -144,3 +139,7 @@ Get metadata about a single block nearby.
 Gives more information than `scan`, such as the text on a sign. See [block metadata](../reference/metadata-blocks.md).
 
 Errors with "X coordinate out of bounds" (or Y or Z) if it is too far away.
+
+---
+
+[← Using AI and editors](../guide/ai.md) | [Index](../README.md) | [Entity sensor →](sensor.md)

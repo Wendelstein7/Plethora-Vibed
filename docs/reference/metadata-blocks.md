@@ -1,9 +1,6 @@
----
-title: Block metadata
-description: Everything you can find out about blocks.
----
+<!-- Generated from the code and src/docs/metadata-blocks.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Reference](README.md) › Block metadata
 
 # Block metadata
 
@@ -88,3 +85,7 @@ The same furnace, from `scan`:
   z = 3,
 }
 ```
+
+---
+
+[← Entity metadata](metadata-entities.md) | [Index](../README.md) | [Item details →](metadata-items.md)

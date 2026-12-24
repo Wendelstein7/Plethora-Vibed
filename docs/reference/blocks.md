@@ -1,9 +1,6 @@
----
-title: Furnaces, brewing stands and signs
-description: Extra methods for some of Minecraft's blocks.
----
+<!-- Generated from the code and src/docs/blocks.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Reference](README.md) › Furnaces, brewing stands and signs
 
 # Furnaces, brewing stands and signs
 
@@ -112,3 +109,7 @@ Set all lines of text: four on the front, and then four on the back.
 local sign = peripheral.find("minecraft:sign")
 sign.setSignText("Shop", "", "Open from", "8 to 20")
 ```
+
+---
+
+[← 3D canvas](canvas-3d.md) | [Index](../README.md) | [Entity metadata →](metadata-entities.md)

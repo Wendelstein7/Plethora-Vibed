@@ -1,9 +1,6 @@
----
-title: 3D canvas
-description: All objects you can draw in the world.
----
+<!-- Generated from the code and src/docs/canvas-3d.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Reference](README.md) › 3D canvas
 
 # 3D canvas
 
@@ -376,3 +373,7 @@ Set the scale of this object, or the thickness of a line.
 - `scale` (`number`): The new scale, which has to be more than 0.
 
 Errors with "Scale must be > 0" if it is not.
+
+---
+
+[← 2D canvas](canvas-2d.md) | [Index](../README.md) | [Furnaces, brewing stands and signs →](blocks.md)

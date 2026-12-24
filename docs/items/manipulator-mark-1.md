@@ -1,39 +1,35 @@
----
-title: Manipulator Mk I
-description: Lets computers use one module.
----
+<!-- Generated from the code and src/docs/manipulator-mark-1.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Manipulator Mk I
 
 # Manipulator Mk I
 
-![Manipulator Mk I](../public/images/items/manipulator_mark_1.png)
+<img src="../images/items/manipulator_mark_1.png" alt="Manipulator Mk I" width="96">
 
 A manipulator is a block which makes modules available to computers. The Mk I holds a single module.
 
 ## Features
 
-| | |
+| Name of the item | Stacks up to |
 | --- | --- |
-| Name of the item | `plethora:manipulator_mark_1` |
-| Stacks up to | 64 |
+| `plethora:manipulator_mark_1` | 64 |
 
 - **Right-click** the middle with a module to insert it, and with an empty hand to take it out again.
 - It can be placed in any direction, on floors as well as walls and ceilings.
 - It keeps its module when the chunk unloads, and drops it when you break the block. You need a pickaxe to do so.
 - Has its own [energy](../guide/energy.md), which it does not share with players or other manipulators.
 
-![A manipulator with a scanner next to a computer](../public/images/pages/manipulator-mark-1.png)
+![A manipulator with a scanner next to a computer](../images/pages/manipulator-mark-1.png)
 
 ## Crafting
 
-![Recipe: Any glass, Gold Ingot, Redstone Dust, Networking Cable, Iron Ingot](../public/images/recipes/manipulator_mark_1.png)
+![Recipe: Any glass, Gold Ingot, Redstone Dust, Networking Cable, Iron Ingot](../images/recipes/manipulator_mark_1.png)
 
-| | | |
-| :---: | :---: | :---: |
-| Any glass | Gold Ingot | Any glass |
-| Redstone Dust | Networking Cable | Redstone Dust |
-| Iron Ingot | Iron Ingot | Iron Ingot |
+The rows of the crafting grid, from top to bottom:
+
+1. Any glass, Gold Ingot, Any glass
+2. Redstone Dust, Networking Cable, Redstone Dust
+3. Iron Ingot, Iron Ingot, Iron Ingot
 
 ## Where it fits
 
@@ -71,7 +67,7 @@ while true do
 end
 ```
 
-[Download this program](../examples/crop_watch.lua)
+[Open this program as a file](../examples/crop_watch.lua)
 
 ## Lua methods
 
@@ -89,3 +85,7 @@ Use these with `peripheral.find("manipulator")`. The [methods of all modules](..
 well.
 
 An introspection module has to be [bound to a player](../items/introspection.md#features) first.
+
+---
+
+[← Neural connector](neural-connector.md) | [Index](../README.md) | [Manipulator Mk II →](manipulator-mark-2.md)

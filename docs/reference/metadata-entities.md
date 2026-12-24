@@ -1,9 +1,6 @@
----
-title: Entity metadata
-description: Everything you can find out about players, mobs and items.
----
+<!-- Generated from the code and src/docs/metadata-entities.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Reference](README.md) › Entity metadata
 
 # Entity metadata
 
@@ -215,3 +212,7 @@ The same sheep, from `sense`:
   z = 2,
 }
 ```
+
+---
+
+[← Furnaces, brewing stands and signs](blocks.md) | [Index](../README.md) | [Block metadata →](metadata-blocks.md)

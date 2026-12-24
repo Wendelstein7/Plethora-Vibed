@@ -1,23 +1,18 @@
----
-title: Frickin' laser beam
-description: Fire lasers at entities and blocks.
----
+<!-- Generated from the code and src/docs/laser.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Frickin' laser beam
 
 # Frickin' laser beam
 
-![Frickin' laser beam](../public/images/items/module_laser.png)
+<img src="../images/items/module_laser.png" alt="Frickin' laser beam" width="96">
 
 The frickin' laser beam fires lasers, which hurt entities and break blocks.
 
 ## Features
 
-| | |
-| --- | --- |
-| Name of the item | `plethora:module_laser` |
-| Name of the module | `plethora:laser` |
-| Stacks up to | 16 |
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_laser` | `plethora:laser` | 16 |
 
 - **Hold right-click** to charge it, and let go to fire. After one and a half seconds it is at its strongest, and exactly
   on target. This needs no computer and no energy.
@@ -25,17 +20,17 @@ The frickin' laser beam fires lasers, which hurt entities and break blocks.
 - A laser lights TNT, and also nether portals if you hit the obsidian.
 - Blazes, magma cubes and zombified piglins like lasers: these heal them and make them stronger.
 
-![A manipulator fires a laser at an ore](../public/images/pages/laser.png)
+![A manipulator fires a laser at an ore](../images/pages/laser.png)
 
 ## Crafting
 
-![Recipe: Iron Ingot, Any glass, Diamond, Book, weapon or tool with Flame or Fire Aspect](../public/images/recipes/module_laser.png)
+![Recipe: Iron Ingot, Any glass, Diamond, Book, weapon or tool with Flame or Fire Aspect](../images/recipes/module_laser.png)
 
-| | | |
-| :---: | :---: | :---: |
-| Iron Ingot | Iron Ingot | Iron Ingot |
-| Any glass | Diamond | Book, weapon or tool with Flame or Fire Aspect |
-| | | Iron Ingot |
+The rows of the crafting grid, from top to bottom:
+
+1. Iron Ingot, Iron Ingot, Iron Ingot
+2. Any glass, Diamond, Book, weapon or tool with Flame or Fire Aspect
+3. *empty*, *empty*, Iron Ingot
 
 The book can also be any weapon or tool with Flame or Fire Aspect.
 
@@ -77,9 +72,9 @@ end
 print("Dug " .. dug .. " blocks")
 ```
 
-[Download this program](../examples/laser_drill.lua)
+[Open this program as a file](../examples/laser_drill.lua)
 
-More programs with a laser: [laser turret](../guide/examples.md#laser-turret) and
+More programs with a laser: [laser turret](../examples/README.md#laser-turret) and
 [ore blaster](../items/manipulator-mark-2.md#example).
 
 ## Lua methods
@@ -125,3 +120,7 @@ end
 ```
 
 Errors with "Potency out of range" if the potency is too low or high.
+
+---
+
+[← Introspection module](introspection.md) | [Index](../README.md) | [Kinetic augment →](kinetic.md)

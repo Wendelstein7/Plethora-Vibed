@@ -25,26 +25,27 @@ class ItemPages(recipes: List<RecipeDoc>, private val uses: Map<Pair<Place, Modu
   }
 
   private fun StringBuilder.details(item: Item) {
-    appendLine("| | |\n| --- | --- |")
-    appendLine("| Name of the item | `${BuiltInRegistries.ITEM.getKey(item)}` |")
-    if (item is ModuleItem) appendLine("| Name of the module | `${item.module}` |")
-    appendLine("| Stacks up to | ${ItemStack(item).maxStackSize} |\n")
+    val details = listOfNotNull(
+      "Name of the item" to "`${BuiltInRegistries.ITEM.getKey(item)}`",
+      (item as? ModuleItem)?.let { "Name of the module" to "`${it.module}`" },
+      "Stacks up to" to "${ItemStack(item).maxStackSize}",
+    )
+    appendLine("| ${details.joinToString(" | ") { it.first }} |")
+    appendLine("| ${details.joinToString(" | ") { "---" }} |")
+    appendLine("| ${details.joinToString(" | ") { it.second }} |\n")
   }
 
   private fun StringBuilder.recipe(recipe: RecipeDoc) {
     val used = recipe.slots.filter { it.name.isNotEmpty() }
-    if (!recipe.shaped) {
-      appendLine("Anywhere in the grid:\n")
-      used.forEach { appendLine("- ${it.name}") }
-      appendLine()
-    }
-
-    appendLine("![Recipe: ${used.map { it.name }.distinct().joinToString(", ")}](../public/${recipe.picture})\n")
+    appendLine("![Recipe: ${used.map { it.name }.distinct().joinToString(", ")}](../${recipe.picture})\n")
     if (recipe.shaped) {
-      appendLine("| | | |\n| :---: | :---: | :---: |")
-      recipe.slots.chunked(3).forEach { row -> appendLine("| ${row.joinToString(" | ") { it.name }} |".replace("  ", " ")) }
-      appendLine()
+      appendLine("The rows of the crafting grid, from top to bottom:\n")
+      recipe.slots.chunked(3).forEachIndexed { i, row -> appendLine("${i + 1}. ${row.joinToString(", ") { it.name.ifEmpty { "*empty*" } }}") }
+    } else {
+      appendLine("Anywhere in the crafting grid:\n")
+      used.forEach { appendLine("- ${it.name}") }
     }
+    appendLine()
   }
 
   private fun StringBuilder.places(module: ModuleItem) {
@@ -80,5 +81,9 @@ class ItemPages(recipes: List<RecipeDoc>, private val uses: Map<Pair<Place, Modu
     private val GENERAL = setOf("listModules", "hasModule", "filterModules", "getDocs")
 
     fun picture(item: Item) = "images/items/${BuiltInRegistries.ITEM.getKey(item).path}.png"
+
+    /** A small picture of an item, with [images] the way to our pictures. GitHub has no other way to give it a size. */
+    fun icon(item: Item, title: String, images: String, size: Int) =
+      "<img src=\"${images.removeSuffix("/")}/${picture(item).removePrefix("images/")}\" alt=\"$title\" width=\"$size\">"
   }
 }

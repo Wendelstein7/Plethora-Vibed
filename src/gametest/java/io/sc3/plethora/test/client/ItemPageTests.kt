@@ -106,43 +106,34 @@ class ItemPageTests : FabricClientGameTest {
 
     private fun guiScale(scale: Int) = onClient { it.window.setGuiScale(scale) }
 
-    /** Only shows a single item. */
-    private class ItemScreen(val stack: ItemStack, val background: Int) : Screen(Component.empty()) {
+    /** Only shows a single item, in a slot. This makes sure that dark items are visible on every background. */
+    private class ItemScreen(val stack: ItemStack) : Screen(Component.empty()) {
       override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {}
 
       override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        graphics.fill(0, 0, width, height, background)
-        graphics.item(stack, 0, 0)
+        graphics.fill(0, 0, 18, 18, SLOT)
+        graphics.fill(0, 0, 17, 1, 0xFF373737.toInt())
+        graphics.fill(0, 0, 1, 17, 0xFF373737.toInt())
+        graphics.fill(1, 17, 18, 18, 0xFFFFFFFF.toInt())
+        graphics.fill(17, 1, 18, 18, 0xFFFFFFFF.toInt())
+        graphics.item(stack, 1, 1)
       }
     }
 
-    /** Take a picture of each item on black and on white, which tells us how transparent each pixel is. */
     private fun icons() {
       val scale = 8
-      val size = 16 * scale
+      val size = 18 * scale
       guiScale(scale)
       for (item in BuiltInRegistries.ITEM.filter { BuiltInRegistries.ITEM.getKey(it).namespace == "plethora" }) {
-        fun onColour(colour: Int): NativeImage {
-          context.setScreen { ItemScreen(ItemStack(item), colour) }
-          context.waitTicks(2)
-          return capture(ItemPages.picture(item).removeSuffix(".png"))
+        context.setScreen { ItemScreen(ItemStack(item)) }
+        context.waitTicks(2)
+        val name = ItemPages.picture(item).removePrefix("images/").removeSuffix(".png")
+        picture(name, 0, 0, size, size)
+        capture(name).use { image ->
+          val inside = scale until size - scale
+          val visible = inside.sumOf { x -> inside.count { y -> image.getPixel(x, y) != SLOT } }
+          check(visible > size * size / 10) { "$item is not visible: only $visible pixels" }
         }
-
-        var visible = 0
-        onColour(0xFF000000.toInt()).use { black -> onColour(0xFFFFFFFF.toInt()).use { white ->
-          NativeImage(size, size, false).use { result ->
-            for (x in 0 until size) for (y in 0 until size) {
-              val dark = black.getPixel(x, y); val light = white.getPixel(x, y)
-              fun channel(pixel: Int, shift: Int) = pixel shr shift and 0xFF
-              val alpha = (255 - (channel(light, 8) - channel(dark, 8))).coerceIn(0, 255)
-              if (alpha > 0) visible++
-              fun colour(shift: Int) = if (alpha == 0) 0 else (channel(dark, shift) * 255 / alpha).coerceAtMost(255) shl shift
-              result.setPixel(x, y, (alpha shl 24) or colour(16) or colour(8) or colour(0))
-            }
-            save(ItemPages.picture(item).removePrefix("images/").removeSuffix(".png"), result)
-          }
-        } }
-        check(visible > size * size / 10) { "$item is not visible: only $visible pixels" }
       }
       context.setScreen { null }
     }
@@ -464,6 +455,9 @@ class ItemPageTests : FabricClientGameTest {
   }
 
   companion object {
+    /** The colour of a slot, as in all inventories. */
+    private const val SLOT = 0xFF8B8B8B.toInt()
+
     private fun field(name: String) = AbstractContainerScreen::class.java.getDeclaredField(name).apply { isAccessible = true }
     private val LEFT = field("leftPos")
     private val TOP = field("topPos")

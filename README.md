@@ -44,17 +44,15 @@ Building requires JDK 25.
 - `./gradlew runDatagen`: regenerate the files in `src/generated`.
 
 ## Documentation
-The documentation is in [`docs`](docs/README.md), and always matches this version of the mod:
+**[Read the documentation](docs/README.md)**. It is part of this repository, so it always matches this version of the mod:
 
 - [Getting started](docs/guide/getting-started.md) and other guides
-- [Every item and block](docs/items), with recipes, methods and a program to try
-- [Methods of the 2D canvas](docs/reference/canvas-2d.md) and [metadata](docs/reference/metadata-entities.md)
-- [Example programs](docs/examples)
-- [Type definitions](docs/public/plethora.lua) for the Lua language server
+- [Every item and block](docs/items/README.md), with recipes, methods and a program to try
+- [All other methods and metadata](docs/reference/README.md)
+- [Example programs](docs/examples/README.md)
+- [Files for AI assistants and editors](docs/guide/ai.md)
 
-It can also be viewed as a website, which includes files for AI tools. See [its README](docs/README.md) for how to do so.
-
-After changing a method, run `./gradlew generateDocs` to update the documentation.
+After changing a method, run `./gradlew generateDocs` to update it. See [how the documentation is made](src/docs/README.md).
 
 ## Images
 ![](https://squiddev-cc.github.io/plethora/images/squids-laser.png)

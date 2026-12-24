@@ -1,40 +1,35 @@
----
-title: Keyboard
-description: Type while you walk around, or from a distance.
----
+<!-- Generated from the code and src/docs/keyboard.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Keyboard
 
 # Keyboard
 
-![Keyboard](../public/images/items/module_keyboard.png)
+<img src="../images/items/module_keyboard.png" alt="Keyboard" width="96">
 
 The keyboard sends what you type to a computer: your neural interface while you walk around, or any other computer from
 a distance.
 
 ## Features
 
-| | |
-| --- | --- |
-| Name of the item | `plethora:module_keyboard` |
-| Name of the module | `plethora:keyboard` |
-| Stacks up to | 16 |
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `plethora:module_keyboard` | `plethora:keyboard` | 16 |
 
 - **Right-click a computer** up to 32 blocks away to type on it. Press Escape to stop. Sneak while doing so if the computer
   is close, as you would otherwise open its screen.
 - **In a neural interface**, your programs get everything you type while no screen is open.
 
-![A stopwatch on the screen, which is controlled with the keyboard](../public/images/pages/keyboard.png)
+![A stopwatch on the screen, which is controlled with the keyboard](../images/pages/keyboard.png)
 
 ## Crafting
 
-![Recipe: Networking Cable, Stone, Iron Ingot](../public/images/recipes/module_keyboard.png)
+![Recipe: Networking Cable, Stone, Iron Ingot](../images/recipes/module_keyboard.png)
 
-| | | |
-| :---: | :---: | :---: |
-| | | Networking Cable |
-| Stone | Stone | Iron Ingot |
-| Stone | Stone | Stone |
+The rows of the crafting grid, from top to bottom:
+
+1. *empty*, *empty*, Networking Cable
+2. Stone, Stone, Iron Ingot
+3. Stone, Stone, Stone
 
 ## Where it fits
 
@@ -81,9 +76,9 @@ end, function()
 end)
 ```
 
-[Download this program](../examples/stopwatch.lua)
+[Open this program as a file](../examples/stopwatch.lua)
 
-Another program with a keyboard is the [jetpack](../guide/examples.md#jetpack).
+Another program with a keyboard is the [jetpack](../examples/README.md#jetpack).
 
 ## Lua methods
 
@@ -109,3 +104,7 @@ end
 
 - Your keys also keep doing what they normally do in Minecraft, so choose keys that you don't use for anything else.
 - A key which you release while a screen is open does not give a `key_up` event.
+
+---
+
+[← Overlay glasses](glasses.md) | [Index](../README.md) | [Neural interface →](neural-interface.md)

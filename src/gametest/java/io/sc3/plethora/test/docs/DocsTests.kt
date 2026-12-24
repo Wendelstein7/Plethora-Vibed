@@ -11,6 +11,8 @@ import io.sc3.plethora.test.script
 import io.sc3.plethora.test.succeedAfter
 import io.sc3.plethora.test.wear
 import net.fabricmc.fabric.api.gametest.v1.GameTest
+import net.fabricmc.loader.api.FabricLoader
+import net.minecraft.SharedConstants
 import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.network.chat.Component
@@ -30,12 +32,14 @@ import kotlin.io.path.writeText
 import kotlin.math.roundToLong
 
 /**
- * Generates the reference in the `docs` folder, and checks that it is up to date.
+ * Generates a part of the `docs` folder, and checks that it is up to date.
  *
  * Run `./gradlew generateDocs` to update it.
  */
 class DocsTests {
-  private val docs: Path? = System.getProperty("plethora.docs")?.let(Path::of)
+  private val project: Path? = System.getProperty("plethora.docs")?.let(Path::of)
+  private val docs = project?.resolve("docs")
+  private val sources = project?.resolve("src/docs")
   private val update = System.getProperty("plethora.docs.update") == "true"
 
   @GameTest(maxTicks = 400)
@@ -80,20 +84,21 @@ class DocsTests {
     val docs = docs!!
     val names = mapOf("item_enchanted_sword" to "sword", "item_splash_healing" to "potion")
     for ((name, value) in script.values) {
-      sync(docs.resolve("notes/recorded/${names[name] ?: continue}.lua"), LuaValue.format(value))
+      record(names[name] ?: continue, value)
     }
     for (name in listOf("player", "sheep", "sensed", "furnace", "sign", "scanned")) {
-      sync(docs.resolve("notes/recorded/$name.lua"), LuaValue.format(script.values[name]!!))
+      record(name, script.values[name]!!)
     }
 
     val reference = try {
-      Reference(docs).also { for ((file, text) in it.generate()) sync(docs.resolve(file), text) }
+      Reference(docs, sources!!).also { for ((file, text) in it.generate()) sync(docs.resolve(file), text) }
     } catch (e: IllegalArgumentException) {
       throw assertionException(Component.literal(e.message!!))
     }
     checkFields(reference, script)
     check(outdated.isEmpty(), "Documentation is outdated, run ./gradlew generateDocs: $outdated")
     checkMethodNames(docs, reference)
+    finish("reference")
   }
 
   /** Put every module everywhere, and write a page for each item with what we find out. */
@@ -112,20 +117,61 @@ class DocsTests {
       val outdated = mutableListOf<String>()
       try {
         val pages = ItemPages(recipes, uses)
-        for ((file, text) in Reference(docs).generateItems(pages)) sync(docs.resolve(file), text, outdated)
+        for ((file, text) in Reference(docs, sources!!).generateItems(pages)) sync(docs.resolve(file), text, outdated)
 
         // Pictures are taken by the client tests, so we can only check that there is one
         val pictures = recipes.map { it.picture } + pages.all.map(ItemPages::picture)
-        val missing = pictures.filter { !docs.resolve("public/$it").exists() }
+        val missing = pictures.filter { !docs.resolve(it).exists() }
         check(update || missing.isEmpty(), "Pictures are missing, run ./gradlew generateDocsPictures: $missing")
       } catch (e: IllegalArgumentException) {
         throw assertionException(Component.literal(e.message!!))
       }
       check(outdated.isEmpty(), "Documentation is outdated, run ./gradlew generateDocs: $outdated")
+      finish("items")
     }
   }
 
+  /** Everything which needs all pages to be there: the links between them, and the files for AI. */
+  private fun GameTestHelper.finish(part: String) {
+    finished += part
+    if (finished.size < 2) return
+
+    val docs = docs!!; val sources = sources!!
+    val outdated = mutableListOf<String>()
+    try {
+      val pages = Reference(docs, sources).sourcePages
+      for (file in sources.walk().sorted().filter { it != sources.resolve("README.md") }) {
+        val name = file.relativeTo(sources).toString()
+        val page = pages[name] ?: throw IllegalArgumentException("src/docs/$name is not used")
+        sync(file, SourceWarning.add(name, file.readText(), page), outdated)
+      }
+
+      // Guides are written by hand, but the links at the top and bottom are not
+      for (page in Navigation.pages.filter { it.path.startsWith("guide/") || it.path.startsWith("examples/") }) {
+        val file = docs.resolve(page.path)
+        sync(file, Navigation.wrap(page, Navigation.unwrap(file.readText())), outdated)
+      }
+      val intro = Notes.read(sources.resolve("index.md")).replace("](../", "](").trim()
+      val plethora = FabricLoader.getInstance().getModContainer("plethora").get().metadata.version.friendlyString
+      val version = "Plethora $plethora for Minecraft ${SharedConstants.getCurrentVersion().name()}"
+      for ((file, text) in Navigation.overviews(intro, version)) sync(docs.resolve(file), text, outdated)
+      for ((file, text) in AiFiles(docs, Notes.read(sources.resolve("ai.md"))).generate()) sync(docs.resolve(file), text, outdated)
+    } catch (e: IllegalArgumentException) {
+      throw assertionException(Component.literal(e.message!!))
+    }
+    val problems = Links(project!!).check(update).toMutableList()
+    if (outdated.isNotEmpty()) problems += "Outdated, run ./gradlew generateDocs: $outdated"
+    check(problems.isEmpty(), "Documentation has mistakes:\n${problems.joinToString("\n")}")
+  }
+
   private val outdated = mutableListOf<String>()
+
+  /** Write real metadata to a file, which is used as an example. */
+  private fun record(name: String, value: Any) {
+    val file = "recorded/$name.lua"
+    val page = Reference.RECORDED.getValue(name)
+    sync(sources!!.resolve(file), SourceWarning.add(file, LuaValue.format(value), "reference/$page.md"))
+  }
 
   /** Write a file, or check that it already has the right contents. */
   private fun sync(path: Path, text: String, outdated: MutableList<String> = this.outdated) {
@@ -134,7 +180,7 @@ class DocsTests {
       path.parent.createDirectories()
       path.writeText(text)
     } else {
-      outdated += path.relativeTo(docs!!).toString()
+      outdated += path.relativeTo(project!!).toString()
     }
   }
 
@@ -186,18 +232,20 @@ class DocsTests {
 
   /** All Lua code. This leaves out the reference pages, as the signatures on these are not valid Lua. */
   private fun snippets(docs: Path): List<Pair<String, String>> {
-    val pages = listOf("guide", "notes").flatMap { docs.resolve(it).takeIf(Path::exists)?.walk().orEmpty() }
+    val pages = listOf(docs.resolve("guide"), docs.resolve("examples"), sources!!).flatMap { it.walk() }
       .filter { it.extension == "md" }.sorted()
       .flatMap { page ->
-        CODE.findAll(page.readText()).mapIndexed { i, match -> "${page.relativeTo(docs)} #${i + 1}" to match.groupValues[1] }
+        CODE.findAll(page.readText()).mapIndexed { i, match -> "${page.relativeTo(project!!)} #${i + 1}" to match.groupValues[1] }
       }
-    val files = listOf("examples", "public").flatMap { docs.resolve(it).takeIf(Path::exists)?.walk().orEmpty() }
-      .filter { it.extension == "lua" }.sorted()
+    val files = (docs.resolve("examples").walk().filter { it.extension == "lua" }.sorted().plusElement(docs.resolve("plethora.lua")))
       .map { it.relativeTo(docs).toString() to it.readText() }
     return pages + files
   }
 
   companion object {
+    /** The tests which are done writing pages. */
+    private val finished = mutableSetOf<String>()
+
     private val CODE = Regex("""```lua\n(.*?)```""", RegexOption.DOT_MATCHES_ALL)
     private val METHOD_CALL = Regex("""\b(\w+)\.(\w+)\(""")
     private val LUA_LIBRARIES = setOf(

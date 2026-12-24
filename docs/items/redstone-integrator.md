@@ -1,22 +1,18 @@
----
-title: Redstone integrator
-description: Read and give redstone signals on all sides.
----
+<!-- Generated from the code and src/docs/redstone-integrator.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Items and blocks](README.md) › Redstone integrator
 
 # Redstone integrator
 
-![Redstone integrator](../public/images/items/redstone_integrator.png)
+<img src="../images/items/redstone_integrator.png" alt="Redstone integrator" width="96">
 
 The redstone integrator is a block which reads and gives redstone signals on all six of its sides.
 
 ## Features
 
-| | |
+| Name of the item | Stacks up to |
 | --- | --- |
-| Name of the item | `plethora:redstone_integrator` |
-| Stacks up to | 64 |
+| `plethora:redstone_integrator` | 64 |
 
 - It is a normal peripheral with the type `redstone_integrator`, so one computer can use many of them.
 - It uses the directions of the world (`north`, `south`, `east`, `west`, `up` and `down`), and not the sides of the
@@ -27,17 +23,17 @@ The redstone integrator is a block which reads and gives redstone signals on all
   next to it instead.
 - You need a pickaxe to break it.
 
-![A redstone integrator with three lamps, one of which is on](../public/images/pages/redstone-integrator.png)
+![A redstone integrator with three lamps, one of which is on](../images/pages/redstone-integrator.png)
 
 ## Crafting
 
-![Recipe: Stone, Redstone Dust, Networking Cable](../public/images/recipes/redstone_integrator.png)
+![Recipe: Stone, Redstone Dust, Networking Cable](../images/recipes/redstone_integrator.png)
 
-| | | |
-| :---: | :---: | :---: |
-| Stone | Redstone Dust | Stone |
-| Redstone Dust | Networking Cable | Redstone Dust |
-| Stone | Redstone Dust | Stone |
+The rows of the crafting grid, from top to bottom:
+
+1. Stone, Redstone Dust, Stone
+2. Redstone Dust, Networking Cable, Redstone Dust
+3. Stone, Redstone Dust, Stone
 
 ## Where it fits
 
@@ -72,9 +68,9 @@ while true do
 end
 ```
 
-[Download this program](../examples/traffic_light.lua)
+[Open this program as a file](../examples/traffic_light.lua)
 
-Also have a look at [a door for certain players](../guide/examples.md#door-for-certain-players).
+Also have a look at [a door for certain players](../examples/README.md#door-for-certain-players).
 
 ## Lua methods
 
@@ -252,3 +248,7 @@ Get whether a side receives all of the given colours of a bundled cable signal.
 - `colours` (`integer`): The colours to check. All of them have to be on.
 
 **Returns** `boolean`
+
+---
+
+[← Manipulator Mk II](manipulator-mark-2.md) | [Index](../README.md) | [Methods of all modules →](../reference/modules.md)

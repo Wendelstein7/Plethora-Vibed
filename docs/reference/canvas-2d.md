@@ -1,9 +1,6 @@
----
-title: 2D canvas
-description: All objects you can draw on your screen.
----
+<!-- Generated from the code and src/docs/canvas-2d.md. Run ./gradlew generateDocs after changing either. -->
 
-<!-- Generated from the code and docs/notes. Run ./gradlew generateDocs after changing either. -->
+[Plethora docs](../README.md) › [Reference](README.md) › 2D canvas
 
 # 2D canvas
 
@@ -565,3 +562,7 @@ Remove one of the points.
 **Parameters**
 
 - `index` (`integer`): The number of the point, starting at 1.
+
+---
+
+[← Methods of all modules](modules.md) | [Index](../README.md) | [3D canvas →](canvas-3d.md)
