@@ -202,3 +202,20 @@ fun GameTestHelper.onSignal(script: ScriptState, name: String, delay: Int = 0, a
 }
 
 fun Container.count(item: Item): Int = (0 until containerSize).map(::getItem).filter { it.item === item }.sumOf { it.count }
+
+/** Place some wired modems in a row, and connect everything which is next to them. */
+fun GameTestHelper.placeNetwork(vararg modems: BlockPos) {
+  for (pos in modems) setBlock(pos, ModRegistry.Blocks.WIRED_MODEM_FULL.get())
+  for (pos in modems) useBlock(pos, makeMockPlayer(GameType.SURVIVAL))
+}
+
+/** Take a module out of a manipulator, or put another one in, by right-clicking it. */
+fun GameTestHelper.useManipulator(pos: BlockPos, slot: Int, stack: ItemStack = ItemStack.EMPTY) {
+  val be = getBlockEntity(pos, ManipulatorBlockEntity::class.java)
+  val player = makeMockPlayer(GameType.SURVIVAL)
+  player.setItemInHand(InteractionHand.MAIN_HAND, stack)
+  val hit = be.manipulatorType.boxesFor(Direction.UP)[slot].center.add(Vec3.atLowerCornerOf(absolutePos(pos)))
+  val inserting = !stack.isEmpty
+  useBlock(pos, player, BlockHitResult(hit, Direction.UP, absolutePos(pos), true))
+  checkEquals(inserting, !be.getStack(slot).isEmpty, "Module in slot $slot")
+}

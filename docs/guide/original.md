@@ -13,11 +13,13 @@ This is an unofficial port of [SquidDev's Plethora](https://github.com/SquidDev-
 | `inventory.getItem(slot).consume()` | `inventory.consume(slot)` |
 | `inventory.getItem(slot).drop(limit)` | `inventory.drop(slot, limit)` |
 | `heal` of food | `hunger` |
+| `minecraft:noteblock` as the name of a module | `minecraft:note_block` |
 | `canvas.addItem(position, item, damage, scale)` | `canvas.addItem(position, item, scale)` |
 | `"inventory"` and `"ender_chest"` as names in `pushItems` | A [bound introspection module](../items/introspection.md) |
 
 - Launching yourself costs [energy](../guide/energy.md), but you have 250 instead of 100.
 - Upgrading a scanner or sensor also needs a netherite ingot.
+- `playSound` of a [note block](../items/note-block.md) uses the normal pitch by default, instead of a very low one.
 - A keyboard is no longer bound to a computer. Right-click any computer up to 32 blocks away instead.
 - The neural interface goes in the face slot of Trinkets Updated, instead of your helmet slot.
 
@@ -26,7 +28,6 @@ This is an unofficial port of [SquidDev's Plethora](https://github.com/SquidDev-
 - Neural interfaces on mobs, and the methods to control them
 - The chat recorder
 - Computers in minecarts
-- The clock, daylight sensor and note block as modules
 - Lines on the 3D canvas
 - `suck`, and methods to move fluids
 - Support for other mods

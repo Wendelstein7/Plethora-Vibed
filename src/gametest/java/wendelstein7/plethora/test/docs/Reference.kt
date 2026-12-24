@@ -11,6 +11,7 @@ import wendelstein7.plethora.gameplay.modules.glasses.objects.object3d.*
 import wendelstein7.plethora.gameplay.redstone.RedstoneIntegratorPeripheral
 import wendelstein7.plethora.gameplay.registry.PlethoraModules
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
+import wendelstein7.plethora.integration.vanilla.VanillaModules
 import wendelstein7.plethora.integration.vanilla.peripherals.BrewingStandGenericPeripheral
 import wendelstein7.plethora.integration.vanilla.peripherals.FurnaceGenericPeripheral
 import wendelstein7.plethora.integration.vanilla.peripherals.SignGenericPeripheral
@@ -72,6 +73,9 @@ class Reference(private val docs: Path, private val sources: Path) {
   private val kineticPlayer = module(PlethoraModules.KINETIC_M) { it.subTarget != ITurtleAccess::class.java }
   private val kineticTurtle = module(PlethoraModules.KINETIC_M) { it.subTarget == ITurtleAccess::class.java }
   private val glasses = module(PlethoraModules.GLASSES_M)
+  private val clock = module(VanillaModules.CLOCK)
+  private val daylightSensor = module(VanillaModules.DAYLIGHT_DETECTOR)
+  private val noteBlock = module(VanillaModules.NOTE_BLOCK)
   private val inventory = target(RangedInventoryWrapper::class.java)
 
   private val canvas2d = target(ObjectGroup.Frame2d::class.java)
@@ -111,6 +115,9 @@ class Reference(private val docs: Path, private val sources: Path) {
     Page("items/kinetic.md", kineticPlayer),
     Page("items/glasses.md", glasses),
     Page("items/keyboard.md"),
+    Page("items/clock.md", clock),
+    Page("items/daylight-detector.md", daylightSensor),
+    Page("items/note-block.md", noteBlock),
     Page("items/neural-interface.md"),
     Page("items/neural-connector.md"),
     Page("items/manipulator-mark-1.md"),
@@ -337,11 +344,14 @@ class Reference(private val docs: Path, private val sources: Path) {
     luaClass("Kinetic", listOf("Modules"), "A kinetic augment in a neural interface.", kineticPlayer, "kinetic")
     luaClass("TurtleKinetic", listOf("Modules"), "A kinetic augment in a turtle.", kineticTurtle, "kinetic")
     luaClass("Glasses", listOf("Modules"), "Overlay glasses.", glasses, "glasses")
+    luaClass("Clock", listOf("Modules"), "A clock.", clock, "clock")
+    luaClass("DaylightSensor", listOf("Modules"), "A daylight sensor, as a module or as a block.", daylightSensor, "daylight-detector")
+    luaClass("NoteBlock", listOf("Modules"), "A note block, as a module or as a block.", noteBlock, "note-block")
 
     appendLine("--- All modules of a neural interface. Only the methods of the modules in it are available.")
-    appendLine("---@class plethora.NeuralInterface: plethora.Scanner, plethora.Sensor, plethora.Introspection, plethora.Laser, plethora.Kinetic, plethora.Glasses\n")
+    appendLine("---@class plethora.NeuralInterface: plethora.Scanner, plethora.Sensor, plethora.Introspection, plethora.Laser, plethora.Kinetic, plethora.Glasses, plethora.Clock, plethora.DaylightSensor, plethora.NoteBlock\n")
     appendLine("--- All modules of a manipulator. Only the methods of the modules in it are available.")
-    appendLine("---@class plethora.Manipulator: plethora.Scanner, plethora.Sensor, plethora.Introspection, plethora.Laser\n")
+    appendLine("---@class plethora.Manipulator: plethora.Scanner, plethora.Sensor, plethora.Introspection, plethora.Laser, plethora.Clock, plethora.DaylightSensor, plethora.NoteBlock\n")
 
     luaClass("Inventory", emptyList(), "The inventory of a player.", inventory, "introspection")
     for ((name, methods) in objects2d) {

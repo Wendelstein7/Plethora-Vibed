@@ -107,4 +107,4 @@ end
 
 ---
 
-[← Overlay glasses](glasses.md) | [Index](../README.md) | [Neural interface →](neural-interface.md)
+[← Overlay glasses](glasses.md) | [Index](../README.md) | [Clock →](clock.md)

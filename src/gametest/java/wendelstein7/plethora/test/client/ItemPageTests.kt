@@ -11,6 +11,7 @@ import wendelstein7.plethora.gameplay.modules.laser.LaserEntity
 import wendelstein7.plethora.gameplay.neural.NeuralHelpers
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceInventory
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
+import wendelstein7.plethora.test.TestApi
 import wendelstein7.plethora.test.docs.ItemPages
 import wendelstein7.plethora.test.docs.RecipeDoc
 import wendelstein7.plethora.test.installScript
@@ -72,6 +73,9 @@ class ItemPageTests : FabricClientGameTest {
       page("manipulator mk 2", ::manipulatorMark2)
       page("laser", ::laser)
       page("redstone integrator", ::redstoneIntegrator)
+      page("clock", ::clock)
+      page("daylight sensor", ::daylightSensor)
+      page("note block", ::noteBlock)
     }
 
     private fun page(name: String, block: () -> Unit) = scene("$name page") {
@@ -124,7 +128,7 @@ class ItemPageTests : FabricClientGameTest {
       val scale = 8
       val size = 18 * scale
       guiScale(scale)
-      for (item in BuiltInRegistries.ITEM.filter { BuiltInRegistries.ITEM.getKey(it).namespace == "plethora" }) {
+      for (item in ItemPages.ALL) {
         context.setScreen { ItemScreen(ItemStack(item)) }
         context.waitTicks(2)
         val name = ItemPages.picture(item).removePrefix("images/").removeSuffix(".png")
@@ -378,10 +382,8 @@ class ItemPageTests : FabricClientGameTest {
       worldPicture("kinetic")
     }
 
-    private fun manipulatorMark1() {
-      command("fill -3 -61 5 3 -61 5 farmland[moisture=7]")
-      for ((i, age) in listOf(7, 3, 7, 7, 5, 7, 2).withIndex()) command("setblock ${i - 3} -60 5 wheat[age=$age]")
-      command("setblock 1 -60 4 plethora:manipulator_mark_1[facing=down]{type:0,${items("scanner")}}")
+    /** Place a computer at (0, -60, 4) which shows a program on a monitor above it. */
+    private fun monitorComputer(program: String) {
       onPlayer { player ->
         // Monitors only become a single screen when placed by a player
         for (x in listOf(-1, 0, 1)) {
@@ -393,8 +395,82 @@ class ItemPageTests : FabricClientGameTest {
       }
       placeComputer(
         "computercraft:computer_advanced[facing=north]", BlockPos(0, -60, 4),
-        newComputer("crop_watch", startup = "peripheral.find('monitor').setTextScale(1)\nshell.run('monitor', peripheral.getName(peripheral.find('monitor')), 'crop_watch')")
+        newComputer(program, startup = "peripheral.find('monitor').setTextScale(1)\nshell.run('monitor', peripheral.getName(peripheral.find('monitor')), '$program')")
       )
+    }
+
+    /** Let a computer at (-6, -60, 4) run a program, and remember everything it prints. */
+    private fun printingComputer(program: String): (String) -> Boolean {
+      val id = newComputer(program, startup = """
+        local print_ = print
+        _G.print = function(text) test.put("said " .. text, true) return print_(text) end
+        shell.run("$program")
+      """.trimIndent())
+      placeComputer("computercraft:computer_advanced[facing=north]", BlockPos(-6, -60, 4), id)
+      return { TestApi.states[id]!!.values.containsKey("said $it") }
+    }
+
+    private fun clock() {
+      val manipulator = "plethora:manipulator_mark_1[facing=down]{type:0,Items:[{Slot:0b,id:\"minecraft:clock\",count:1}]}"
+      command("time set 54000", "setblock 1 -60 4 $manipulator", "setblock -5 -60 4 $manipulator")
+      monitorComputer("bedtime")
+      val said = printingComputer("bedtime")
+      waitFor("Good morning") { said("Good morning, it is day 2") }
+      command("time set 60600")
+      waitFor("Time for bed") { said("Time for bed!") }
+      context.waitTicks(30)
+      camera(0.2, -59.4, -0.4, 0.5, -59.1, 4.5)
+      worldPicture("clock")
+      command("time set noon")
+    }
+
+    private fun daylightSensor() {
+      command("setblock 1 -60 4 daylight_detector", "setblock -5 -60 4 daylight_detector")
+      monitorComputer("weather_station")
+      val said = printingComputer("weather_station")
+      waitFor("Clear weather") { said("Weather: clear") && said("Light from the sky: 15") && said("Light from blocks: 0") }
+      command("time set 18000")
+      waitFor("Night") { said("Light from the sky: 4") && said("Watch out for monsters!") }
+      command("time set noon", "weather thunder")
+      waitFor("Thunder", 300) { said("Weather: thunder") }
+      context.waitTicks(30)
+      camera(0.2, -59.4, -0.4, 0.5, -59.1, 4.5)
+      worldPicture("daylight-detector")
+      command("weather clear")
+    }
+
+    private fun noteBlock() {
+      val heard = java.util.concurrent.ConcurrentLinkedQueue<String>()
+      val listener = net.minecraft.client.sounds.SoundEventListener { sound, _, _ ->
+        if (sound.identifier.path == "block.note_block.harp") heard += "%.2f".format(java.util.Locale.ROOT, sound.pitch)
+      }
+      onClient { it.soundManager.addListener(listener) }
+      try {
+        command("setblock 1 -60 4 note_block")
+        context.waitTicks(100) // Until the rain has stopped
+        camera(0.2, -58.9, 0.4, 0.9, -59.4, 4.5)
+        placeComputer(
+          "computercraft:computer_advanced[facing=north]", BlockPos(0, -60, 4),
+          newComputer("ode_to_joy", startup = "sleep(1) shell.run('ode_to_joy') test.put('done', true)")
+        )
+        zoomed(45) {
+          waitFor("First notes", 200) { heard.size >= 5 }
+          context.waitTicks(2) // The notes above the block are only visible for a moment
+          picture("pages/note-block", 107, 60, 640, 360)
+        }
+        waitFor("All notes", 400) { heard.size >= 30 }
+        // E E F G G F E D, as pitches
+        checkEquals(listOf(10, 10, 11, 13, 13, 11, 10, 8).map { "%.2f".format(java.util.Locale.ROOT, Math.pow(2.0, (it - 12) / 12.0)) }, heard.take(8), "melody")
+      } finally {
+        onClient { it.soundManager.removeListener(listener) }
+      }
+    }
+
+    private fun manipulatorMark1() {
+      command("fill -3 -61 5 3 -61 5 farmland[moisture=7]")
+      for ((i, age) in listOf(7, 3, 7, 7, 5, 7, 2).withIndex()) command("setblock ${i - 3} -60 5 wheat[age=$age]")
+      command("setblock 1 -60 4 plethora:manipulator_mark_1[facing=down]{type:0,${items("scanner")}}")
+      monitorComputer("crop_watch")
       context.waitTicks(60)
       camera(0.2, -59.4, -0.4, 0.5, -59.1, 4.5)
       worldPicture("manipulator-mark-1")

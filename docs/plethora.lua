@@ -158,11 +158,67 @@ function Glasses.canvas() end
 ---@return plethora.Canvas3d
 function Glasses.canvas3d() end
 
+--- A clock.
+---@class plethora.Clock: plethora.Modules
+local Clock = {}
+
+--- Get the angle of the sun in degrees. It is 0 when right above you.
+---@return number
+function Clock.getCelestialAngle() end
+
+--- Get the number of days this world exists.
+---@return integer
+function Clock.getDay() end
+
+--- Get the phase of the moon, from 0 to 7.
+---@return integer
+function Clock.getMoonPhase() end
+
+--- Get the time of the day, in ticks.
+---@return integer
+function Clock.getTime() end
+
+--- A daylight sensor, as a module or as a block.
+---@class plethora.DaylightSensor: plethora.Modules
+local DaylightSensor = {}
+
+--- Get the light level from blocks nearby.
+---@return integer
+function DaylightSensor.getBlockLight() end
+
+--- Get the light level from the sky.
+---@return integer
+function DaylightSensor.getSkyLight() end
+
+--- Get the weather: "clear", "rain" or "thunder".
+---@return string
+function DaylightSensor.getWeather() end
+
+--- Get whether this world has a sky.
+---@return boolean
+function DaylightSensor.hasSky() end
+
+--- A note block, as a module or as a block.
+---@class plethora.NoteBlock: plethora.Modules
+local NoteBlock = {}
+
+--- Play a note, like a note block does.
+---@param instrument string|integer The name of an instrument, or its number starting at 0.
+---@param pitch integer From 0 to 24. Each step is a semitone, so 12 steps are an octave. 0 is a low F sharp.
+---@param volume? number From 0.1 to 5. 3 by default, which is as loud as a normal note block. Higher volumes can be heard from further away.
+function NoteBlock.playNote(instrument, pitch, volume) end
+
+--- Play any sound of the game.
+---@param sound string The name of a sound, such as `"minecraft:entity.cow.ambient"`. These are the same as for the `/playsound` command.
+---@param pitch? number How fast and high it sounds, from 0 to 2. 1 by default, which is the normal speed.
+---@param volume? number From 0.1 to 5. 1 by default. Higher volumes can be heard from further away.
+function NoteBlock.playSound(sound, pitch, volume) end
+
 --- All modules of a neural interface. Only the methods of the modules in it are available.
----@class plethora.NeuralInterface: plethora.Scanner, plethora.Sensor, plethora.Introspection, plethora.Laser, plethora.Kinetic, plethora.Glasses
+---@class plethora.NeuralInterface: plethora.Scanner, plethora.Sensor, plethora.Introspection, plethora.Laser, plethora.Kinetic, plethora.Glasses, plethora.Clock, plethora.DaylightSensor, plethora.NoteBlock
 
 --- All modules of a manipulator. Only the methods of the modules in it are available.
----@class plethora.Manipulator: plethora.Scanner, plethora.Sensor, plethora.Introspection, plethora.Laser
+---@class plethora.Manipulator: plethora.Scanner, plethora.Sensor, plethora.Introspection, plethora.Laser, plethora.Clock, plethora.DaylightSensor, plethora.NoteBlock
 
 --- The inventory of a player.
 ---@class plethora.Inventory
@@ -1203,6 +1259,10 @@ function Item.getMetadata() end
 ---@field name string Its ID, such as `"minecraft:furnace"`.
 ---@field state table Its properties, such as `{ facing = "north", lit = false }`. These are the same as in the F3 screen.
 
+---@class plethora.BlockMeta.light
+---@field block? integer The light level from blocks nearby, from 0 to 15.
+---@field sky? integer The light level from the sky, from 0 to 15. Missing in worlds without a sky.
+
 ---@class plethora.BlockMeta
 ---@field name? string Its ID, such as `"minecraft:furnace"`.
 ---@field displayName? string Its name, such as `"Furnace"`.
@@ -1214,6 +1274,7 @@ function Item.getMetadata() end
 ---@field lines? string[] All lines of text: four on the front, and then four on the back.
 ---@field beeCount? integer How many bees are inside.
 ---@field honeyLevel? integer How much honey there is, from 0 to 5.
+---@field light? plethora.BlockMeta.light
 
 ---@class plethora.ItemDetails.armor
 ---@field armorType? string Where it is worn: `"head"`, `"chest"`, `"legs"` or `"feet"`.

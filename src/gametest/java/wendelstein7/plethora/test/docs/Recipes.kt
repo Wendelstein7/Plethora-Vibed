@@ -1,7 +1,10 @@
 package wendelstein7.plethora.test.docs
 
 import net.minecraft.core.component.DataComponents
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
+import net.minecraft.tags.ItemTags
+import wendelstein7.plethora.api.module.ModuleHandlers
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -36,10 +39,13 @@ class RecipeDoc(val id: String, val shaped: Boolean, val slots: List<RecipeSlot>
   }
 
   companion object {
-    /** All recipes of our mod, as known by the game. */
+    /** All recipes of our mod, and of the modules which are items of Minecraft, as known by the game. */
     fun all(level: ServerLevel): List<RecipeDoc> = level.server.recipeManager.recipes
-      .filter { it.id().identifier().namespace == "plethora" && it.value() is CraftingRecipe }
+      .filter { it.value() is CraftingRecipe && (it.id().identifier().namespace == "plethora" || it.id().identifier() in VANILLA) }
       .map { read(level, it.id().identifier().path, it.value() as CraftingRecipe) }.sortedBy { it.id }
+
+    /** These recipes have the same name as their item. */
+    private val VANILLA = ModuleHandlers.getRegisteredItems().map { BuiltInRegistries.ITEM.getKey(it) }.toSet()
 
     private fun read(level: ServerLevel, id: String, recipe: CraftingRecipe): RecipeDoc {
       val display = recipe.display().single()
@@ -75,6 +81,8 @@ class RecipeDoc(val id: String, val shaped: Boolean, val slots: List<RecipeSlot>
           RecipeSlot("Book, weapon or tool with Flame or Fire Aspect", EnchantmentHelper.createBook(EnchantmentInstance(flame, 1)))
         }
         items.all { it.has(DataComponents.POTION_CONTENTS) } -> RecipeSlot("Any ${stack.hoverName.string.lowercase()}", stack)
+        items.all { it.`is`(ItemTags.PLANKS) } -> RecipeSlot("Any planks", stack)
+        items.all { it.`is`(ItemTags.WOODEN_SLABS) } -> RecipeSlot("Any wooden slab", stack)
         items.size == 1 -> RecipeSlot(stack.hoverName.string, stack)
         else -> RecipeSlot("Any ${stack.hoverName.string.lowercase()}", stack)
       }

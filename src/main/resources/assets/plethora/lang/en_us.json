@@ -51,6 +51,10 @@
   "item.plethora.module.module_sensor.adjective": "Sensing",
   "item.plethora.module.module_sensor.desc": "Detects nearby entities, gathering data about them.",
 
+  "item.minecraft.clock.adjective": "Chronal",
+  "block.minecraft.daylight_detector.adjective": "Photosensitive",
+  "block.minecraft.note_block.adjective": "Acoustic",
+
   "death.attack.plethora.laser": "%1$s was vapourised by %2$s",
   "death.attack.plethora.laser.item": "%1$s was vapourised by %2$s using %3$s",
   "entity.plethora.plethora:laser.name": "A Frickin' laser",

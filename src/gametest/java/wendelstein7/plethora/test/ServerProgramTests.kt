@@ -61,23 +61,6 @@ import net.minecraft.world.phys.Vec3
 class ServerProgramTests {
   private fun GameTestHelper.computer(pos: BlockPos) = getBlockEntity(pos, AbstractComputerBlockEntity::class.java)
 
-  /** Place some wired modems in a row, and connect everything which is next to them. */
-  private fun GameTestHelper.placeNetwork(vararg modems: BlockPos) {
-    for (pos in modems) setBlock(pos, ModRegistry.Blocks.WIRED_MODEM_FULL.get())
-    for (pos in modems) useBlock(pos, makeMockPlayer(GameType.SURVIVAL))
-  }
-
-  /** Take a module out of a manipulator, or put another one in, by right-clicking it. */
-  private fun GameTestHelper.useManipulator(pos: BlockPos, slot: Int, stack: ItemStack = ItemStack.EMPTY) {
-    val be = getBlockEntity(pos, ManipulatorBlockEntity::class.java)
-    val player = makeMockPlayer(GameType.SURVIVAL)
-    player.setItemInHand(InteractionHand.MAIN_HAND, stack)
-    val hit = be.manipulatorType.boxesFor(Direction.UP)[slot].center.add(Vec3.atLowerCornerOf(absolutePos(pos)))
-    val inserting = !stack.isEmpty
-    useBlock(pos, player, BlockHitResult(hit, Direction.UP, absolutePos(pos), true))
-    checkEquals(inserting, !be.getStack(slot).isEmpty, "Module in slot $slot")
-  }
-
   private fun GameTestHelper.addPlayer(pos: Vec3): ServerPlayer {
     val player = join(GameProfile(UUID.randomUUID(), "test-mock-player"), null)
     player.snapTo(absoluteVec(pos), 0f, 0f)

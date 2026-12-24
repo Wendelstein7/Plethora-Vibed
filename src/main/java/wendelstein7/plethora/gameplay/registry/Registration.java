@@ -40,6 +40,7 @@ import wendelstein7.plethora.gameplay.redstone.RedstoneIntegratorBlockEntity;
 import wendelstein7.plethora.gameplay.redstone.RedstoneIntegratorTicker;
 import wendelstein7.plethora.integration.computercraft.registry.ComputerCraftMetaRegistration;
 import wendelstein7.plethora.integration.computercraft.registry.ComputerCraftMethodRegistration;
+import wendelstein7.plethora.integration.vanilla.VanillaModules;
 import wendelstein7.plethora.integration.vanilla.registry.VanillaConverterRegistration;
 import wendelstein7.plethora.integration.vanilla.registry.VanillaMetaRegistration;
 import wendelstein7.plethora.integration.vanilla.registry.VanillaMethodRegistration;
@@ -101,6 +102,7 @@ public final class Registration {
 
   public static void init() {
     ModDataComponents.init();
+    VanillaModules.register();
 
     Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, PLETHORA_ITEM_GROUP, FabricCreativeModeTab.builder()
       .title(Component.translatable("itemGroup." + modId + ".main"))

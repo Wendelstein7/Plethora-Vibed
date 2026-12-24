@@ -80,6 +80,9 @@ end
 | [Frickin' laser beam](../items/laser.md) | [`fire`](../items/laser.md#fire) |
 | [Block scanner](../items/scanner.md) | [`getBlockMeta`](../items/scanner.md#getblockmeta), [`scan`](../items/scanner.md#scan) |
 | [Entity sensor](../items/sensor.md) | [`getMetaByID`](../items/sensor.md#getmetabyid), [`getMetaByName`](../items/sensor.md#getmetabyname), [`sense`](../items/sensor.md#sense) |
+| [Clock](../items/clock.md) | [`getCelestialAngle`](../items/clock.md#getcelestialangle), [`getDay`](../items/clock.md#getday), [`getMoonPhase`](../items/clock.md#getmoonphase), [`getTime`](../items/clock.md#gettime) |
+| [Daylight Detector](../items/daylight-detector.md) | [`getBlockLight`](../items/daylight-detector.md#getblocklight), [`getSkyLight`](../items/daylight-detector.md#getskylight), [`getWeather`](../items/daylight-detector.md#getweather), [`hasSky`](../items/daylight-detector.md#hassky) |
+| [Note Block](../items/note-block.md) | [`playNote`](../items/note-block.md#playnote), [`playSound`](../items/note-block.md#playsound) |
 
 Use these with `peripheral.find("manipulator")`. The [methods of all modules](../reference/modules.md) are available as
 well.

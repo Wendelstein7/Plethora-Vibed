@@ -25,16 +25,24 @@ import org.joml.Vector3fc
 import java.util.function.Consumer
 
 /** Draws a module on the side of a turtle, a bit smaller than a normal item. */
-class ModuleUpgradeModel(private val flipped: Boolean) : TurtleUpgradeModel {
-  private val left = ModuleRenderer(getMatrix(-0.40625f))
-  private val right = ModuleRenderer(getMatrix(0.40625f))
+class ModuleUpgradeModel(private val flipped: Boolean, private val shape: Shape) : TurtleUpgradeModel {
+  /** What kind of model the item has, which decides on how it fits best. */
+  enum class Shape { ITEM, BLOCK, PANEL }
 
-  private fun getMatrix(offset: Float): Matrix4f = Matrix4f()
-    .translate(0.5f, 0.5f, 0.5f)
-    .rotate(Axis.YP.rotationDegrees(90f))
-    .translate(-0.025f, 0.1f, offset)
-    .scale(0.8f)
-    .rotate(Axis.YP.rotationDegrees(if (flipped) 180f else 0f))
+  private val left = ModuleRenderer(getMatrix(-1f))
+  private val right = ModuleRenderer(getMatrix(1f))
+
+  /** Move an item to the [side] of a turtle, which is either -1 or 1. */
+  private fun getMatrix(side: Float): Matrix4f {
+    val matrix = Matrix4f().translate(0.5f, 0.5f, 0.5f).rotate(Axis.YP.rotationDegrees(90f))
+    return when (shape) {
+      Shape.ITEM -> matrix.translate(-0.025f, 0.1f, side * 0.40625f).scale(0.8f)
+        .rotate(Axis.YP.rotationDegrees(if (flipped) 180f else 0f))
+      Shape.BLOCK -> matrix.translate(-0.025f, 0f, side * 0.35f).scale(0.6f)
+      // A block which is not that high, with its top facing outwards
+      Shape.PANEL -> matrix.translate(-0.025f, 0f, side * 0.66f).scale(0.6f).rotate(Axis.XP.rotationDegrees(side * 90f))
+    }
+  }
 
   override fun renderForItem(
     upgrade: UpgradeHandle<ITurtleUpgrade>, side: TurtleSide, renderer: ItemStackRenderState,
@@ -72,9 +80,9 @@ class ModuleUpgradeModel(private val flipped: Boolean) : TurtleUpgradeModel {
   }
 
   /** @param flipped Whether to turn the item around, such that its other side faces outwards. */
-  data class Unbaked(val flipped: Boolean) : TurtleUpgradeModel.Unbaked {
+  data class Unbaked(val flipped: Boolean, val shape: Shape) : TurtleUpgradeModel.Unbaked {
     override fun type() = CODEC
-    override fun bake(baker: ModelBaker) = ModuleUpgradeModel(flipped)
+    override fun bake(baker: ModelBaker) = ModuleUpgradeModel(flipped, shape)
     override fun resolveDependencies(resolver: ResolvableModel.Resolver) {}
   }
 
@@ -85,7 +93,9 @@ class ModuleUpgradeModel(private val flipped: Boolean) : TurtleUpgradeModel {
     @JvmField
     val CODEC: MapCodec<Unbaked> = RecordCodecBuilder.mapCodec { instance ->
       instance.group(
-        Codec.BOOL.optionalFieldOf("flipped", false).forGetter(Unbaked::flipped)
+        Codec.BOOL.optionalFieldOf("flipped", false).forGetter(Unbaked::flipped),
+        Codec.STRING.xmap({ Shape.valueOf(it.uppercase()) }, { it.name.lowercase() })
+          .optionalFieldOf("shape", Shape.ITEM).forGetter(Unbaked::shape)
       ).apply(instance, ::Unbaked)
     }
   }

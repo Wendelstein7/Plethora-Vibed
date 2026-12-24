@@ -4,6 +4,7 @@ import dan200.computercraft.api.peripheral.IDynamicPeripheral
 import dan200.computercraft.impl.PocketUpgrades
 import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.util.NonNegativeId
+import wendelstein7.plethora.api.module.ModuleHandlers
 import wendelstein7.plethora.gameplay.manipulator.ManipulatorPeripheral
 import wendelstein7.plethora.gameplay.modules.BoundPlayer
 import wendelstein7.plethora.gameplay.modules.ModuleItem
@@ -24,6 +25,7 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.phys.Vec3
 
@@ -41,7 +43,7 @@ class ModuleUse(val fits: Boolean, val methods: Set<String>, val events: Boolean
 /** Finds out what each module can do, by putting it everywhere and asking a computer. */
 class ItemFacts(private val helper: GameTestHelper) {
   private val scripts = mutableListOf<ScriptState>()
-  private val uses = mutableMapOf<Pair<Place, ModuleItem>, () -> ModuleUse>()
+  private val uses = mutableMapOf<Pair<Place, Item>, () -> ModuleUse>()
   private val players = mutableListOf<ServerPlayer>()
 
   init {
@@ -66,7 +68,7 @@ class ItemFacts(private val helper: GameTestHelper) {
     }
   }
 
-  private fun use(place: Place, module: ModuleItem, script: ScriptState, player: ServerPlayer?) {
+  private fun use(place: Place, module: Item, script: ScriptState, player: ServerPlayer?) {
     scripts += script
     if (player != null) {
       players += player
@@ -83,7 +85,7 @@ class ItemFacts(private val helper: GameTestHelper) {
   }
 
   /** Put a module on the back of a pocket computer. We check that the top is no different. */
-  private fun pocket(module: ModuleItem) {
+  private fun pocket(module: Item) {
     val player = helper.makeMockServerPlayerInLevel()
     player.setPos(helper.absoluteVec(Vec3(3.5, 1.0, 5.5)))
 
@@ -118,12 +120,13 @@ class ItemFacts(private val helper: GameTestHelper) {
   /** The scripts which have to finish before using [get]. */
   fun scripts() = scripts.toTypedArray()
 
-  fun get(place: Place, module: ModuleItem): ModuleUse = uses.getValue(place to module)()
+  fun get(place: Place, module: Item): ModuleUse = uses.getValue(place to module)()
 
   fun cleanup() = players.forEach { helper.level.server.playerList.remove(it) }
 
   companion object {
-    val MODULES = BuiltInRegistries.ITEM.filterIsInstance<ModuleItem>()
+    /** Our own modules, and then those which are items of Minecraft. */
+    val MODULES: List<Item> = BuiltInRegistries.ITEM.filterIsInstance<ModuleItem>() + ModuleHandlers.getRegisteredItems()
 
     private const val ASK = """
       local function names(side)

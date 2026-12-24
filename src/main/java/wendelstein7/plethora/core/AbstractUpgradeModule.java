@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import dan200.computercraft.api.upgrades.UpgradeBase;
 import wendelstein7.plethora.api.module.IModuleHandler;
+import wendelstein7.plethora.api.module.ModuleHandlers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import javax.annotation.Nonnull;
+import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -19,7 +21,7 @@ import java.util.function.Function;
  */
 public abstract class AbstractUpgradeModule implements UpgradeBase {
     private static final Codec<Item> MODULE_ITEM_CODEC = BuiltInRegistries.ITEM.byNameCodec().validate(item ->
-        item instanceof IModuleHandler
+        ModuleHandlers.get(item) != null
             ? DataResult.success(item)
             : DataResult.error(() -> "Item " + item + " is not a valid module handler"));
 
@@ -30,7 +32,7 @@ public abstract class AbstractUpgradeModule implements UpgradeBase {
 
     protected AbstractUpgradeModule(@Nonnull Item item) {
         this.item = item;
-        this.handler = (IModuleHandler) item;
+        this.handler = Objects.requireNonNull(ModuleHandlers.get(item), "Item is not a module");
         this.ingredient = Ingredient.of(item);
         this.adjective = Component.translatable(item.getDescriptionId() + ".adjective");
     }

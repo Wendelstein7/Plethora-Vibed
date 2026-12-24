@@ -18,6 +18,14 @@ Recipes, where each item fits, its methods and a program to try.
 | <img src="../images/items/module_glasses.png" alt="Overlay glasses" width="32"> | [Overlay glasses](glasses.md) | Draw on your screen and in the world. |
 | <img src="../images/items/module_keyboard.png" alt="Keyboard" width="32"> | [Keyboard](keyboard.md) | Type while you walk around, or from a distance. |
 
+## Modules from Minecraft
+
+| | Name | What it does |
+| --- | --- | --- |
+| <img src="../images/items/clock.png" alt="Clock" width="32"> | [Clock](clock.md) | Find out the time, the day and the phase of the moon. |
+| <img src="../images/items/daylight_detector.png" alt="Daylight sensor" width="32"> | [Daylight sensor](daylight-detector.md) | Find out how light it is, and what the weather is. |
+| <img src="../images/items/note_block.png" alt="Note block" width="32"> | [Note block](note-block.md) | Play notes and all other sounds. |
+
 ## Other items and blocks
 
 | | Name | What it does |

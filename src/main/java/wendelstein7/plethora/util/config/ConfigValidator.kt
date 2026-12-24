@@ -22,14 +22,16 @@ object ConfigValidator {
     min("sensor.maxRadius", sensor.maxRadius.toDouble())
     min("sensor.senseLevelCost", sensor.senseLevelCost.toDouble())
 
+    min("noteBlock.maxNotesPerTick", noteBlock.maxNotesPerTick.toDouble(), 1.0)
+
     min("costSystem.initial", costSystem.initial)
     min("costSystem.regen", costSystem.regen)
     min("costSystem.limit", costSystem.limit)
   }
 
   @Throws(ConfigValidationException::class)
-  fun min(name: String, value: Double) {
-    if (value < 0) throw ConfigValidationException(name)
+  fun min(name: String, value: Double, min: Double = 0.0) {
+    if (value < min) throw ConfigValidationException(name)
   }
 
   class ConfigValidationException(option: String) : RuntimeException("Invalid value for $option")

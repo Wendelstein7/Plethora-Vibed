@@ -19,6 +19,14 @@ You need to know the basics of CC: Tweaked, such as how to write and run a progr
 | <img src="../images/items/module_glasses.png" alt="Overlay glasses" width="32"> | [Overlay glasses](../items/glasses.md) | Draw on your screen and in the world |
 | <img src="../images/items/module_keyboard.png" alt="Keyboard" width="32"> | [Keyboard](../items/keyboard.md) | Lets you type while you walk around |
 
+Three normal items of Minecraft are modules as well:
+
+| | Module | What it does |
+| --- | --- | --- |
+| <img src="../images/items/clock.png" alt="Clock" width="32"> | [Clock](../items/clock.md) | Tells the time and the phase of the moon |
+| <img src="../images/items/daylight_detector.png" alt="Daylight sensor" width="32"> | [Daylight sensor](../items/daylight-detector.md) | Tells how light it is and what the weather is |
+| <img src="../images/items/note_block.png" alt="Note block" width="32"> | [Note block](../items/note-block.md) | Plays notes and other sounds |
+
 ## Other items and blocks
 
 | | Item | What it does |
@@ -42,6 +50,7 @@ Each of these has its own page, with its recipe, where it fits, its methods and 
 | Kinetic augment | | ✓ | ✓ | ✓ |
 | Overlay glasses | | ✓ | | |
 | Keyboard | | ✓ | | ✓ |
+| Clock, daylight sensor and note block | ✓ | ✓ | ✓ | ✓ |
 
 - A **manipulator** is a block which makes modules available to the computer next to it. The Mk I holds one module, and
   the Mk II holds five. Right-click a slot with a module to insert it, or with an empty hand to take it out.

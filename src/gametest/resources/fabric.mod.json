@@ -16,6 +16,7 @@
       "wendelstein7.plethora.test.ItemProgramTests",
       "wendelstein7.plethora.test.LaserTests",
       "wendelstein7.plethora.test.LuaApiTests",
+      "wendelstein7.plethora.test.MinecraftModuleTests",
       "wendelstein7.plethora.test.NeuralInterfaceTests",
       "wendelstein7.plethora.test.ProgramTests",
       "wendelstein7.plethora.test.RecipeTests",
@@ -27,6 +28,7 @@
     "fabric-client-gametest": [
       "wendelstein7.plethora.test.client.ClientTests",
       "wendelstein7.plethora.test.client.ManipulatorTests",
+      "wendelstein7.plethora.test.client.MinecraftModuleSceneTests",
       "wendelstein7.plethora.test.client.NeuralScreenTests",
       "wendelstein7.plethora.test.client.SituationTests",
       "wendelstein7.plethora.test.client.ItemPageTests"

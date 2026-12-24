@@ -17,6 +17,9 @@ them on your face, in a neural interface: a computer which goes wherever you go.
 | <img src="docs/images/items/module_kinetic.png" alt="Kinetic augment" width="32"> | [Kinetic augment](docs/items/kinetic.md) | Launches you into the air, or lets a turtle use items like a player |
 | <img src="docs/images/items/module_glasses.png" alt="Overlay glasses" width="32"> | [Overlay glasses](docs/items/glasses.md) | Draw on your screen and in the world |
 | <img src="docs/images/items/module_keyboard.png" alt="Keyboard" width="32"> | [Keyboard](docs/items/keyboard.md) | Lets you type while you walk around, or from a distance |
+| <img src="docs/images/items/clock.png" alt="Clock" width="32"> | [Clock](docs/items/clock.md) | Minecraft's own clock, which tells programs the time |
+| <img src="docs/images/items/daylight_detector.png" alt="Daylight sensor" width="32"> | [Daylight sensor](docs/items/daylight-detector.md) | Minecraft's own daylight sensor, which tells programs how light it is and what the weather is |
+| <img src="docs/images/items/note_block.png" alt="Note block" width="32"> | [Note block](docs/items/note-block.md) | Minecraft's own note block, which plays notes and other sounds |
 | <img src="docs/images/items/neural_interface.png" alt="Neural interface" width="32"> | [Neural interface](docs/items/neural-interface.md) | A computer you wear on your face, with room for five modules |
 | <img src="docs/images/items/neural_connector.png" alt="Neural connector" width="32"> | [Neural connector](docs/items/neural-connector.md) | Opens the screen of your neural interface |
 | <img src="docs/images/items/manipulator_mark_1.png" alt="Manipulator Mk I" width="32"> | [Manipulator Mk I](docs/items/manipulator-mark-1.md) | A block which lets computers use one module |

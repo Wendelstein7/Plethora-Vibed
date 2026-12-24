@@ -44,6 +44,7 @@ These are the types you can use:
 | `plethora.NeuralInterface` | The modules in a neural interface |
 | `plethora.Manipulator` | The modules in a manipulator |
 | `plethora.Scanner`, `plethora.Sensor`, … | A single module |
+| `plethora.Clock`, `plethora.DaylightSensor`, `plethora.NoteBlock` | Modules from Minecraft, or the block itself |
 | `plethora.TurtleKinetic` | The kinetic augment of a turtle |
 | `plethora.RedstoneIntegrator` | A redstone integrator |
 | `plethora.Furnace`, `plethora.BrewingStand`, `plethora.Sign` | Blocks of Minecraft |

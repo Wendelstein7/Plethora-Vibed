@@ -10,6 +10,7 @@ import wendelstein7.plethora.api.module.BasicModuleContainer
 import wendelstein7.plethora.api.module.IModuleAccess
 import wendelstein7.plethora.api.module.IModuleContainer
 import wendelstein7.plethora.api.module.IModuleHandler
+import wendelstein7.plethora.api.module.ModuleHandlers
 import wendelstein7.plethora.gameplay.modules.LevelableModuleItem
 import wendelstein7.plethora.api.reference.ConstantReference
 import wendelstein7.plethora.api.reference.Reference
@@ -37,13 +38,12 @@ object ManipulatorPeripheral {
 
     for (i in 0 until size) {
       var stack = manipulator.getStack(i)
-      val item = stack.item as? IModuleHandler ?: continue
-      if (stack.isEmpty) continue
+      val handler = ModuleHandlers.get(stack) ?: continue
 
       stack = stack.copy().also { stacks[i] = it }
 
-      modules.add(item.module) // TODO: Check module blacklist
-      moduleHandlers.add(item to stack)
+      modules.add(handler.module) // TODO: Check module blacklist
+      moduleHandlers.add(handler to stack)
     }
 
     if (modules.isEmpty()) {
@@ -63,8 +63,7 @@ object ManipulatorPeripheral {
           val oldStack = stacks[i]
           val newStack = manipulator.getStack(i)
           if (oldStack != null && !ItemStack.isSameItem(oldStack, newStack)) {
-            val moduleHandler = oldStack.item as IModuleHandler
-            throw LuaException("The ${moduleHandler.module} module has been removed")
+            throw LuaException("The ${ModuleHandlers.get(oldStack)!!.module} module has been removed")
           }
         }
 

@@ -47,6 +47,12 @@ Keep these facts in mind when writing programs:
 - [Overlay glasses](items/glasses.md): Draw on your screen and in the world.
 - [Keyboard](items/keyboard.md): Type while you walk around, or from a distance.
 
+## Modules from Minecraft
+
+- [Clock](items/clock.md): Find out the time, the day and the phase of the moon.
+- [Daylight sensor](items/daylight-detector.md): Find out how light it is, and what the weather is.
+- [Note block](items/note-block.md): Play notes and all other sounds.
+
 ## Other items and blocks
 
 - [Neural interface](items/neural-interface.md): A computer you wear on your face.

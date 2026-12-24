@@ -1,5 +1,8 @@
 package wendelstein7.plethora.gameplay.registry
 
+import wendelstein7.plethora.integration.vanilla.method.ClockMethods
+import wendelstein7.plethora.integration.vanilla.method.DaylightSensorMethods
+import wendelstein7.plethora.integration.vanilla.method.NoteBlockMethods
 import wendelstein7.plethora.Plethora.modId
 import wendelstein7.plethora.api.method.IMethod
 import wendelstein7.plethora.api.method.IMethodCollection
@@ -44,6 +47,18 @@ internal object PlethoraMethodRegistration {
       moduleMethod("sensor:getMetaByName", SensorMethods.GET_META_BY_NAME)
       moduleMethod("scanner:sense", ScannerMethods.SCAN)
       moduleMethod("scanner:getBlockMeta", ScannerMethods.GET_BLOCK_META)
+
+      // Items of Minecraft
+      moduleMethod("clock:getTime", ClockMethods.GET_TIME)
+      moduleMethod("clock:getDay", ClockMethods.GET_DAY)
+      moduleMethod("clock:getCelestialAngle", ClockMethods.GET_CELESTIAL_ANGLE)
+      moduleMethod("clock:getMoonPhase", ClockMethods.GET_MOON_PHASE)
+      moduleMethod("daylight_detector:hasSky", DaylightSensorMethods.HAS_SKY)
+      moduleMethod("daylight_detector:getSkyLight", DaylightSensorMethods.GET_SKY_LIGHT)
+      moduleMethod("daylight_detector:getBlockLight", DaylightSensorMethods.GET_BLOCK_LIGHT)
+      moduleMethod("daylight_detector:getWeather", DaylightSensorMethods.GET_WEATHER)
+      moduleMethod("note_block:playNote", NoteBlockMethods.PLAY_NOTE)
+      moduleMethod("note_block:playSound", NoteBlockMethods.PLAY_SOUND)
 
       // Overlay glasses
       moduleMethod("glasses:canvas", GlassesMethods.GET_CANVAS)

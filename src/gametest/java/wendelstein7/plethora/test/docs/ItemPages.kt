@@ -1,22 +1,22 @@
 package wendelstein7.plethora.test.docs
 
-import wendelstein7.plethora.gameplay.modules.ModuleItem
+import wendelstein7.plethora.api.module.ModuleHandlers
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 
 /** Writes the parts of a page about an item which come from the game: its recipes, and what it does in each place. */
-class ItemPages(recipes: List<RecipeDoc>, private val uses: Map<Pair<Place, ModuleItem>, ModuleUse>) {
+class ItemPages(recipes: List<RecipeDoc>, private val uses: Map<Pair<Place, Item>, ModuleUse>) {
   private val recipes = recipes.groupBy { it.result }
-  val all = BuiltInRegistries.ITEM.filter { BuiltInRegistries.ITEM.getKey(it).namespace == "plethora" }.toSet()
+  val all = ALL
 
   /** Write the start of a section, which is followed by our notes. */
   fun section(out: StringBuilder, item: Item, title: String) {
     when (title) {
       "Features" -> out.details(item)
       "Crafting" -> recipes[item]?.forEach { out.recipe(it) } ?: throw IllegalArgumentException("$item has no recipe")
-      "Where it fits" -> if (item is ModuleItem) out.places(item)
+      "Where it fits" -> if (item in ItemFacts.MODULES) out.places(item)
       "Lua methods" -> when (item) {
         ModItems.NEURAL_INTERFACE -> out.modules(Place.NEURAL_INTERFACE)
         ModItems.MANIPULATOR_MARK_1, ModItems.MANIPULATOR_MARK_2 -> out.modules(Place.MANIPULATOR)
@@ -27,7 +27,7 @@ class ItemPages(recipes: List<RecipeDoc>, private val uses: Map<Pair<Place, Modu
   private fun StringBuilder.details(item: Item) {
     val details = listOfNotNull(
       "Name of the item" to "`${BuiltInRegistries.ITEM.getKey(item)}`",
-      (item as? ModuleItem)?.let { "Name of the module" to "`${it.module}`" },
+      ModuleHandlers.get(item)?.let { "Name of the module" to "`${it.module}`" },
       "Stacks up to" to "${ItemStack(item).maxStackSize}",
     )
     appendLine("| ${details.joinToString(" | ") { it.first }} |")
@@ -48,7 +48,7 @@ class ItemPages(recipes: List<RecipeDoc>, private val uses: Map<Pair<Place, Modu
     appendLine()
   }
 
-  private fun StringBuilder.places(module: ModuleItem) {
+  private fun StringBuilder.places(module: Item) {
     appendLine("| Place | Slot | What it adds |\n| --- | --- | --- |")
     for (place in Place.entries) {
       val use = uses.getValue(place to module)
@@ -61,7 +61,7 @@ class ItemPages(recipes: List<RecipeDoc>, private val uses: Map<Pair<Place, Modu
   private fun StringBuilder.modules(place: Place) {
     appendLine("| Module | What it adds |\n| --- | --- |")
     for (module in ItemFacts.MODULES) {
-      val page = "../items/${module.module.path}.md"
+      val page = "../${Navigation.page(module).path}"
       val added = added(uses.getValue(place to module), page)
       appendLine("| [${name(module)}]($page) | ${added.ifEmpty { "Nothing" }} |")
     }
@@ -79,6 +79,10 @@ class ItemPages(recipes: List<RecipeDoc>, private val uses: Map<Pair<Place, Modu
   companion object {
     /** Available everywhere, so not worth mentioning each time. */
     private val GENERAL = setOf("listModules", "hasModule", "filterModules", "getDocs")
+
+    /** Every item which has a page: all of ours, and those of Minecraft which are modules. */
+    val ALL: Set<Item> = BuiltInRegistries.ITEM.filter { BuiltInRegistries.ITEM.getKey(it).namespace == "plethora" }.toSet() +
+      ModuleHandlers.getRegisteredItems()
 
     fun picture(item: Item) = "images/items/${BuiltInRegistries.ITEM.getKey(item).path}.png"
 

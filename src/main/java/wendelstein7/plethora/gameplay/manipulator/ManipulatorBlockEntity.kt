@@ -2,7 +2,7 @@ package wendelstein7.plethora.gameplay.manipulator
 
 import com.mojang.authlib.GameProfile
 import wendelstein7.plethora.api.IPlayerOwnable
-import wendelstein7.plethora.api.module.IModuleHandler
+import wendelstein7.plethora.api.module.ModuleHandlers
 import wendelstein7.plethora.core.executor.TaskRunner
 import wendelstein7.plethora.gameplay.BaseBlockEntity
 import wendelstein7.plethora.gameplay.manipulator.ManipulatorBlock.Companion.BOX_EXPAND
@@ -143,7 +143,7 @@ class ManipulatorBlockEntity(
           markForUpdate()
           
           return InteractionResult.SUCCESS
-        } else if (stack.isEmpty && !heldStack.isEmpty && heldStack.item is IModuleHandler) {
+        } else if (stack.isEmpty && !heldStack.isEmpty && ModuleHandlers.get(heldStack) != null) {
           // Insert a module into the manipulator
           stacks[i] = heldStack.copy()
           stacks[i].count = 1

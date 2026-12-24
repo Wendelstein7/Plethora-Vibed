@@ -28,10 +28,10 @@ import wendelstein7.plethora.api.module.BasicModuleContainer;
 import wendelstein7.plethora.api.module.IModuleAccess;
 import wendelstein7.plethora.api.module.IModuleContainer;
 import wendelstein7.plethora.api.module.IModuleHandler;
+import wendelstein7.plethora.api.module.ModuleHandlers;
 import wendelstein7.plethora.api.reference.ConstantReference;
 import wendelstein7.plethora.api.reference.IReference;
 import wendelstein7.plethora.core.*;
-import wendelstein7.plethora.gameplay.modules.ModuleItem;
 import wendelstein7.plethora.gameplay.modules.ModulePeripheral;
 import wendelstein7.plethora.gameplay.registry.Registration;
 
@@ -73,7 +73,7 @@ public class NeuralHelpers {
             return getUpgrade(registries, stack) != null
                 && config.neuralInterface.peripheralItemIds.contains(id.toString());
         } else {
-            return stack.getItem() instanceof ModuleItem;
+            return ModuleHandlers.get(stack) != null;
         }
     }
 
@@ -90,7 +90,8 @@ public class NeuralHelpers {
 
             stacks.set(i, stack = stack.copy());
 
-            if (!(stack.getItem() instanceof IModuleHandler moduleHandler)) continue;
+            IModuleHandler moduleHandler = ModuleHandlers.get(stack);
+            if (moduleHandler == null) continue;
 
             Identifier module = moduleHandler.getModule();
             // TODO: Check module blacklist
@@ -113,7 +114,7 @@ public class NeuralHelpers {
                     ItemStack oldStack = stacks.get(i);
                     ItemStack newStack = inventory.get(PERIPHERAL_SIZE + i);
                     if (!oldStack.isEmpty() && !ItemStack.isSameItem(oldStack, newStack)) {
-                        IModuleHandler moduleHandler = (IModuleHandler) oldStack.getItem();
+                        IModuleHandler moduleHandler = Objects.requireNonNull(ModuleHandlers.get(oldStack));
                         throw new LuaException("The " + moduleHandler.getModule() + " module has been removed");
                     }
                 }

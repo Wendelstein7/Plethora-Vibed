@@ -2,6 +2,7 @@ package wendelstein7.plethora.test.docs
 
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.Items
 import java.nio.file.Path
 
 /** A page of our documentation, with a [path] relative to the `docs` folder. */
@@ -49,6 +50,11 @@ object Navigation {
         DocPage("items/glasses.md", "Overlay glasses", "Draw on your screen and in the world.", ModItems.GLASSES_MODULE),
         DocPage("items/keyboard.md", "Keyboard", "Type while you walk around, or from a distance.", ModItems.KEYBOARD_MODULE),
       )),
+      DocGroup("Modules from Minecraft", listOf(
+        DocPage("items/clock.md", "Clock", "Find out the time, the day and the phase of the moon.", Items.CLOCK),
+        DocPage("items/daylight-detector.md", "Daylight sensor", "Find out how light it is, and what the weather is.", Items.DAYLIGHT_DETECTOR),
+        DocPage("items/note-block.md", "Note block", "Play notes and all other sounds.", Items.NOTE_BLOCK),
+      )),
       DocGroup("Other items and blocks", listOf(
         DocPage("items/neural-interface.md", "Neural interface", "A computer you wear on your face.", ModItems.NEURAL_INTERFACE),
         DocPage("items/neural-connector.md", "Neural connector", "Opens the screen of your neural interface.", ModItems.NEURAL_CONNECTOR),
@@ -82,6 +88,8 @@ object Navigation {
   fun page(path: String): DocPage = pages.firstOrNull { it.path == path }
     ?: folders.map { it.overview }.firstOrNull { it.path == path }
     ?: throw IllegalArgumentException("$path is not in Navigation.kt")
+
+  fun page(item: Item): DocPage = pages.first { it.item === item }
 
   /** The link from one file to another. */
   fun link(from: String, to: String): String =

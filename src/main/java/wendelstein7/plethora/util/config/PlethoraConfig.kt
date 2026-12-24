@@ -10,6 +10,7 @@ class PlethoraConfig {
   @JvmField var scanner = Scanner()
   @JvmField var sensor = Sensor()
   @JvmField var neuralInterface = NeuralInterface()
+  @JvmField var noteBlock = NoteBlock()
 
   @Comment("Some methods have a particular cost: they consume a set amount of energy from their owner. This level " +
     "regenerates over time.\n\nNote: These values only apply to the default handler. Other mods may add custom " +
@@ -145,6 +146,13 @@ class PlethoraConfig {
       "computercraft:wireless_modem_normal",
       "computercraft:wireless_modem_advanced"
     )
+  }
+
+  @ConfigSerializable
+  class NoteBlock {
+    @JvmField
+    @Comment("The most notes and sounds a note block module can play in each tick. Any others have to wait for the next tick.")
+    var maxNotesPerTick = 8
   }
 
   @ConfigSerializable

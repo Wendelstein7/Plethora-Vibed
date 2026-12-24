@@ -2,6 +2,7 @@ package wendelstein7.plethora.integration.vanilla.registry
 
 import wendelstein7.plethora.api.meta.IMetaProvider
 import wendelstein7.plethora.api.meta.IMetaRegistry
+import wendelstein7.plethora.integration.vanilla.meta.block.BlockLightMeta
 import wendelstein7.plethora.integration.vanilla.meta.block.BlockMeta
 import wendelstein7.plethora.integration.vanilla.meta.block.BlockReferenceMeta
 import wendelstein7.plethora.integration.vanilla.meta.block.BlockStateMeta
@@ -18,6 +19,7 @@ object VanillaMetaRegistration {
       // integration.vanilla.block
       provider("block", BlockMeta)
       provider("blockReference", BlockReferenceMeta)
+      provider("blockLight", BlockLightMeta)
       provider("blockState", BlockStateMeta)
 
       // integration.vanilla.blockentity

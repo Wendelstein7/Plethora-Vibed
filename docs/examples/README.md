@@ -82,6 +82,9 @@ The page of each item has a shorter program to begin with:
 | [Wool farm](../items/kinetic.md#example) | Kinetic augment, in a turtle |
 | [Clock](../items/glasses.md#example) | Overlay glasses |
 | [Stopwatch](../items/keyboard.md#example) | Keyboard and overlay glasses |
+| [Time for bed](../items/clock.md#example) | Clock |
+| [Weather station](../items/daylight-detector.md#example) | Daylight sensor |
+| [Ode to Joy](../items/note-block.md#example) | Note block |
 | [Low health warning](../items/neural-interface.md#example) | Neural interface with a speaker |
 | [What is inside](../items/neural-connector.md#example) | Any neural interface |
 | [Ripe crops](../items/manipulator-mark-1.md#example) | Manipulator with a block scanner |

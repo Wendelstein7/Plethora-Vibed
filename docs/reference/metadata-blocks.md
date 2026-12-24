@@ -43,6 +43,14 @@ What `getBlockMeta` returns.
 | `beeCount` | `integer` | How many bees are inside. |
 | `honeyLevel` | `integer` | How much honey there is, from 0 to 5. |
 
+### With a daylight sensor
+Only if there is a [daylight sensor](../items/daylight-detector.md) in the same manipulator or neural interface.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `light.block` | `integer` | The light level from blocks nearby, from 0 to 15. |
+| `light.sky` | `integer` | The light level from the sky, from 0 to 15. Missing in worlds without a sky. |
+
 ## Examples
 
 A furnace, from `getBlockMeta`:

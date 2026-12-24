@@ -49,6 +49,14 @@ You need to know the basics of CC: Tweaked, such as how to write and run a progr
 | | [Overlay glasses](items/glasses.md) | Draw on your screen and in the world |
 | | [Keyboard](items/keyboard.md) | Lets you type while you walk around |
 
+Three normal items of Minecraft are modules as well:
+
+| | Module | What it does |
+| --- | --- | --- |
+| | [Clock](items/clock.md) | Tells the time and the phase of the moon |
+| | [Daylight sensor](items/daylight-detector.md) | Tells how light it is and what the weather is |
+| | [Note block](items/note-block.md) | Plays notes and other sounds |
+
 ## Other items and blocks
 
 | | Item | What it does |
@@ -72,6 +80,7 @@ Each of these has its own page, with its recipe, where it fits, its methods and 
 | Kinetic augment | | ✓ | ✓ | ✓ |
 | Overlay glasses | | ✓ | | |
 | Keyboard | | ✓ | | ✓ |
+| Clock, daylight sensor and note block | ✓ | ✓ | ✓ | ✓ |
 
 - A **manipulator** is a block which makes modules available to the computer next to it. The Mk I holds one module, and
   the Mk II holds five. Right-click a slot with a module to insert it, or with an empty hand to take it out.
@@ -874,6 +883,9 @@ The page of each item has a shorter program to begin with:
 | [Wool farm](items/kinetic.md#example) | Kinetic augment, in a turtle |
 | [Clock](items/glasses.md#example) | Overlay glasses |
 | [Stopwatch](items/keyboard.md#example) | Keyboard and overlay glasses |
+| [Time for bed](items/clock.md#example) | Clock |
+| [Weather station](items/daylight-detector.md#example) | Daylight sensor |
+| [Ode to Joy](items/note-block.md#example) | Note block |
 | [Low health warning](items/neural-interface.md#example) | Neural interface with a speaker |
 | [What is inside](items/neural-connector.md#example) | Any neural interface |
 | [Ripe crops](items/manipulator-mark-1.md#example) | Manipulator with a block scanner |
@@ -897,11 +909,13 @@ This is an unofficial port of [SquidDev's Plethora](https://github.com/SquidDev-
 | `inventory.getItem(slot).consume()` | `inventory.consume(slot)` |
 | `inventory.getItem(slot).drop(limit)` | `inventory.drop(slot, limit)` |
 | `heal` of food | `hunger` |
+| `minecraft:noteblock` as the name of a module | `minecraft:note_block` |
 | `canvas.addItem(position, item, damage, scale)` | `canvas.addItem(position, item, scale)` |
 | `"inventory"` and `"ender_chest"` as names in `pushItems` | A [bound introspection module](items/introspection.md) |
 
 - Launching yourself costs [energy](guide/energy.md), but you have 250 instead of 100.
 - Upgrading a scanner or sensor also needs a netherite ingot.
+- `playSound` of a [note block](items/note-block.md) uses the normal pitch by default, instead of a very low one.
 - A keyboard is no longer bound to a computer. Right-click any computer up to 32 blocks away instead.
 - The neural interface goes in the face slot of Trinkets Updated, instead of your helmet slot.
 
@@ -910,7 +924,6 @@ This is an unofficial port of [SquidDev's Plethora](https://github.com/SquidDev-
 - Neural interfaces on mobs, and the methods to control them
 - The chat recorder
 - Computers in minecarts
-- The clock, daylight sensor and note block as modules
 - Lines on the 3D canvas
 - `suck`, and methods to move fluids
 - Support for other mods
@@ -971,6 +984,7 @@ These are the types you can use:
 | `plethora.NeuralInterface` | The modules in a neural interface |
 | `plethora.Manipulator` | The modules in a manipulator |
 | `plethora.Scanner`, `plethora.Sensor`, … | A single module |
+| `plethora.Clock`, `plethora.DaylightSensor`, `plethora.NoteBlock` | Modules from Minecraft, or the block itself |
 | `plethora.TurtleKinetic` | The kinetic augment of a turtle |
 | `plethora.RedstoneIntegrator` | A redstone integrator |
 | `plethora.Furnace`, `plethora.BrewingStand`, `plethora.Sign` | Blocks of Minecraft |
@@ -2064,6 +2078,395 @@ end
 
 ---
 
+<!-- items/clock.md -->
+
+# Clock
+
+A normal clock tells a computer the time, the day and the phase of the moon.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `minecraft:clock` | `minecraft:clock` | 64 |
+
+- It works everywhere, also inside or underground.
+- In the Nether, which has no time of its own, it gives the time of the Overworld.
+- **Right-click a manipulator** with a clock to put it in.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. *empty*, Gold Ingot, *empty*
+2. Gold Ingot, Redstone Dust, Gold Ingot
+3. *empty*, Gold Ingot, *empty*
+
+This is Minecraft's own recipe.
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
+| Turtle | Left or right upgrade | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
+| Pocket computer | Back or top upgrade | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
+
+## Example
+
+Tells you when you can go to bed. Press Ctrl+T to stop it.
+
+```lua
+-- Tells you when it is time to go to bed.
+-- Needs a clock, in anything it fits in.
+local clock = peripheral.find("manipulator") or peripheral.find("minecraft:clock") or peripheral.wrap("back")
+if not clock or not clock.getTime then error("This program needs a clock", 0) end
+
+local night
+while true do
+  -- You can sleep between these times, or whenever there is a thunderstorm
+  local time = clock.getTime()
+  local isNight = time >= 12542 and time <= 23459
+  if isNight ~= night then
+    night = isNight
+    if night then
+      print("Time for bed!")
+    else
+      print("Good morning, it is day " .. clock.getDay())
+    end
+  end
+  sleep(1)
+end
+```
+
+[Open this program as a file](examples/bedtime.lua)
+
+## Lua methods
+
+The [methods of all modules](reference/modules.md) are available as well.
+
+ComputerCraft can tell the time by itself as well: `os.time()` gives it in hours, and `os.day()` gives the day.
+
+### getTime
+
+```lua
+getTime(): integer
+```
+
+Get the time of the day, in ticks.
+
+**Returns** `integer`
+
+A day has 24000 ticks. It starts at 0, a bit after sunrise. Noon is at 6000, sunset is around 12000 and midnight is at 18000.
+
+```lua
+local clock = peripheral.find("manipulator")
+if clock.getTime() < 12000 then
+  print("It is day")
+else
+  print("It is night")
+end
+```
+
+### getDay
+
+```lua
+getDay(): integer
+```
+
+Get the number of days this world exists.
+
+**Returns** `integer`
+
+Starts at 0. Sleeping goes to the next day.
+
+### getCelestialAngle
+
+```lua
+getCelestialAngle(): number
+```
+
+Get the angle of the sun in degrees. It is 0 when right above you.
+
+**Returns** `number`
+
+It is 0 at noon and 180 at midnight. In between it is around 80 at sunset and 280 at sunrise.
+
+### getMoonPhase
+
+```lua
+getMoonPhase(): integer
+```
+
+Get the phase of the moon, from 0 to 7.
+
+**Returns** `integer`
+
+0 is a full moon and 4 is a new moon. The phases before 4 get smaller, and those after it get larger again. More slimes
+appear in swamps when the moon is fuller.
+
+```lua
+if peripheral.find("manipulator").getMoonPhase() == 0 then
+  print("There is a full moon tonight")
+end
+```
+
+---
+
+<!-- items/daylight-detector.md -->
+
+# Daylight sensor
+
+A normal daylight sensor tells a computer how light it is, and what the weather is.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `minecraft:daylight_detector` | `minecraft:daylight_detector` | 64 |
+
+- **Use it as a block as well:** put a daylight sensor next to a computer or on a wired network. It has the same methods, and
+  its type is `minecraft:daylight_detector`. It still gives a redstone signal.
+- **Together with a [block scanner](items/scanner.md)** in the same manipulator or neural interface,
+  [`getBlockMeta`](items/scanner.md#getblockmeta) also gives the [light](reference/metadata-blocks.md#with-a-daylight-sensor)
+  of each block.
+- **Right-click a manipulator** with a daylight sensor to put it in. Sneak to place it on top as a block instead.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Glass, Glass, Glass
+2. Nether Quartz, Nether Quartz, Nether Quartz
+3. Any wooden slab, Any wooden slab, Any wooden slab
+
+This is Minecraft's own recipe.
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+| Turtle | Left or right upgrade | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+| Pocket computer | Back or top upgrade | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+
+## Example
+
+Shows the weather and how light it is. Press Ctrl+T to stop it.
+
+```lua
+-- Shows the weather, and how light it is.
+-- Needs a daylight sensor: as a module in anything it fits in, or as a block next to the computer.
+local sensor = peripheral.find("manipulator") or peripheral.find("minecraft:daylight_detector") or peripheral.wrap("back")
+if not sensor or not sensor.getWeather then error("This program needs a daylight sensor", 0) end
+
+while true do
+  local sky = sensor.hasSky() and sensor.getSkyLight() or 0
+  local block = sensor.getBlockLight()
+
+  term.clear()
+  term.setCursorPos(1, 1)
+  print("Weather: " .. sensor.getWeather())
+  print("Light from the sky: " .. sky)
+  print("Light from blocks: " .. block)
+  if sky <= 7 and block == 0 then print("Watch out for monsters!") end
+  sleep(1)
+end
+```
+
+[Open this program as a file](examples/weather_station.lua)
+
+## Lua methods
+
+The [methods of all modules](reference/modules.md) are available as well.
+
+### hasSky
+
+```lua
+hasSky(): boolean
+```
+
+Get whether this world has a sky.
+
+**Returns** `boolean`
+
+This is the case in the Overworld, but not in the Nether.
+
+### getSkyLight
+
+```lua
+getSkyLight(): integer
+```
+
+Get the light level from the sky.
+
+**Returns** `integer`
+
+From 0 to 15. It is 15 outside on a clear day and 4 at night, and lower below other blocks. It also gets darker when it
+rains.
+
+Errors with "The world has no sky" if there is none, so check `hasSky` first.
+
+### getBlockLight
+
+```lua
+getBlockLight(): integer
+```
+
+Get the light level from blocks nearby.
+
+**Returns** `integer`
+
+From 0 to 15. This is the light of things such as torches, no matter what time it is. Monsters only appear where it is 0.
+
+```lua
+local sensor = peripheral.find("minecraft:daylight_detector")
+if sensor.getBlockLight() == 0 then
+  print("You should place some torches")
+end
+```
+
+### getWeather
+
+```lua
+getWeather(): string
+```
+
+Get the weather: "clear", "rain" or "thunder".
+
+**Returns** `string`
+
+This is the weather of the whole world. It also is `"rain"` when it snows, and in deserts, where it stays dry.
+
+---
+
+<!-- items/note-block.md -->
+
+# Note block
+
+A normal note block lets a computer play notes, as well as any other sound of the game.
+
+## Features
+
+| Name of the item | Name of the module | Stacks up to |
+| --- | --- | --- |
+| `minecraft:note_block` | `minecraft:note_block` | 64 |
+
+- **Use it as a block as well:** put a note block next to a computer or on a wired network. It has the same methods, and its
+  type is `minecraft:note_block`. You can still play it by hand.
+- Everybody nearby hears the sounds. They come from the module, so from you if it is in your neural interface.
+- **Right-click a manipulator** with a note block to put it in. Sneak to place it on top as a block instead.
+- It can play 8 sounds in each tick (1/20th of a second), which can be changed in the settings. If there are more, the program
+  waits until it is their turn. None of them get lost.
+
+## Crafting
+
+The rows of the crafting grid, from top to bottom:
+
+1. Any planks, Any planks, Any planks
+2. Any planks, Redstone Dust, Any planks
+3. Any planks, Any planks, Any planks
+
+This is Minecraft's own recipe.
+
+## Where it fits
+
+| Place | Slot | What it adds |
+| --- | --- | --- |
+| [Manipulator](items/manipulator-mark-1.md) | Any slot | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
+| [Neural interface](items/neural-interface.md) | Any of the five module slots | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
+| Turtle | Left or right upgrade | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
+| Pocket computer | Back or top upgrade | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
+
+## Example
+
+Plays a well-known melody.
+
+```lua
+-- Plays the Ode to Joy, by Ludwig van Beethoven.
+-- Needs a note block: as a module in anything it fits in, or as a block next to the computer.
+local notes = peripheral.find("manipulator") or peripheral.find("minecraft:note_block") or peripheral.wrap("back")
+if not notes or not notes.playNote then error("This program needs a note block", 0) end
+
+local PITCHES = { C = 6, D = 8, E = 10, F = 11, G = 13 }
+local BEAT = 0.4
+
+-- Each note, and how many beats it takes
+local function play(melody)
+  for note, beats in melody:gmatch("(%a)([%d.]*)") do
+    -- Notes which are played right after each other sound at the same time
+    notes.playNote("harp", PITCHES[note])
+    notes.playNote("bass", PITCHES[note], 1)
+    sleep((tonumber(beats) or 1) * BEAT)
+  end
+end
+
+play("E E F G G F E D C C D E E1.5 D0.5 D2")
+play("E E F G G F E D C C D E D1.5 C0.5 C2")
+```
+
+[Open this program as a file](examples/ode_to_joy.lua)
+
+## Lua methods
+
+The [methods of all modules](reference/modules.md) are available as well.
+
+Neither of these wait for the sound to end. Sounds which are played right after each other are heard at the same time, so use
+`sleep` in between to play a melody.
+
+### playNote
+
+```lua
+playNote(instrument: string|integer, pitch: integer[, volume: number])
+```
+
+Play a note, like a note block does.
+
+**Parameters**
+
+- `instrument` (`string|integer`): The name of an instrument, or its number starting at 0.
+- `pitch` (`integer`): From 0 to 24. Each step is a semitone, so 12 steps are an octave. 0 is a low F sharp.
+- `volume` (`number`, optional): From 0.1 to 5. 3 by default, which is as loud as a normal note block. Higher volumes can be heard from further away.
+
+These are some of the instruments, in the order of their numbers: `"harp"`, `"basedrum"`, `"snare"`, `"hat"`, `"bass"`,
+`"flute"`, `"bell"`, `"guitar"`, `"chime"`, `"xylophone"`, `"iron_xylophone"`, `"cow_bell"`, `"didgeridoo"`, `"bit"`,
+`"banjo"` and `"pling"`.
+
+```lua
+-- Play a chord
+local notes = peripheral.find("minecraft:note_block")
+notes.playNote("harp", 6)
+notes.playNote("harp", 10)
+notes.playNote("harp", 13)
+```
+
+Errors with "Unknown instrument" if there is no such instrument, and with "Pitch out of bounds" or "Volume out of bounds" for
+numbers which are too low or high.
+
+### playSound
+
+```lua
+playSound(sound: string[, pitch: number[, volume: number]])
+```
+
+Play any sound of the game.
+
+**Parameters**
+
+- `sound` (`string`): The name of a sound, such as `"minecraft:entity.cow.ambient"`. These are the same as for the `/playsound` command.
+- `pitch` (`number`, optional): How fast and high it sounds, from 0 to 2. 1 by default, which is the normal speed.
+- `volume` (`number`, optional): From 0.1 to 5. 1 by default. Higher volumes can be heard from further away.
+
+```lua
+peripheral.find("minecraft:note_block").playSound("minecraft:entity.cow.ambient")
+```
+
+Errors with "No such sound" if it does not exist.
+
+---
+
 <!-- items/neural-interface.md -->
 
 # Neural interface
@@ -2145,6 +2548,9 @@ end
 | [Frickin' laser beam](items/laser.md) | [`fire`](items/laser.md#fire) |
 | [Block scanner](items/scanner.md) | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
 | [Entity sensor](items/sensor.md) | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+| [Clock](items/clock.md) | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
+| [Daylight Detector](items/daylight-detector.md) | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+| [Note Block](items/note-block.md) | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
 
 Use these with `peripheral.wrap("back")`, which has the methods of all modules at once. Speakers and modems are on the side
 of their slot, or use `peripheral.find`. The [methods of all modules](reference/modules.md) are available as soon as
@@ -2291,6 +2697,9 @@ end
 | [Frickin' laser beam](items/laser.md) | [`fire`](items/laser.md#fire) |
 | [Block scanner](items/scanner.md) | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
 | [Entity sensor](items/sensor.md) | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+| [Clock](items/clock.md) | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
+| [Daylight Detector](items/daylight-detector.md) | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+| [Note Block](items/note-block.md) | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
 
 Use these with `peripheral.find("manipulator")`. The [methods of all modules](reference/modules.md) are available as
 well.
@@ -2374,6 +2783,9 @@ Also have a look at the [laser turret](examples/README.md#laser-turret).
 | [Frickin' laser beam](items/laser.md) | [`fire`](items/laser.md#fire) |
 | [Block scanner](items/scanner.md) | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
 | [Entity sensor](items/sensor.md) | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
+| [Clock](items/clock.md) | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
+| [Daylight Detector](items/daylight-detector.md) | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+| [Note Block](items/note-block.md) | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
 
 Use these with `peripheral.find("manipulator")`. The [methods of all modules](reference/modules.md) are available as
 well.
@@ -3682,6 +4094,9 @@ Errors with "Scale must be > 0" if it is not.
 Plethora adds methods to some blocks of Minecraft. Put them next to a computer, or on a wired network, to use them as a
 peripheral. Those with an inventory also have [the methods of CC: Tweaked](https://tweaked.cc/generic_peripheral/inventory.html).
 
+[Note blocks](items/note-block.md) and [daylight sensors](items/daylight-detector.md) are a peripheral as well.
+These have a page of their own, as you can also use them as a module.
+
 ## Furnace
 
 Also works for blast furnaces and smokers. Their types are `minecraft:furnace`, `minecraft:blast_furnace` and
@@ -4044,6 +4459,14 @@ What `getBlockMeta` returns.
 | --- | --- | --- |
 | `beeCount` | `integer` | How many bees are inside. |
 | `honeyLevel` | `integer` | How much honey there is, from 0 to 5. |
+
+### With a daylight sensor
+Only if there is a [daylight sensor](items/daylight-detector.md) in the same manipulator or neural interface.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `light.block` | `integer` | The light level from blocks nearby, from 0 to 15. |
+| `light.sky` | `integer` | The light level from the sky, from 0 to 15. Missing in worlds without a sky. |
 
 ## Examples
 

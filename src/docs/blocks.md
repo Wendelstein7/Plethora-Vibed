@@ -4,6 +4,9 @@
 Plethora adds methods to some blocks of Minecraft. Put them next to a computer, or on a wired network, to use them as a
 peripheral. Those with an inventory also have [the methods of CC: Tweaked](https://tweaked.cc/generic_peripheral/inventory.html).
 
+[Note blocks](../../docs/items/note-block.md) and [daylight sensors](../../docs/items/daylight-detector.md) are a peripheral as well.
+These have a page of their own, as you can also use them as a module.
+
 ## Furnace
 Also works for blast furnaces and smokers. Their types are `minecraft:furnace`, `minecraft:blast_furnace` and
 `minecraft:smoker`.
