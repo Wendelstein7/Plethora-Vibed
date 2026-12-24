@@ -1,4 +1,4 @@
-[Plethora docs](../README.md) › [Guides](README.md) › Energy
+[Plethora: Vibed docs](../README.md) › [Guides](README.md) › Energy
 
 # Energy
 

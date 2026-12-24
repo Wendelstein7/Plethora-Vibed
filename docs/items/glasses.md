@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/glasses.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Overlay glasses
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Overlay glasses
 
 # Overlay glasses
 

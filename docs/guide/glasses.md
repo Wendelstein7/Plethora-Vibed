@@ -1,4 +1,4 @@
-[Plethora docs](../README.md) › [Guides](README.md) › Drawing with glasses
+[Plethora: Vibed docs](../README.md) › [Guides](README.md) › Drawing with glasses
 
 # Drawing with glasses
 

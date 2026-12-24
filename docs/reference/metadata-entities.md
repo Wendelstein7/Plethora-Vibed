@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/metadata-entities.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Reference](README.md) › Entity metadata
+[Plethora: Vibed docs](../README.md) › [Reference](README.md) › Entity metadata
 
 # Entity metadata
 

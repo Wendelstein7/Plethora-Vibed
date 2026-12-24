@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/redstone-integrator.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Redstone integrator
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Redstone integrator
 
 # Redstone integrator
 

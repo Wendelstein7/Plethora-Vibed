@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/metadata-items.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Reference](README.md) › Item details
+[Plethora: Vibed docs](../README.md) › [Reference](README.md) › Item details
 
 # Item details
 

@@ -1,5 +1,5 @@
 {
-  "itemGroup.plethora.main": "Plethora",
+  "itemGroup.plethora.main": "Plethora: Vibed",
 
   "block.plethora.manipulator_mark_1": "Manipulator Mk I",
   "block.plethora.manipulator_mark_2": "Manipulator Mk II",
@@ -62,7 +62,7 @@
   "gui.plethora.neuralInterface.modules": "View modules",
   "gui.plethora.neuralInterface.peripherals": "View peripherals",
 
-  "gui.plethora.config.title": "Plethora",
+  "gui.plethora.config.title": "Plethora: Vibed",
   "gui.plethora.config.scanner.title": "Scanner",
   "gui.plethora.config.scanner.ore_colours": "Ore Colors"
 }

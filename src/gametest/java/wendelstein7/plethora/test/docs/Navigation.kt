@@ -24,7 +24,7 @@ class DocFolder(val name: String, val title: String, val description: String, va
  * lines at the top and bottom of each page. Files are read on GitHub, so there is no menu to do this for us.
  */
 object Navigation {
-  private const val HOME = "Plethora docs"
+  private const val HOME = "Plethora: Vibed docs"
 
   private val examples = DocPage("examples/README.md", "Examples", "Complete programs to use and change.")
 
@@ -137,7 +137,7 @@ object Navigation {
   /** The index of everything, and the overview of each folder. */
   fun overviews(intro: String, version: String): Map<String, String> = buildMap {
     put("README.md", buildString {
-      appendLine("$GENERATED\n\n# Plethora documentation\n\n$intro\n")
+      appendLine("$GENERATED\n\n# Plethora: Vibed documentation\n\n$intro\n")
       appendLine("These pages are part of the mod's repository, so they describe exactly this version: **$version**.\n")
       for (folder in folders) {
         appendLine("## ${folder.title}\n")

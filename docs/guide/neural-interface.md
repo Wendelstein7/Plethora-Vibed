@@ -1,4 +1,4 @@
-[Plethora docs](../README.md) › [Guides](README.md) › Using a neural interface
+[Plethora: Vibed docs](../README.md) › [Guides](README.md) › Using a neural interface
 
 # Using a neural interface
 

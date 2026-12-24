@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/sensor.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Entity sensor
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Entity sensor
 
 # Entity sensor
 

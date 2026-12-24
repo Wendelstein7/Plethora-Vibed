@@ -6,9 +6,6 @@ plugins {
   kotlin("jvm").version(kotlinVersion)
 
   id("net.fabricmc.fabric-loom") version "1.19.7"
-  id("maven-publish")
-  id("signing")
-  id("com.modrinth.minotaur") version "2.+"
 }
 
 val modVersion: String by project
@@ -30,8 +27,6 @@ val clothConfigVersion: String by project
 val modMenuVersion: String by project
 
 val trinketsVersion: String by project
-
-
 
 val archivesBaseName = "plethora"
 version = modVersion
@@ -220,57 +215,5 @@ tasks {
     mods.from(gametestJar)
     jvmArgs.add("-Dfabric.client.gametest")
     runDir = layout.buildDirectory.dir("run/productionClientGameTest")
-  }
-}
-
-modrinth {
-  token.set(findProperty("modrinthApiKey") as String? ?: "")
-  projectId.set("LDfFdCXe")
-  versionNumber.set("$minecraftVersion-$modVersion")
-  versionName.set(modVersion)
-  versionType.set("release")
-  uploadFile.set(tasks.jar as Any)
-  changelog.set("Release notes can be found on the [GitHub repository](https://github.com/SwitchCraftCC/Plethora-Fabric/commits/$minecraftVersion).")
-  gameVersions.add(minecraftVersion)
-  loaders.add("fabric")
-
-  syncBodyFrom.set(provider { file("README.md").readText() })
-
-  dependencies {
-    required.project("fabric-api")
-    required.project("fabric-language-kotlin")
-    required.project("cc-tweaked")
-    required.project("trinkets")
-  }
-}
-
-tasks.modrinth { dependsOn(tasks.modrinthSyncBody) }
-tasks.publish { dependsOn(tasks.modrinth) }
-
-publishing {
-  publications {
-    register("mavenJava", MavenPublication::class) {
-      from(components["java"])
-    }
-  }
-
-  repositories {
-    maven {
-      name = "lemmmyRepo"
-      url = uri("https://repo.lem.sh/releases")
-
-      if (!System.getenv("MAVEN_USERNAME").isNullOrEmpty()) {
-        credentials {
-          username = System.getenv("MAVEN_USERNAME")
-          password = System.getenv("MAVEN_PASSWORD")
-        }
-      } else {
-        credentials(PasswordCredentials::class)
-      }
-
-      authentication {
-        create<BasicAuthentication>("basic")
-      }
-    }
   }
 }

@@ -15,7 +15,7 @@ class DynamicRegistryProvider(
   out: FabricPackOutput,
   registriesFuture: CompletableFuture<HolderLookup.Provider>
 ) : FabricDynamicRegistryProvider(out, registriesFuture) {
-  override fun getName() = "Plethora-Fabric dynamic registries"
+  override fun getName() = "Plethora dynamic registries"
 
   override fun configure(registries: HolderLookup.Provider, entries: Entries) {
     entries.addOurs(registries, Registries.DAMAGE_TYPE)

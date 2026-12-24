@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/neural-interface.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Neural interface
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Neural interface
 
 # Neural interface
 

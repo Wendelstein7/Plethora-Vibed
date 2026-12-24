@@ -1,6 +1,3 @@
-/*
- * Based on sc-library (https://github.com/SwitchCraftCC/sc-library), Copyright (c) 2022, used under the MIT License.
- */
 package wendelstein7.plethora.gameplay.data.recipes
 
 import com.mojang.serialization.codecs.RecordCodecBuilder

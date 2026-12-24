@@ -1,6 +1,6 @@
 <!-- Generated from Navigation.kt. Run ./gradlew generateDocs after changing it. -->
 
-[Plethora docs](../README.md) › Items and blocks
+[Plethora: Vibed docs](../README.md) › Items and blocks
 
 # Items and blocks
 

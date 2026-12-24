@@ -1,4 +1,4 @@
-// 26.3	-999999999-01-01T00:00:00	Plethora/Tags for minecraft:block
+// 26.3	-999999999-01-01T00:00:00	Plethora: Vibed/Tags for minecraft:block
 f176d303e332b60888d95d82c41193de9ac3042b data/minecraft/tags/block/mineable/pickaxe.json
 8883f37d9a94165f529c995b1d4f95c1383f2d52 data/plethora/tags/block/block_scanner_ores.json
 d195e0760769702a795c0c24c3023f5324e0bc39 data/plethora/tags/block/laser_dont_drop.json

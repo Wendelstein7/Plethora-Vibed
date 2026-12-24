@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/keyboard.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Keyboard
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Keyboard
 
 # Keyboard
 

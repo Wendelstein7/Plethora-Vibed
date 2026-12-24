@@ -1,4 +1,4 @@
-[Plethora docs](../README.md) › [Guides](README.md) › Using AI and editors
+[Plethora: Vibed docs](../README.md) › [Guides](README.md) › Using AI and editors
 
 # Using AI and editors
 

@@ -2,15 +2,19 @@
   "schemaVersion": 1,
   "id": "plethora",
   "version": "${version}",
-  "name": "Plethora",
-  "description": "Peripheral provider for ComputerCraft, ported to Fabric.",
+  "name": "Plethora: Vibed",
+  "description": "Gives your ComputerCraft computers eyes, hands and lasers. An unofficial fork of Plethora for recent versions of Minecraft, ported with extensive use of an LLM. All ideas came from SquidDev and other contributors, but SquidDev does not endorse or support this fork.",
   "authors": [
     "SquidDev",
     "Lemmmy"
   ],
+  "contributors": [
+    "Wendelstein7"
+  ],
   "contact": {
-    "website": "https://plethora.madefor.cc",
-    "repo": "https://github.com/SwitchCraftCC/Plethora-Fabric"
+    "homepage": "https://github.com/Wendelstein7/Plethora-Vibed",
+    "sources": "https://github.com/Wendelstein7/Plethora-Vibed",
+    "issues": "https://github.com/Wendelstein7/Plethora-Vibed/issues"
   },
   "license": "MIT",
   "icon": "assets/plethora/icon.png",

@@ -1,6 +1,6 @@
 <!-- Generated from Navigation.kt. Run ./gradlew generateDocs after changing it. -->
 
-# Plethora documentation
+# Plethora: Vibed documentation
 
 Plethora is an addon for [CC: Tweaked](https://tweaked.cc). It gives your computers eyes, hands and lasers: scan the blocks
 around you, sense mobs, move items, fly, and draw on your screen or in the world.
@@ -9,7 +9,11 @@ around you, sense mobs, move items, fly, and draw on your screen or in the world
 
 New here? Begin with [Getting started](guide/getting-started.md).
 
-These pages are part of the mod's repository, so they describe exactly this version: **Plethora 2.0.0 for Minecraft 26.3**.
+Plethora: Vibed is an unofficial fork, which was ported to recent versions of Minecraft with extensive use of an LLM. All ideas
+came from SquidDev and other contributors, but SquidDev does not endorse or support it. Read more
+[about this fork](../README.md#about-this-fork).
+
+These pages are part of the mod's repository, so they describe exactly this version: **Plethora: Vibed 2.0.1 for Minecraft 26.3**.
 
 ## Guides
 

@@ -1,6 +1,6 @@
 <!-- Generated from Navigation.kt. Run ./gradlew generateDocs after changing it. -->
 
-[Plethora docs](../README.md) › Reference
+[Plethora: Vibed docs](../README.md) › Reference
 
 # Reference
 

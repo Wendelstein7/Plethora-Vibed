@@ -1,76 +1,89 @@
-# Plethora-Fabric
+# Plethora: Vibed
 
-Plethora is a ComputerCraft/CC:Tweaked peripheral provider for Minecraft 26.3. Plethora-Fabric is a port of 
-[Plethora](https://github.com/SquidDev-CC/plethora) for Fabric. It aims to provide both metadata and
-peripherals for vanilla Minecraft and (*TODO*) mainstream mods.
+Give your [CC: Tweaked](https://tweaked.cc) computers eyes, hands and lasers, on Minecraft 26.3 with Fabric.
 
-Plethora also adds a series of "modules" to the game. These modules can be used by the player with varying success.
-They really come in to their element when put in a manipulator, providing a series of methods which allow
-interacting with your environment. This includes:
-- Introspection: investigating the current player's inventory (and ender chest)
-- Scanner: scans blocks in an area, gathering metadata about them.
-- Sensor: scans entities in an area. Like the scanner this allows getting metadata.
-- Frickin' laser beam. It fires lasers.
-- Kinetic augment: allows remote access to your muscles, making them even stronger than before.
+![Coloured boxes show where ores are inside a mountain](docs/images/ore_xray.png)
 
-If you've ever wanted to embed a computer in your skull then today is your lucky day. Plethora provides a neural
-interface which can be attached to your head. Using a neural connector allows you to interact with it. You can insert
-modules (which will be wrapped as peripherals) and manipulate them with the built-in computer.
+Plethora adds **modules** to Minecraft: items which let your programs scan the blocks around you, sense mobs, move items,
+fire lasers, fly, and draw on your screen or in the world. Put them in a manipulator, a turtle or a pocket computer. Or wear
+them on your face, in a neural interface: a computer which goes wherever you go.
 
-You can also add a kinetic augment to the neural interface. This allows it to control you in various ways.
+| | Item | What it does |
+| --- | --- | --- |
+| <img src="docs/images/items/module_scanner.png" alt="Block scanner" width="32"> | [Block scanner](docs/items/scanner.md) | Finds and inspects the blocks around you, such as ores |
+| <img src="docs/images/items/module_sensor.png" alt="Entity sensor" width="32"> | [Entity sensor](docs/items/sensor.md) | Finds and inspects players, mobs and items |
+| <img src="docs/images/items/module_introspection.png" alt="Introspection module" width="32"> | [Introspection module](docs/items/introspection.md) | Reads and changes the inventory of a player |
+| <img src="docs/images/items/module_laser.png" alt="Frickin' laser beam" width="32"> | [Frickin' laser beam](docs/items/laser.md) | Fires lasers, which hurt mobs and break blocks |
+| <img src="docs/images/items/module_kinetic.png" alt="Kinetic augment" width="32"> | [Kinetic augment](docs/items/kinetic.md) | Launches you into the air, or lets a turtle use items like a player |
+| <img src="docs/images/items/module_glasses.png" alt="Overlay glasses" width="32"> | [Overlay glasses](docs/items/glasses.md) | Draw on your screen and in the world |
+| <img src="docs/images/items/module_keyboard.png" alt="Keyboard" width="32"> | [Keyboard](docs/items/keyboard.md) | Lets you type while you walk around, or from a distance |
+| <img src="docs/images/items/neural_interface.png" alt="Neural interface" width="32"> | [Neural interface](docs/items/neural-interface.md) | A computer you wear on your face, with room for five modules |
+| <img src="docs/images/items/neural_connector.png" alt="Neural connector" width="32"> | [Neural connector](docs/items/neural-connector.md) | Opens the screen of your neural interface |
+| <img src="docs/images/items/manipulator_mark_1.png" alt="Manipulator Mk I" width="32"> | [Manipulator Mk I](docs/items/manipulator-mark-1.md) | A block which lets computers use one module |
+| <img src="docs/images/items/manipulator_mark_2.png" alt="Manipulator Mk II" width="32"> | [Manipulator Mk II](docs/items/manipulator-mark-2.md) | A block which lets computers use five modules at once |
+| <img src="docs/images/items/redstone_integrator.png" alt="Redstone integrator" width="32"> | [Redstone integrator](docs/items/redstone-integrator.md) | A block which reads and gives redstone signals on all sides |
 
-## Port status
-The port to Fabric is still ongoing. SwitchCraft's needs were prioritised in the port, but we eventually aim to support
-as much of the original mod as possible. See [Coming from the original](docs/guide/original.md) for a list of differences
-to the original mod, and how to migrate your code.
+## About this fork
 
-## Requirements
-- Minecraft 26.3
-- [Fabric](https://fabricmc.net/use/installer)
-- [Fabric API](https://modrinth.com/mod/fabric-api)
-- [CC: Tweaked](https://modrinth.com/mod/cc-tweaked)
-- [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)
-- [Trinkets Updated](https://modrinth.com/mod/trinkets-updated)
+**Plethora: Vibed** is an unofficial fork of [SwitchCraft's Fabric port](https://github.com/SwitchCraftCC/Plethora-Fabric) of
+[SquidDev's original Plethora](https://github.com/SquidDev-CC/plethora). It was ported to recent Minecraft versions with
+extensive use of an LLM (Claude Opus 5.6).
 
-Worlds, items and configs from Plethora for Minecraft 1.20.1 are not converted.
+- It exists for one reason: having Plethora on an up-to-date version of Minecraft. It is explicitly **not** a continuation of
+  SquidDev's creation.
+- It adds no creativity or ideas of its own. All the fun and creativity came from SquidDev and the other contributors.
+- SquidDev does not endorse or support this fork in any way. Please don't bother SquidDev or SwitchCraft with problems you
+  have with it.
+- There is no guarantee that it is free of bugs, or that it will get updates.
 
-## Building
-Building requires JDK 25.
+## Installation
 
-- `./gradlew build`: build the mod, which can then be found in `build/final`.
-- `./gradlew runGameTest`: run the server tests.
-- `./gradlew runClientGameTest`: run the client tests. These save screenshots to `build/run/clientGameTest/screenshots`.
-- `./gradlew runProductionClientGameTest`: run the client tests against the final jar.
-- `./gradlew runDatagen`: regenerate the files in `src/generated`.
+Download the jar from the [releases page](https://github.com/Wendelstein7/Plethora-Vibed/releases), and put it in your `mods`
+folder. It is needed on the server as well as on all clients, along with:
+
+| Required | Version |
+| --- | --- |
+| [Minecraft](https://www.minecraft.net) with [Fabric](https://fabricmc.net/use/installer) | 26.3, with Fabric Loader 0.19.4 or newer |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | 0.166.2 or newer |
+| [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | 1.14.2 or newer |
+| [CC: Tweaked](https://modrinth.com/mod/cc-tweaked) | 1.122.0 or newer |
+| [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | 4.2.1 or newer |
+
+[Mod Menu](https://modrinth.com/mod/modmenu) is optional, and lets you change the settings in the game.
+
+Items, blocks and settings from Plethora for Minecraft 1.20.1 are **not** converted. Make a backup of your world first.
 
 ## Documentation
-**[Read the documentation](docs/README.md)**. It is part of this repository, so it always matches this version of the mod:
 
-- [Getting started](docs/guide/getting-started.md) and other guides
-- [Every item and block](docs/items/README.md), with recipes, methods and a program to try
-- [All other methods and metadata](docs/reference/README.md)
-- [Example programs](docs/examples/README.md)
-- [Files for AI assistants and editors](docs/guide/ai.md)
+**[Read the documentation](docs/README.md)**. It is part of this repository, so it always matches this version of the mod.
 
-After changing a method, run `./gradlew generateDocs` to update it. See [how the documentation is made](src/docs/README.md).
+- **[Getting started](docs/guide/getting-started.md)**, and other [guides](docs/guide/README.md) about positions, drawing and
+  energy
+- **[Items and blocks](docs/items/README.md):** a page for each of the above, with its crafting recipe, where it fits, all of its
+  Lua methods and a program to try
+- **[Example programs](docs/examples/README.md):** an ore finder, a radar, a jetpack, a laser turret and more
+- **[Reference](docs/reference/README.md):** everything you can draw, and everything you can find out about blocks, items and
+  entities
+- **[Coming from the original](docs/guide/original.md):** what to change in your old programs
+- **[AI assistants and editors](docs/guide/ai.md):** all of this in a single file, and types for the Lua language server
 
-## Images
-![](https://squiddev-cc.github.io/plethora/images/squids-laser.png)
+## Development
 
-> You know, I have one simple request. And that is to have ~~sharks~~ squid with frickin' laser beams attached to their heads!
+Found a bug? [Open an issue](https://github.com/Wendelstein7/Plethora-Vibed/issues) here, along with your `latest.log`.
+Contributions are welcome, but there is no promise that anybody has the time to look at them.
 
-![](https://squiddev-cc.github.io/plethora/images/modules.png)
+Building requires JDK 25.
 
-> Various modules available
-
-## Modpacks
-
-Modpack use: **allowed**
-
-Please note that each custom SwitchCraft mod has its own license, so check the license of each mod before using it in
-your modpack.
+| Command | What it does |
+| --- | --- |
+| `./gradlew build` | Runs the server tests and builds the mod, which can then be found in `build/final` |
+| `./gradlew runGameTest` | Runs the server tests, and checks the documentation |
+| `./gradlew runClientGameTest` | Runs the client tests, and saves screenshots to `build/run/clientGameTest/screenshots` |
+| `./gradlew runProductionClientGameTest` | Runs the client tests against the final jar |
+| `./gradlew runDatagen` | Updates the files in `src/generated` |
+| `./gradlew generateDocs` | Updates the documentation. See [how it is made](src/docs/README.md). |
 
 ## License
 
-This mod and its source code is licensed under the 
-[MIT license](https://github.com/SwitchCraftCC/Plethora-Fabric/blob/HEAD/LICENSE).
+Plethora is available under the [MIT license](LICENSE), and so is this fork. You can use it in modpacks. All credit goes to
+SquidDev, Lemmmy and [everybody else who worked on it](https://github.com/SwitchCraftCC/Plethora-Fabric/graphs/contributors).

@@ -1,10 +1,11 @@
-# Plethora
+# Plethora: Vibed
 
 > Plethora is an addon for CC: Tweaked (ComputerCraft), for Minecraft 26.3 with Fabric. It gives Lua programs access to
 > the world and the player: scanning blocks, sensing entities, reading inventories, firing lasers, moving, and drawing on
 > the screen and in the world.
 
-This is the documentation of Plethora-Fabric 2.x. The original Plethora for Minecraft 1.12 has different methods, so don't
+This is the documentation of Plethora: Vibed 2.x, an unofficial fork for recent versions of Minecraft, which SquidDev (the
+author of the original Plethora) does not endorse or support. The original for Minecraft 1.12 has different methods, so don't
 rely on knowledge or examples of that version.
 
 Keep these facts in mind when writing programs:

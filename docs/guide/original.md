@@ -1,9 +1,9 @@
-[Plethora docs](../README.md) › [Guides](README.md) › Coming from the original
+[Plethora: Vibed docs](../README.md) › [Guides](README.md) › Coming from the original
 
 # Coming from the original
 
-This is a port of [SquidDev's Plethora](https://github.com/SquidDev-CC/plethora) for Minecraft 1.12, by way of
-[SwitchCraft's version](https://github.com/SwitchCraftCC/Plethora-Fabric) for 1.20. Most programs only need small changes.
+This is an unofficial port of [SquidDev's Plethora](https://github.com/SquidDev-CC/plethora) for Minecraft 1.12, see
+[about this fork](../../README.md#about-this-fork). Most programs only need small changes.
 
 ## Changed
 

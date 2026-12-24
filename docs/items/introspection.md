@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/introspection.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Introspection module
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Introspection module
 
 # Introspection module
 

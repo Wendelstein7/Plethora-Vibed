@@ -1,4 +1,4 @@
-[Plethora docs](../README.md) › [Guides](README.md) › Getting started
+[Plethora: Vibed docs](../README.md) › [Guides](README.md) › Getting started
 
 # Getting started
 

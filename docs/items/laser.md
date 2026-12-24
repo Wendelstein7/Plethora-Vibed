@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/laser.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Frickin' laser beam
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Frickin' laser beam
 
 # Frickin' laser beam
 

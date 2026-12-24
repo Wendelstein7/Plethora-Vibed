@@ -16,7 +16,7 @@ object SourceWarning {
   fun add(file: String, text: String, page: String): String {
     if (file.endsWith(".lua")) return "-- $TEXT Read the finished page instead: docs/$page\n${remove(text)}"
     val title = when (page) {
-      "README.md" -> "Plethora documentation"
+      "README.md" -> "Plethora: Vibed documentation"
       "llms.txt" -> page
       else -> Navigation.page(page).title
     }

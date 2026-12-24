@@ -1,4 +1,4 @@
-[Plethora docs](../README.md) › [Guides](README.md) › Scanner and sensor
+[Plethora: Vibed docs](../README.md) › [Guides](README.md) › Scanner and sensor
 
 # Scanner and sensor
 

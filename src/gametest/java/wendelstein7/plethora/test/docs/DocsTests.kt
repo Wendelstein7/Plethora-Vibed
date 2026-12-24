@@ -153,7 +153,7 @@ class DocsTests {
       }
       val intro = Notes.read(sources.resolve("index.md")).replace("](../", "](").trim()
       val plethora = FabricLoader.getInstance().getModContainer("plethora").get().metadata.version.friendlyString
-      val version = "Plethora $plethora for Minecraft ${SharedConstants.getCurrentVersion().name()}"
+      val version = "Plethora: Vibed $plethora for Minecraft ${SharedConstants.getCurrentVersion().name()}"
       for ((file, text) in Navigation.overviews(intro, version)) sync(docs.resolve(file), text, outdated)
       for ((file, text) in AiFiles(docs, Notes.read(sources.resolve("ai.md"))).generate()) sync(docs.resolve(file), text, outdated)
     } catch (e: IllegalArgumentException) {

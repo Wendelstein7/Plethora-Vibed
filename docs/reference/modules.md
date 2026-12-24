@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/modules.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Reference](README.md) › Methods of all modules
+[Plethora: Vibed docs](../README.md) › [Reference](README.md) › Methods of all modules
 
 # Methods of all modules
 

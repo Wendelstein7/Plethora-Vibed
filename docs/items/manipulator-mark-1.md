@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/manipulator-mark-1.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Manipulator Mk I
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Manipulator Mk I
 
 # Manipulator Mk I
 

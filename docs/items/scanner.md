@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/scanner.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Block scanner
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Block scanner
 
 # Block scanner
 

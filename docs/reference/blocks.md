@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/blocks.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Reference](README.md) › Furnaces, brewing stands and signs
+[Plethora: Vibed docs](../README.md) › [Reference](README.md) › Furnaces, brewing stands and signs
 
 # Furnaces, brewing stands and signs
 

@@ -1,4 +1,4 @@
-[Plethora docs](../README.md) › Examples
+[Plethora: Vibed docs](../README.md) › Examples
 
 # Examples
 

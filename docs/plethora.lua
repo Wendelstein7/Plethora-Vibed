@@ -1,5 +1,5 @@
 ---@meta
--- Type definitions for Plethora, for use with the Lua language server (such as in Visual Studio Code).
+-- Type definitions for Plethora: Vibed, for use with the Lua language server (such as in Visual Studio Code).
 --
 -- Tell your editor what a peripheral is, and it knows the rest:
 --   local ni = peripheral.wrap("back") --[[@as plethora.NeuralInterface]]

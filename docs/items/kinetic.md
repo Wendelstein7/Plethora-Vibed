@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/kinetic.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Items and blocks](README.md) › Kinetic augment
+[Plethora: Vibed docs](../README.md) › [Items and blocks](README.md) › Kinetic augment
 
 # Kinetic augment
 

@@ -1,6 +1,6 @@
 <!-- Generated from the code and src/docs/canvas-3d.md. Run ./gradlew generateDocs after changing either. -->
 
-[Plethora docs](../README.md) › [Reference](README.md) › 3D canvas
+[Plethora: Vibed docs](../README.md) › [Reference](README.md) › 3D canvas
 
 # 3D canvas
 
