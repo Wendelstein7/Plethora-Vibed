@@ -28,8 +28,8 @@ The [methods of all modules](../../docs/reference/modules.md) are available as w
 ## launch
 - `power`: How hard to launch, from 0 to 4.
 
-Not available in a turtle. This costs 10 [energy](../../docs/guide/energy.md) for each unit of power. You fall more softly if you
-launch yourself upwards while falling.
+Not available in a turtle. This costs 10 [energy](../../docs/guide/energy.md) for each unit of power. If you
+launch yourself upwards while you fall, you take less fall damage, or none.
 
 ```lua
 -- Jump high
@@ -40,7 +40,7 @@ peripheral.wrap("back").launch(0, -90, 2)
 Not available in a turtle.
 
 ## use
-- `duration`: How long to hold the button, in ticks (1/20th of a second). This is needed for things such as bows. 0 by default.
+- `duration`: How long to hold the button, in ticks (1/20 of a second). This is needed for things such as bows. 0 by default.
 - `hand`: Either `"main"` or `"off"`. The main hand by default. Turtles do not have this argument, and always use the selected slot.
 
 The second value is `"block"`, `"entity"` or `"item"`, depending on what it was used on.
@@ -59,8 +59,8 @@ turtle.select(1) -- With a bow in slot 1
 peripheral.find("plethora:kinetic").use(20)
 ```
 
-Select something else in the meantime to stop drawing the bow. A crossbow has to be held for 25 ticks to load it, and is
-fired by using it again. Turtles can not eat or drink.
+To cancel the shot, select another slot before the time is over. A crossbow has to be held for 25 ticks to load it, and
+is fired by using it again. Turtles cannot eat or drink.
 
 ## swing
 The second value is `"block"` or `"entity"`, or the reason why nothing happened.

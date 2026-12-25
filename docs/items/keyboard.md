@@ -15,8 +15,8 @@ a distance.
 | --- | --- | --- |
 | `plethora:module_keyboard` | `plethora:keyboard` | 16 |
 
-- **Right-click a computer** up to 32 blocks away to type on it. Press Escape to stop. Sneak while doing so if the computer
-  is close, as you would otherwise open its screen.
+- **Right-click a computer** up to 32 blocks away to type on it. Press Escape to stop. If the computer is
+  close, sneak while you right-click. Otherwise, you open its screen.
 - **In a neural interface**, your programs get everything you type while no screen is open.
 
 ![A stopwatch on the screen, which is controlled with the keyboard](../images/pages/keyboard.png)
@@ -102,8 +102,9 @@ while true do
 end
 ```
 
-- Your keys also keep doing what they normally do in Minecraft, so choose keys that you don't use for anything else.
-- A key which you release while a screen is open does not give a `key_up` event.
+- Your keys also keep doing what they normally do in Minecraft, so choose keys that you do not use for anything else.
+- If you release a key while a screen is open, your program gets no `key_up` event. It may then think that you still hold
+  the key.
 
 ---
 

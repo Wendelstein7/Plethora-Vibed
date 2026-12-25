@@ -16,7 +16,7 @@ The block scanner looks at the blocks around you. See [the guide](../guide/scann
 
 - It reaches 8 blocks in every direction. [Upgrading](../guide/scanner-and-sensor.md#upgrades) it increases this to at most 16.
 - **Hold it in either hand** to see nearby ores through walls, without any computer. Each ore has its own colour, which
-  you can change in the settings of Plethora with Mod Menu.
+  you can change with Mod Menu, or in `config/plethora.hocon`.
 
 ![Coloured lights show ores through the ground, while holding a scanner](../images/pages/scanner.png)
 
@@ -49,7 +49,7 @@ The second recipe increases the level of the scanner by one, until it reaches 16
 | Turtle | Left or right upgrade | [`getBlockMeta`](#getblockmeta), [`scan`](#scan) |
 | Pocket computer | Back or top upgrade | [`getBlockMeta`](#getblockmeta), [`scan`](#scan) |
 
-Turtles and pocket computers can not hold a scanner with a higher level.
+Turtles and pocket computers cannot hold a scanner with a higher level.
 
 ## Example
 
@@ -138,7 +138,7 @@ Get metadata about a single block nearby.
 
 Gives more information than `scan`, such as the text on a sign. See [block metadata](../reference/metadata-blocks.md).
 
-Errors with "X coordinate out of bounds" (or Y or Z) if it is too far away.
+Gives the error "X coordinate out of bounds" (or Y or Z) if it is too far away.
 
 ---
 

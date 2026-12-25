@@ -16,7 +16,7 @@ The neural connector opens the screen of the [neural interface](../items/neural-
 
 - **Right-click** while holding it to open the screen. This also turns on the computer if it is off.
 - The screen shows the terminal, along with the slots for modules, speakers and modems.
-- You don't need it to keep programs running, so you can leave it at home afterwards.
+- You do not need it to keep programs running, so you can leave it at home afterwards.
 
 ![The screen of a neural interface, after running the program below](../images/pages/neural-connector.png)
 
@@ -64,7 +64,7 @@ print("Methods: " .. table.concat(methods, ", "))
 
 ## Lua methods
 
-The neural connector itself can not be used by programs. See the
+The neural connector itself cannot be used by programs. See the
 [neural interface](../items/neural-interface.md#lua-methods) for what its computer can do.
 
 ---

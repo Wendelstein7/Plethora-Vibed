@@ -17,8 +17,8 @@ The origin stays where it is when you walk away. Use [`recenter`](#origin3drecen
 A canvas keeps its contents when the computer restarts, so most programs start with this.
 
 ## Origin3d
-Returned by [`create`](#canvas3dcreate). It is only visible in the dimension it was created in, and if it is closer than
-your render distance.
+Returned by [`create`](#canvas3dcreate). You only see it in the dimension where you created it or last used
+[`recenter`](#origin3drecenter), and only within your render distance.
 
 ## Origin3d.addBox
 - `x`: The position of the western side.
@@ -62,7 +62,7 @@ Call this again and again to keep things around you while you walk.
 ## Item3d.getItem
 
 ## Item3d.setItem
-Errors with "Unknown item" if there is no item with that name.
+Gives the error "Unknown item" if there is no item with that name.
 
 ## Frame3d
 A frame is a [2D canvas](../../docs/reference/canvas-2d.md) in the world, on which you can use all of its objects. 64 units are one

@@ -28,7 +28,7 @@ Every entity. This is also everything that `sense` returns: use `getMetaByID` to
 | `z` | `number` | How far to the south its eyes are, seen from the sensor. |
 | `yaw` | `number` | The horizontal direction it looks in, from -180 to 180. |
 | `pitch` | `number` | The vertical direction it looks in, from -90 (up) to 90 (down). |
-| `motionX` | `number` | Its speed according to the server. For players, this only includes movement caused by the server, such as knockback. |
+| `motionX` | `number` | Its speed. For players, this does not include walking, so use `deltaPosX` for them. |
 | `motionY` | `number` | See `motionX`. |
 | `motionZ` | `number` | See `motionX`. |
 | `deltaPosX` | `number` | How far it really moved in the last tick. Use this for players, as it includes walking. |
@@ -49,7 +49,7 @@ All fields of [`ScannedEntity`](../reference/metadata-entities.md#scannedentity)
 | Field | Type | Description |
 | --- | --- | --- |
 | `health` | `number` | Its health. A heart is 2. |
-| `maxHealth` | `number` | Its health when it is not hurt. |
+| `maxHealth` | `number` | The highest health it can have. |
 | `absorption` | `number` | Its extra (yellow) hearts. |
 | `armor.helmet` | [`Item`](../reference/metadata-items.md) | What it wears on its head. |
 | `armor.chestplate` | [`Item`](../reference/metadata-items.md) | What it wears on its body. |
@@ -77,7 +77,7 @@ All fields of [`ScannedEntity`](../reference/metadata-entities.md#scannedentity)
 | Field | Type | Description |
 | --- | --- | --- |
 | `food.hunger` | `integer` | How much food they have, from 0 to 20. |
-| `food.saturation` | `number` | How long it takes before they lose food again. |
+| `food.saturation` | `number` | A hidden reserve. Players lose this first, and only then food. |
 | `food.hungry` | `boolean` | Whether they can eat. |
 | `heldItemSlot` | `integer` | The selected slot of the hotbar, from 0 to 8. Add 1 to use it with an inventory. |
 

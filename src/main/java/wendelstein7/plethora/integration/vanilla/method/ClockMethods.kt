@@ -15,7 +15,7 @@ object ClockMethods {
 
   val GET_TIME = method("getTime", "function():integer -- Get the time of the day, in ticks.") { getTime(it.world) % DAY }
 
-  val GET_DAY = method("getDay", "function():integer -- Get the number of days this world exists.") { getTime(it.world) / DAY }
+  val GET_DAY = method("getDay", "function():integer -- Get the number of days that have passed in this world.") { getTime(it.world) / DAY }
 
   val GET_CELESTIAL_ANGLE = method(
     "getCelestialAngle", "function():number -- Get the angle of the sun in degrees. It is 0 when right above you."

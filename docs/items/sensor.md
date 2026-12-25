@@ -50,7 +50,7 @@ The second recipe increases the level of the sensor by one, until it reaches 32 
 | Turtle | Left or right upgrade | [`getMetaByID`](#getmetabyid), [`getMetaByName`](#getmetabyname), [`sense`](#sense) |
 | Pocket computer | Back or top upgrade | [`getMetaByID`](#getmetabyid), [`getMetaByName`](#getmetabyname), [`sense`](#sense) |
 
-Turtles and pocket computers can not hold a sensor with a higher level.
+Turtles and pocket computers cannot hold a sensor with a higher level.
 
 ## Example
 
@@ -145,8 +145,8 @@ Get metadata about a nearby entity, by its name.
 
 **Returns** [`EntityMeta`](../reference/metadata-entities.md#entitymeta) or `nil`
 
-Returns one of them if there are several, or `nil` if there are none. Names given with a name tag do not work here: use
-`sense` and look at `displayName` instead.
+If there are several matches, you get only one. If there are none, you get `nil`. You cannot search for the name on a
+name tag: use `sense` and look at `displayName` instead.
 
 ---
 

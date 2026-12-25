@@ -78,7 +78,7 @@ Get the description of a method, or a table with those of all methods.
 
 **Returns** `string` or `table`
 
-Works on every object of Plethora, also on a canvas or a rectangle. Errors with "No such method" if there is none with
+Works on every object of Plethora, also on a canvas or a rectangle. Gives the error "No such method" if there is none with
 that name.
 
 ```lua

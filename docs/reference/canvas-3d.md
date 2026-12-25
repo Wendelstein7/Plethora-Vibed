@@ -42,8 +42,8 @@ A canvas keeps its contents when the computer restarts, so most programs start w
 
 ## Origin3d
 
-Returned by [`create`](#canvas3dcreate). It is only visible in the dimension it was created in, and if it is closer than
-your render distance.
+Returned by [`create`](#canvas3dcreate). You only see it in the dimension where you created it or last used
+[`recenter`](#origin3drecenter), and only within your render distance.
 
 Methods: [`addBox`](#origin3daddbox), [`addFrame`](#origin3daddframe), [`addItem`](#origin3dadditem), [`clear`](#origin3dclear), [`recenter`](#origin3drecenter), [`remove`](#origin3dremove)
 
@@ -191,7 +191,7 @@ Set the item to show.
 
 - `item` (`string`): The name of an item, such as `"minecraft:diamond"`.
 
-Errors with "Unknown item" if there is no item with that name.
+Gives the error "Unknown item" if there is no item with that name.
 
 ## Frame3d
 
@@ -211,7 +211,7 @@ Methods: [`getPosition`](#getposition), [`getRotation`](#getrotation), [`isDepth
 
 ## Methods of several objects
 
-Each object above lists which of these it has.
+The section of each object shows which of these methods it has.
 
 ### remove
 
@@ -255,7 +255,7 @@ Set the position of this object.
 isDepthTested(): boolean
 ```
 
-Get whether this object is hidden by the blocks in front of it.
+Check whether blocks can hide this object.
 
 **Returns** `boolean`
 
@@ -267,7 +267,7 @@ This is `true` by default.
 setDepthTested(depthTested: boolean)
 ```
 
-Set whether this object is hidden by the blocks in front of it. If not, it is visible through walls.
+Choose whether blocks can hide this object. Use `false` to see it through walls.
 
 **Parameters**
 
@@ -293,9 +293,9 @@ Set the rotation of this object in degrees. Without arguments it always faces th
 
 **Parameters**
 
-- `x` (`number`, optional): The rotation around the X axis.
-- `y` (`number`, optional): The rotation around the Y axis. This turns it to the left or right.
-- `z` (`number`, optional): The rotation around the Z axis.
+- `x` (`number`, optional): Tilts it forwards or backwards.
+- `y` (`number`, optional): Turns it to the left or right.
+- `z` (`number`, optional): Turns it like the hands of a clock.
 
 ### getColour
 
@@ -372,7 +372,7 @@ Set the scale of this object, or the thickness of a line.
 
 - `scale` (`number`): The new scale, which has to be more than 0.
 
-Errors with "Scale must be > 0" if it is not.
+Gives the error "Scale must be > 0" if it is not.
 
 ---
 

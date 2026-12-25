@@ -18,9 +18,9 @@ This is `true` by default.
 ## getRotation
 
 ## setRotation
-- `x`: The rotation around the X axis.
-- `y`: The rotation around the Y axis. This turns it to the left or right.
-- `z`: The rotation around the Z axis.
+- `x`: Tilts it forwards or backwards.
+- `y`: Turns it to the left or right.
+- `z`: Turns it like the hands of a clock.
 
 ## getColour
 `getColor` does the same.
@@ -44,4 +44,4 @@ This is `true` by default.
 ## setScale
 - `scale`: The new scale, which has to be more than 0.
 
-Errors with "Scale must be > 0" if it is not.
+Gives the error "Scale must be > 0" if it is not.

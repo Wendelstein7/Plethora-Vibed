@@ -80,7 +80,7 @@ The [methods of all modules](../reference/modules.md) are available as well.
 hasSky(): boolean
 ```
 
-Get whether this world has a sky.
+Check whether this world has a sky.
 
 **Returns** `boolean`
 
@@ -99,7 +99,7 @@ Get the light level from the sky.
 From 0 to 15. It is 15 outside on a clear day and 4 at night, and lower below other blocks. It also gets darker when it
 rains.
 
-Errors with "The world has no sky" if there is none, so check `hasSky` first.
+Gives the error "The world has no sky" if there is none, so check `hasSky` first.
 
 ### getBlockLight
 
@@ -130,7 +130,8 @@ Get the weather: "clear", "rain" or "thunder".
 
 **Returns** `string`
 
-This is the weather of the whole world. It also is `"rain"` when it snows, and in deserts, where it stays dry.
+This is the weather of the whole world. You also get `"rain"` in places where it snows, and in deserts,
+where no rain falls.
 
 ---
 

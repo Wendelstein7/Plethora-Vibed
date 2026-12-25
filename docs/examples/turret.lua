@@ -32,5 +32,5 @@ while true do
     local pitch = math.deg(-math.atan2(y, math.sqrt(x * x + z * z)))
     manipulator.fire(yaw, pitch, 2)
   end
-  sleep(0.5) -- Mobs can not be hurt again right away
+  sleep(0.5) -- Mobs cannot be hurt again right away
 end

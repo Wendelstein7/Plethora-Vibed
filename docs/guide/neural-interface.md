@@ -58,17 +58,18 @@ while true do
 end
 ```
 
-Your keys also keep doing what they normally do in Minecraft. Choose keys that you don't use for anything else, or change
+Your keys also keep doing what they normally do in Minecraft. Choose keys that you do not use for anything else, or change
 the controls of Minecraft.
 
-A key which you release while a screen is open does not give a `key_up` event.
+If you release a key while a screen is open, your program gets no `key_up` event. It may then think that you still hold
+the key.
 
 You can also use the keyboard without a neural interface. Right-click any computer up to 32 blocks away to type on it.
-Sneak while doing so if the computer is close.
+If the computer is close, sneak while you right-click. Otherwise, you open its screen.
 
 ## When programs stop
 
-A program gets an error if something it uses goes away:
+A program gets an error when something that it uses is no longer there:
 
 | Message | Meaning |
 | --- | --- |
@@ -81,8 +82,8 @@ To keep going after dying, start your program in a loop:
 
 ```lua
 while true do
-  local ok, err = pcall(shell.run, "my_program")
-  print(ok, err)
+  shell.run("my_program") -- This also shows the error, if there is one
+  print("The program stopped. Starting it again...")
   sleep(1)
 end
 ```

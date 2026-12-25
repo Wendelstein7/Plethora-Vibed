@@ -33,7 +33,7 @@ Returns `nil` if none of these modules are available.
 ## getDocs
 - `name`: The name of a method. Leave it out to get all of them.
 
-Works on every object of Plethora, also on a canvas or a rectangle. Errors with "No such method" if there is none with
+Works on every object of Plethora, also on a canvas or a rectangle. Gives the error "No such method" if there is none with
 that name.
 
 ```lua

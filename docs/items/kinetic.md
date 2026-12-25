@@ -88,8 +88,8 @@ Launch yourself in a direction.
 - `pitch` (`number`): The [vertical direction](../guide/scanner-and-sensor.md#directions) in degrees: -90 is up, 0 is straight ahead and 90 is down.
 - `power` (`number`): How hard to launch, from 0 to 4.
 
-Not available in a turtle. This costs 10 [energy](../guide/energy.md) for each unit of power. You fall more softly if you
-launch yourself upwards while falling.
+Not available in a turtle. This costs 10 [energy](../guide/energy.md) for each unit of power. If you
+launch yourself upwards while you fall, you take less fall damage, or none.
 
 ```lua
 -- Jump high
@@ -121,7 +121,7 @@ Right click with the item you are holding. Returns whether this did something, a
 
 **Parameters**
 
-- `duration` (`integer`, optional): How long to hold the button, in ticks (1/20th of a second). This is needed for things such as bows. 0 by default.
+- `duration` (`integer`, optional): How long to hold the button, in ticks (1/20 of a second). This is needed for things such as bows. 0 by default.
 - `hand` (`string`, optional): Either `"main"` or `"off"`. The main hand by default. Turtles do not have this argument, and always use the selected slot.
 
 **Returns** `boolean`, `string` or `nil`
@@ -142,8 +142,8 @@ turtle.select(1) -- With a bow in slot 1
 peripheral.find("plethora:kinetic").use(20)
 ```
 
-Select something else in the meantime to stop drawing the bow. A crossbow has to be held for 25 ticks to load it, and is
-fired by using it again. Turtles can not eat or drink.
+To cancel the shot, select another slot before the time is over. A crossbow has to be held for 25 ticks to load it, and
+is fired by using it again. Turtles cannot eat or drink.
 
 ### swing
 

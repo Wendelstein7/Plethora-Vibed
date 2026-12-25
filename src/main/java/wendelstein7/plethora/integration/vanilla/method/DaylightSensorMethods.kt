@@ -13,7 +13,7 @@ import wendelstein7.plethora.api.module.SubtargetedModuleMethod
 import wendelstein7.plethora.integration.vanilla.VanillaModules.DAYLIGHT_DETECTOR
 
 object DaylightSensorMethods {
-  val HAS_SKY = method("hasSky", "function():boolean -- Get whether this world has a sky.") { it.world.dimensionType().hasSkyLight() }
+  val HAS_SKY = method("hasSky", "function():boolean -- Check whether this world has a sky.") { it.world.dimensionType().hasSkyLight() }
 
   val GET_SKY_LIGHT = method("getSkyLight", "function():integer -- Get the light level from the sky.") {
     if (!it.world.dimensionType().hasSkyLight()) throw LuaException("The world has no sky")

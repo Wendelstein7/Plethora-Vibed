@@ -15,7 +15,7 @@ The entity sensor finds players, mobs, dropped items and other entities. See
 The second recipe increases the level of the sensor by one, until it reaches 32 blocks.
 
 ## Where it fits
-Turtles and pocket computers can not hold a sensor with a higher level.
+Turtles and pocket computers cannot hold a sensor with a higher level.
 
 ## Example
 Tells you which players and mobs come and go. This works wherever the sensor is.
@@ -50,5 +50,5 @@ name.
 ## getMetaByName
 - `name`: The name of a player, or the type of another entity: either its name (`"Sheep"`) or its ID (`"minecraft:sheep"`).
 
-Returns one of them if there are several, or `nil` if there are none. Names given with a name tag do not work here: use
-`sense` and look at `displayName` instead.
+If there are several matches, you get only one. If there are none, you get `nil`. You cannot search for the name on a
+name tag: use `sense` and look at `displayName` instead.

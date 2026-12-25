@@ -38,7 +38,7 @@ dot.setColour(0, 0, 255) -- Blue, and still translucent
 ## setScale
 - `scale`: The new scale, which has to be more than 0.
 
-Errors with "Scale must be > 0" if it is not.
+Gives the error "Scale must be > 0" if it is not.
 
 ## getPoint
 Returns the X and Y position of the point.
@@ -50,6 +50,6 @@ Returns the X and Y position of the point.
 ## insertPoint
 - `index`: Where to insert the point. It goes before the one which is there now.
 
-Errors with "Too many vertices" if there are already 255 points.
+Gives the error "Too many vertices" if there are already 255 points.
 
 ## removePoint

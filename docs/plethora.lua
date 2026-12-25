@@ -125,7 +125,7 @@ function Kinetic.look(yaw, pitch) end
 function Kinetic.swing() end
 
 --- Right click with the item you are holding. Returns whether this did something, and what it was used on.
----@param duration? integer How long to hold the button, in ticks (1/20th of a second). This is needed for things such as bows. 0 by default.
+---@param duration? integer How long to hold the button, in ticks (1/20 of a second). This is needed for things such as bows. 0 by default.
 ---@param hand? string Either `"main"` or `"off"`. The main hand by default. Turtles do not have this argument, and always use the selected slot.
 ---@return boolean
 ---@return string|nil
@@ -141,7 +141,7 @@ local TurtleKinetic = {}
 function TurtleKinetic.swing() end
 
 --- Right click with the item in the selected slot. Returns whether this did something, and what it was used on.
----@param duration? integer How long to hold the button, in ticks (1/20th of a second). This is needed for things such as bows. 0 by default.
+---@param duration? integer How long to hold the button, in ticks (1/20 of a second). This is needed for things such as bows. 0 by default.
 ---@return boolean
 ---@return string|nil
 function TurtleKinetic.use(duration) end
@@ -166,7 +166,7 @@ local Clock = {}
 ---@return number
 function Clock.getCelestialAngle() end
 
---- Get the number of days this world exists.
+--- Get the number of days that have passed in this world.
 ---@return integer
 function Clock.getDay() end
 
@@ -194,7 +194,7 @@ function DaylightSensor.getSkyLight() end
 ---@return string
 function DaylightSensor.getWeather() end
 
---- Get whether this world has a sky.
+--- Check whether this world has a sky.
 ---@return boolean
 function DaylightSensor.hasSky() end
 
@@ -787,7 +787,7 @@ function Text2d.getScale() end
 ---@return string
 function Text2d.getText() end
 
---- Get whether the text has a shadow.
+--- Check whether the text has a shadow.
 ---@return boolean
 function Text2d.hasShadow() end
 
@@ -941,7 +941,7 @@ function Box3d.getPosition() end
 ---@return number
 function Box3d.getSize() end
 
---- Get whether this object is hidden by the blocks in front of it.
+--- Check whether blocks can hide this object.
 ---@return boolean
 function Box3d.isDepthTested() end
 
@@ -962,7 +962,7 @@ function Box3d.setColor(colour) end
 ---@param colour integer The new colour, as `0xRRGGBBAA`.
 function Box3d.setColour(colour) end
 
---- Set whether this object is hidden by the blocks in front of it. If not, it is visible through walls.
+--- Choose whether blocks can hide this object. Use `false` to see it through walls.
 ---@param depthTested boolean `true` to hide the object behind blocks, or `false` to see it through walls.
 function Box3d.setDepthTested(depthTested) end
 
@@ -1002,14 +1002,14 @@ function Item3d.getRotation() end
 ---@return number
 function Item3d.getScale() end
 
---- Get whether this object is hidden by the blocks in front of it.
+--- Check whether blocks can hide this object.
 ---@return boolean
 function Item3d.isDepthTested() end
 
 --- Remove this object, and everything in it, from the canvas.
 function Item3d.remove() end
 
---- Set whether this object is hidden by the blocks in front of it. If not, it is visible through walls.
+--- Choose whether blocks can hide this object. Use `false` to see it through walls.
 ---@param depthTested boolean `true` to hide the object behind blocks, or `false` to see it through walls.
 function Item3d.setDepthTested(depthTested) end
 
@@ -1024,9 +1024,9 @@ function Item3d.setItem(item) end
 function Item3d.setPosition(x, y, z) end
 
 --- Set the rotation of this object in degrees. Without arguments it always faces the player.
----@param x? number The rotation around the X axis.
----@param y? number The rotation around the Y axis. This turns it to the left or right.
----@param z? number The rotation around the Z axis.
+---@param x? number Tilts it forwards or backwards.
+---@param y? number Turns it to the left or right.
+---@param z? number Turns it like the hands of a clock.
 function Item3d.setRotation(x, y, z) end
 
 --- Set the scale of this object, or the thickness of a line.
@@ -1049,14 +1049,14 @@ function Frame3d.getPosition() end
 ---@return number|nil
 function Frame3d.getRotation() end
 
---- Get whether this object is hidden by the blocks in front of it.
+--- Check whether blocks can hide this object.
 ---@return boolean
 function Frame3d.isDepthTested() end
 
 --- Remove this object, and everything in it, from the canvas.
 function Frame3d.remove() end
 
---- Set whether this object is hidden by the blocks in front of it. If not, it is visible through walls.
+--- Choose whether blocks can hide this object. Use `false` to see it through walls.
 ---@param depthTested boolean `true` to hide the object behind blocks, or `false` to see it through walls.
 function Frame3d.setDepthTested(depthTested) end
 
@@ -1067,9 +1067,9 @@ function Frame3d.setDepthTested(depthTested) end
 function Frame3d.setPosition(x, y, z) end
 
 --- Set the rotation of this object in degrees. Without arguments it always faces the player.
----@param x? number The rotation around the X axis.
----@param y? number The rotation around the Y axis. This turns it to the left or right.
----@param z? number The rotation around the Z axis.
+---@param x? number Tilts it forwards or backwards.
+---@param y? number Turns it to the left or right.
+---@param z? number Turns it like the hands of a clock.
 function Frame3d.setRotation(x, y, z) end
 
 --- A redstone integrator.
@@ -1081,7 +1081,7 @@ local RedstoneIntegrator = {}
 ---@return integer
 function RedstoneIntegrator.getAnalogInput(side) end
 
---- Get the strength of the redstone signal we are giving on a side.
+--- Get the strength of the redstone signal that the integrator gives on a side.
 ---@param side string A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
 ---@return integer
 function RedstoneIntegrator.getAnalogOutput(side) end
@@ -1091,7 +1091,7 @@ function RedstoneIntegrator.getAnalogOutput(side) end
 ---@return integer
 function RedstoneIntegrator.getAnalogueInput(side) end
 
---- Get the strength of the redstone signal we are giving on a side.
+--- Get the strength of the redstone signal that the integrator gives on a side.
 ---@param side string A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
 ---@return integer
 function RedstoneIntegrator.getAnalogueOutput(side) end
@@ -1101,17 +1101,17 @@ function RedstoneIntegrator.getAnalogueOutput(side) end
 ---@return integer
 function RedstoneIntegrator.getBundledInput(side) end
 
---- Get the bundled cable signal we are giving on a side.
+--- Get the bundled cable signal that the integrator gives on a side.
 ---@param side string A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
 ---@return integer
 function RedstoneIntegrator.getBundledOutput(side) end
 
---- Get whether a side receives a redstone signal.
+--- Check whether a side receives a redstone signal.
 ---@param side string A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
 ---@return boolean
 function RedstoneIntegrator.getInput(side) end
 
---- Get whether we are giving a redstone signal on a side.
+--- Check whether the integrator gives a redstone signal on a side.
 ---@param side string A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
 ---@return boolean
 function RedstoneIntegrator.getOutput(side) end
@@ -1140,7 +1140,7 @@ function RedstoneIntegrator.setBundledOutput(side, colours) end
 ---@param on boolean Whether to give a signal.
 function RedstoneIntegrator.setOutput(side, on) end
 
---- Get whether a side receives all of the given colours of a bundled cable signal.
+--- Check whether a side receives all of the given colours of a bundled cable signal.
 ---@param side string A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
 ---@param colours integer The colours to check. All of them have to be on.
 ---@return boolean
@@ -1200,7 +1200,7 @@ function Item.getMetadata() end
 ---@field z number How far to the south its eyes are, seen from the sensor.
 ---@field yaw number The horizontal direction it looks in, from -180 to 180.
 ---@field pitch number The vertical direction it looks in, from -90 (up) to 90 (down).
----@field motionX number Its speed according to the server. For players, this only includes movement caused by the server, such as knockback.
+---@field motionX number Its speed. For players, this does not include walking, so use `deltaPosX` for them.
 ---@field motionY number See `motionX`.
 ---@field motionZ number See `motionX`.
 ---@field deltaPosX number How far it really moved in the last tick. Use this for players, as it includes walking.
@@ -1220,12 +1220,12 @@ function Item.getMetadata() end
 
 ---@class plethora.EntityMeta.food
 ---@field hunger? integer How much food they have, from 0 to 20.
----@field saturation? number How long it takes before they lose food again.
+---@field saturation? number A hidden reserve. Players lose this first, and only then food.
 ---@field hungry? boolean Whether they can eat.
 
 ---@class plethora.EntityMeta: plethora.ScannedEntity
 ---@field health? number Its health. A heart is 2.
----@field maxHealth? number Its health when it is not hurt.
+---@field maxHealth? number The highest health it can have.
 ---@field absorption? number Its extra (yellow) hearts.
 ---@field heldItem? plethora.Item What it holds in its main hand.
 ---@field offhandItem? plethora.Item What it holds in its other hand.
@@ -1268,7 +1268,7 @@ function Item.getMetadata() end
 ---@field displayName? string Its name, such as `"Furnace"`.
 ---@field translationKey? string The key of its name, such as `"block.minecraft.furnace"`.
 ---@field state? table Its properties, such as `{ facing = "north", lit = false }`. These are the same as in the F3 screen.
----@field hardness? number How hard it is to break. -1 for blocks which can not be broken, such as bedrock.
+---@field hardness? number How hard it is to break. -1 for blocks which cannot be broken, such as bedrock.
 ---@field colour? integer Its colour on a map, as `0xRRGGBB`. Also available as `color`.
 ---@field color? integer See `colour`.
 ---@field lines? string[] All lines of text: four on the front, and then four on the back.

@@ -207,7 +207,7 @@ class Reference(private val docs: Path, private val sources: Path) {
 
       if (shared != null) {
         appendLine("## Methods of several objects\n")
-        appendLine("Each object above lists which of these it has.\n")
+        appendLine("The section of each object shows which of these methods it has.\n")
         for ((title, section) in shared.sections) {
           val method = page.objects.values.firstNotNullOfOrNull { it[title] }
             ?: throw IllegalArgumentException("${shared.file}: Unknown method $title")

@@ -11,9 +11,9 @@ A canvas is always 512 wide and 288 high, with 0, 0 at the top left. It is stret
 drawn in the order they were created, so later ones cover earlier ones.
 
 There is a [limit](../guide/glasses.md#good-to-know) to how much can be on a canvas. Methods which would go over it
-error with "Too many objects on the canvas".
+give the error "Too many objects on the canvas".
 
-An object which has been removed can not be used any more: its methods error with "This object has been removed".
+An object which has been removed cannot be used any more: its methods give the error "This object has been removed".
 
 ## Canvas2d
 
@@ -128,7 +128,7 @@ Create a new polygon, composed of many points.
 
 **Returns** [`Polygon2d`](../reference/canvas-2d.md#polygon2d)
 
-This only looks right for convex shapes: those without a dent. Combine several polygons for other shapes.
+This only works for shapes without corners that point inwards. A star, for example, looks wrong. Combine several polygons for other shapes.
 
 ```lua
 local canvas = peripheral.wrap("back").canvas()
@@ -305,7 +305,7 @@ Set the text of this object.
 hasShadow(): boolean
 ```
 
-Get whether the text has a shadow.
+Check whether the text has a shadow.
 
 **Returns** `boolean`
 
@@ -373,11 +373,11 @@ Set the item to show.
 
 - `item` (`string`): The name of an item, such as `"minecraft:diamond"`.
 
-Errors with "Unknown item" if there is no item with that name.
+Gives the error "Unknown item" if there is no item with that name.
 
 ## Methods of several objects
 
-Each object above lists which of these it has.
+The section of each object shows which of these methods it has.
 
 ### remove
 
@@ -496,7 +496,7 @@ Set the scale of this object, or the thickness of a line.
 
 - `scale` (`number`): The new scale, which has to be more than 0.
 
-Errors with "Scale must be > 0" if it is not.
+Gives the error "Scale must be > 0" if it is not.
 
 ### getPoint
 
@@ -552,7 +552,7 @@ Add a point, at the end unless an index is given.
 - `x` (`number`): The position from left to right.
 - `y` (`number`): The position from top to bottom.
 
-Errors with "Too many vertices" if there are already 255 points.
+Gives the error "Too many vertices" if there are already 255 points.
 
 ### removePoint
 

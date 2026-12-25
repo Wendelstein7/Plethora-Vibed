@@ -15,8 +15,8 @@ The introspection module gives access to the inventory of a player, including th
 | `plethora:module_introspection` | `plethora:introspection` | 16 |
 
 - **Right-click** with it to open your ender chest, wherever you are.
-- **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Do so again to remove the binding. A
-  bound module glows, and shows the name of its player.
+- **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Sneak and right-click again
+  to remove the binding. A bound module glows, and shows the name of its player.
 - Together with an [entity sensor](../items/sensor.md), it also tells you your health, food and much more.
 
 ## Crafting
@@ -40,10 +40,10 @@ The rows of the crafting grid, from top to bottom:
 
 - In a neural interface or pocket computer, it gives access to the player who has it.
 - In a manipulator, it gives access to the player it is bound to. Without a binding, it does nothing there.
-- Turtles and pocket computers can not hold a bound module.
+- Turtles and pocket computers cannot hold a bound module.
 - `getMetaOwner` needs an entity sensor in the same place, so it does not work in a pocket computer.
 
-If the module is bound to a player who isn't on the server, `getInventory`, `getEquipment` and `getEnder` error with
+If the module is bound to a player who is not on the server, `getInventory`, `getEquipment` and `getEnder` give the error
 "Player is not online".
 
 ## Example
@@ -267,7 +267,7 @@ Move items to another inventory. Returns the number of items moved.
 
 **Returns** `integer`
 
-Errors with "Target '…' does not exist" if there is no such inventory.
+Gives the error "Target '…' does not exist" if there is no such inventory.
 
 ```lua
 -- Put all cobblestone in the chest on top of the computer
@@ -296,7 +296,7 @@ Move items from another inventory into this one. Returns the number of items mov
 
 **Returns** `integer`
 
-Errors with "Source '…' does not exist" if there is no such inventory.
+Gives the error "Source '…' does not exist" if there is no such inventory.
 
 ### Inventory.consume
 

@@ -8,8 +8,8 @@
 > the screen and in the world.
 
 This is the documentation of Plethora: Vibed 2.x, an unofficial fork for recent versions of Minecraft, which SquidDev (the
-author of the original Plethora) does not endorse or support. The original for Minecraft 1.12 has different methods, so don't
-rely on knowledge or examples of that version.
+author of the original Plethora) does not endorse or support. The original for Minecraft 1.12 has different methods, so do
+not rely on knowledge or examples of that version.
 
 Keep these facts in mind when writing programs:
 

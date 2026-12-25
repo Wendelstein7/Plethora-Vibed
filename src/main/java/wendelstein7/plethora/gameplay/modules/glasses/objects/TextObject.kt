@@ -48,7 +48,7 @@ interface TextObject {
     }
 
     val HAS_SHADOW = BasicMethod.of(
-      "hasShadow", "function():boolean -- Get whether the text has a shadow.",
+      "hasShadow", "function():boolean -- Check whether the text has a shadow.",
       { unbaked, _ -> hasShadow(unbaked) }, false
     )
     private fun hasShadow(unbaked: IUnbakedContext<TextObject>) =

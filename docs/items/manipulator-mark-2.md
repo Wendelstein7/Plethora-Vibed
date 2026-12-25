@@ -17,7 +17,7 @@ find something with a sensor and shoot it with a laser.
 
 - **Right-click** one of the five slots with a module to insert it, and with an empty hand to take it out again.
 - All modules are part of the same peripheral.
-- Several modules of the same kind have no use. With two scanners, the one with the longest range is used.
+- A second module of the same kind adds nothing. With two scanners, the one with the longest range is used.
 - In all other ways it is the same as the [Mk I](../items/manipulator-mark-1.md#features).
 
 ![A manipulator with five modules next to a computer](../images/pages/manipulator-mark-2.png)
@@ -84,8 +84,8 @@ Also have a look at the [laser turret](../examples/README.md#laser-turret).
 | [Block scanner](../items/scanner.md) | [`getBlockMeta`](../items/scanner.md#getblockmeta), [`scan`](../items/scanner.md#scan) |
 | [Entity sensor](../items/sensor.md) | [`getMetaByID`](../items/sensor.md#getmetabyid), [`getMetaByName`](../items/sensor.md#getmetabyname), [`sense`](../items/sensor.md#sense) |
 | [Clock](../items/clock.md) | [`getCelestialAngle`](../items/clock.md#getcelestialangle), [`getDay`](../items/clock.md#getday), [`getMoonPhase`](../items/clock.md#getmoonphase), [`getTime`](../items/clock.md#gettime) |
-| [Daylight Detector](../items/daylight-detector.md) | [`getBlockLight`](../items/daylight-detector.md#getblocklight), [`getSkyLight`](../items/daylight-detector.md#getskylight), [`getWeather`](../items/daylight-detector.md#getweather), [`hasSky`](../items/daylight-detector.md#hassky) |
-| [Note Block](../items/note-block.md) | [`playNote`](../items/note-block.md#playnote), [`playSound`](../items/note-block.md#playsound) |
+| [Daylight sensor](../items/daylight-detector.md) | [`getBlockLight`](../items/daylight-detector.md#getblocklight), [`getSkyLight`](../items/daylight-detector.md#getskylight), [`getWeather`](../items/daylight-detector.md#getweather), [`hasSky`](../items/daylight-detector.md#hassky) |
+| [Note block](../items/note-block.md) | [`playNote`](../items/note-block.md#playnote), [`playSound`](../items/note-block.md#playsound) |
 
 Use these with `peripheral.find("manipulator")`. The [methods of all modules](../reference/modules.md) are available as
 well.

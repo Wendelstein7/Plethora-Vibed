@@ -19,7 +19,7 @@ What `getBlockMeta` returns.
 - `displayName` (string): Its name, such as `"Furnace"`.
 - `translationKey` (string): The key of its name, such as `"block.minecraft.furnace"`.
 - `state` (table): Its properties, such as `{ facing = "north", lit = false }`. These are the same as in the F3 screen.
-- `hardness` (number): How hard it is to break. -1 for blocks which can not be broken, such as bedrock.
+- `hardness` (number): How hard it is to break. -1 for blocks which cannot be broken, such as bedrock.
 - `colour` (integer): Its colour on a map, as `0xRRGGBB`. Also available as `color`.
 - `color` (integer): See `colour`.
 

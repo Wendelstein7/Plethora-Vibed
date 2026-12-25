@@ -18,8 +18,8 @@ A normal note block lets a computer play notes, as well as any other sound of th
   type is `minecraft:note_block`. You can still play it by hand.
 - Everybody nearby hears the sounds. They come from the module, so from you if it is in your neural interface.
 - **Right-click a manipulator** with a note block to put it in. Sneak to place it on top as a block instead.
-- It can play 8 sounds in each tick (1/20th of a second), which can be changed in the settings. If there are more, the program
-  waits until it is their turn. None of them get lost.
+- It can play 8 sounds in each tick (1/20 of a second). If there are more, the extra sounds play in the next ticks. The program waits
+  for them. The owner of a server can change this number in `config/plethora.hocon`.
 
 ![Notes come out of a note block next to a computer](../images/pages/note-block.png)
 
@@ -106,7 +106,7 @@ notes.playNote("harp", 10)
 notes.playNote("harp", 13)
 ```
 
-Errors with "Unknown instrument" if there is no such instrument, and with "Pitch out of bounds" or "Volume out of bounds" for
+Gives the error "Unknown instrument" if there is no such instrument, and "Pitch out of bounds" or "Volume out of bounds" for
 numbers which are too low or high.
 
 ### playSound
@@ -127,7 +127,7 @@ Play any sound of the game.
 peripheral.find("minecraft:note_block").playSound("minecraft:entity.cow.ambient")
 ```
 
-Errors with "No such sound" if it does not exist.
+Gives the error "No such sound" if it does not exist.
 
 ---
 

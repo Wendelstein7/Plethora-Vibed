@@ -9,8 +9,8 @@ The redstone integrator is a block which reads and gives redstone signals on all
   computer. `top` and `bottom` can be used instead of `up` and `down`.
 - Signals can be on or off, have a strength from 0 to 15, or be bundled with 16 colours.
 - It also powers the blocks next to it, just like a repeater does.
-- Like any solid block, it passes on the power of a lever or button on it to everything around it. Put these on a block
-  next to it instead.
+- Do not put a lever or button on the integrator itself, because it then powers everything around the integrator. Put it
+  on a block next to the integrator.
 - You need a pickaxe to break it.
 
 ![A redstone integrator with three lamps, one of which is on](../../docs/images/pages/redstone-integrator.png)
@@ -31,7 +31,8 @@ Also have a look at [a door for certain players](../../docs/examples/README.md#d
 All methods which have `Analog` in their name are also available with `Analogue`.
 
 ## Events
-A `redstone` event is queued when an input changes. Unlike that of a computer, it contains the name of the integrator:
+Your program gets a `redstone` event when an input changes. This event contains the name of the integrator. The computer's
+own `redstone` event has no name:
 
 ```lua
 local integrator = peripheral.find("redstone_integrator")
@@ -54,7 +55,7 @@ Returns the names in capital letters, such as `"NORTH"`. Other methods ignore th
 ## setAnalogOutput
 - `strength`: The strength of the signal, from 0 to 15.
 
-Errors with "Power out of range" for any other number.
+Gives the error "Power out of range" for any other number.
 
 ## getAnalogOutput
 

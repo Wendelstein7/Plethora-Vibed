@@ -26,14 +26,14 @@ class RedstoneIntegratorPeripheral(private val be: RedstoneIntegratorBlockEntity
     be.enqueueOutputTick()
   }
 
-  @LuaDoc("function(side:string):boolean -- Get whether we are giving a redstone signal on a side.")
+  @LuaDoc("function(side:string):boolean -- Check whether the integrator gives a redstone signal on a side.")
   @LuaFunction
   fun getOutput(args: IArguments): Boolean {
     val side = args.getSideIndex(0)
     return be.outputs[side] > 0
   }
 
-  @LuaDoc("function(side:string):boolean -- Get whether a side receives a redstone signal.")
+  @LuaDoc("function(side:string):boolean -- Check whether a side receives a redstone signal.")
   @LuaFunction
   fun getInput(args: IArguments): Boolean {
     val side = args.getSideIndex(0)
@@ -49,7 +49,7 @@ class RedstoneIntegratorPeripheral(private val be: RedstoneIntegratorBlockEntity
     be.enqueueOutputTick()
   }
 
-  @LuaDoc("function(side:string):integer -- Get the bundled cable signal we are giving on a side.")
+  @LuaDoc("function(side:string):integer -- Get the bundled cable signal that the integrator gives on a side.")
   @LuaFunction
   fun getBundledOutput(args: IArguments): Int {
     val side = args.getSideIndex(0)
@@ -64,7 +64,7 @@ class RedstoneIntegratorPeripheral(private val be: RedstoneIntegratorBlockEntity
   }
 
   @LuaDoc(
-    "function(side:string, colours:integer):boolean -- Get whether a side receives all of the given " +
+    "function(side:string, colours:integer):boolean -- Check whether a side receives all of the given " +
       "colours of a bundled cable signal."
   )
   @LuaFunction
@@ -83,7 +83,7 @@ class RedstoneIntegratorPeripheral(private val be: RedstoneIntegratorBlockEntity
     be.enqueueOutputTick()
   }
 
-  @LuaDoc("function(side:string):integer -- Get the strength of the redstone signal we are giving on a side.")
+  @LuaDoc("function(side:string):integer -- Get the strength of the redstone signal that the integrator gives on a side.")
   @LuaFunction("getAnalogOutput", "getAnalogueOutput")
   fun getAnalogOutput(args: IArguments): Int {
     val side = args.getSideIndex(0)

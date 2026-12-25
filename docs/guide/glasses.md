@@ -47,8 +47,8 @@ Colours are a single number: `0xRRGGBBAA`. It has two hexadecimal digits each fo
 | Half transparent black | `0x00000080` |
 
 > [!WARNING]
-> **Don't forget the alpha.** `0xFF0000` is not red. Without the last two digits everything shifts, and you
-> get `0x00FF0000`: an invisible green.
+> **Always write all eight digits.** `0xFF0000` is not red. It means the same as `0x00FF0000`: green with an alpha of 0, so
+> you see nothing.
 
 ## Groups
 
@@ -91,8 +91,9 @@ box.setDepthTested(false)
 
 ### Marking blocks
 
-A scanner gives positions relative to the block your eyes are in, while an origin is exactly at your eyes. Subtract where
-you are within that block, which you get from [`getMetaOwner`](../items/introspection.md#getmetaowner):
+A scanner gives positions relative to the block your eyes are in, while an origin is exactly at your eyes. So move
+the origin to the corner of that block. [`getMetaOwner().withinBlock`](../items/introspection.md#getmetaowner)
+tells you how far your eyes are from that corner:
 
 ```lua
 local ni = peripheral.wrap("back")
@@ -125,8 +126,9 @@ frame.addText({ 0, 0 }, "Hello world", 0xFFFFFFFF, 3)
 - Changing objects does not take a tick, so you can change hundreds of them at once. You see the result in the next tick.
 - Clear the canvas when your program starts, because it still has everything from the last time.
 - There can be at most 10,000 objects on your screen and in the world together. Adding more gives an error, until you
-  remove some. Every 16 characters of a text or points of a polygon count as another object, and a frame counts as 50. The
-  owner of a server can change this limit in the settings.
+  remove some. The owner of a server can change this limit in `config/plethora.hocon`.
+- A long text counts as more than one object: one extra for every 16 characters. A polygon counts one extra for every 16
+  points. A frame counts as 50 objects.
 - Thousands of objects can lower your frame rate, mostly boxes, items and text. Lots of rectangles and dots are fine.
 
 ---

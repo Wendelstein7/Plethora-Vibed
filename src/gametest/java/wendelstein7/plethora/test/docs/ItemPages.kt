@@ -74,7 +74,8 @@ class ItemPages(recipes: List<RecipeDoc>, private val uses: Map<Pair<Place, Item
     return (methods + if (use.events) listOf("[Events]($page#events) for the keys you press") else emptyList()).joinToString(", ")
   }
 
-  private fun name(item: Item) = ItemStack(item).hoverName.string
+  /** The title of its page, as this is what we call it everywhere else. */
+  private fun name(item: Item) = Navigation.pages.first { it.item === item }.title
 
   companion object {
     /** Available everywhere, so not worth mentioning each time. */

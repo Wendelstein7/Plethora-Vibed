@@ -5,8 +5,8 @@ The introspection module gives access to the inventory of a player, including th
 
 ## Features
 - **Right-click** with it to open your ender chest, wherever you are.
-- **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Do so again to remove the binding. A
-  bound module glows, and shows the name of its player.
+- **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Sneak and right-click again
+  to remove the binding. A bound module glows, and shows the name of its player.
 - Together with an [entity sensor](../../docs/items/sensor.md), it also tells you your health, food and much more.
 
 ## Crafting
@@ -14,10 +14,10 @@ The introspection module gives access to the inventory of a player, including th
 ## Where it fits
 - In a neural interface or pocket computer, it gives access to the player who has it.
 - In a manipulator, it gives access to the player it is bound to. Without a binding, it does nothing there.
-- Turtles and pocket computers can not hold a bound module.
+- Turtles and pocket computers cannot hold a bound module.
 - `getMetaOwner` needs an entity sensor in the same place, so it does not work in a pocket computer.
 
-If the module is bound to a player who isn't on the server, `getInventory`, `getEquipment` and `getEnder` error with
+If the module is bound to a player who is not on the server, `getInventory`, `getEquipment` and `getEnder` give the error
 "Player is not online".
 
 ## Example
@@ -93,7 +93,7 @@ This depends on the item in the slot: a sword has a limit of 1.
 - `fromSlot`: The slot to take the items from.
 - `toSlot`: The slot to put the items in. Any slot by default.
 
-Errors with "Target '…' does not exist" if there is no such inventory.
+Gives the error "Target '…' does not exist" if there is no such inventory.
 
 ```lua
 -- Put all cobblestone in the chest on top of the computer
@@ -110,7 +110,7 @@ end
 - `fromSlot`: The slot to take the items from.
 - `toSlot`: The slot to put the items in. Any slot by default.
 
-Errors with "Source '…' does not exist" if there is no such inventory.
+Gives the error "Source '…' does not exist" if there is no such inventory.
 
 ## Inventory.consume
 Returns `false` if this is not something you can eat or drink. This happens at once, without the usual waiting. Not

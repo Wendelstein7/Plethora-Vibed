@@ -19,8 +19,8 @@ The redstone integrator is a block which reads and gives redstone signals on all
   computer. `top` and `bottom` can be used instead of `up` and `down`.
 - Signals can be on or off, have a strength from 0 to 15, or be bundled with 16 colours.
 - It also powers the blocks next to it, just like a repeater does.
-- Like any solid block, it passes on the power of a lever or button on it to everything around it. Put these on a block
-  next to it instead.
+- Do not put a lever or button on the integrator itself, because it then powers everything around the integrator. Put it
+  on a block next to the integrator.
 - You need a pickaxe to break it.
 
 ![A redstone integrator with three lamps, one of which is on](../images/pages/redstone-integrator.png)
@@ -78,7 +78,8 @@ All methods which have `Analog` in their name are also available with `Analogue`
 
 ## Events
 
-A `redstone` event is queued when an input changes. Unlike that of a computer, it contains the name of the integrator:
+Your program gets a `redstone` event when an input changes. This event contains the name of the integrator. The computer's
+own `redstone` event has no name:
 
 ```lua
 local integrator = peripheral.find("redstone_integrator")
@@ -119,7 +120,7 @@ Turn the redstone signal of a side on (at full strength) or off.
 getOutput(side: string): boolean
 ```
 
-Get whether we are giving a redstone signal on a side.
+Check whether the integrator gives a redstone signal on a side.
 
 **Parameters**
 
@@ -133,7 +134,7 @@ Get whether we are giving a redstone signal on a side.
 getInput(side: string): boolean
 ```
 
-Get whether a side receives a redstone signal.
+Check whether a side receives a redstone signal.
 
 **Parameters**
 
@@ -154,7 +155,7 @@ Set the strength of the redstone signal of a side.
 - `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
 - `strength` (`integer`): The strength of the signal, from 0 to 15.
 
-Errors with "Power out of range" for any other number.
+Gives the error "Power out of range" for any other number.
 
 ### getAnalogOutput
 
@@ -162,7 +163,7 @@ Errors with "Power out of range" for any other number.
 getAnalogOutput(side: string): integer
 ```
 
-Get the strength of the redstone signal we are giving on a side.
+Get the strength of the redstone signal that the integrator gives on a side.
 
 **Parameters**
 
@@ -212,7 +213,7 @@ integrator.setBundledOutput("up", colours.combine(colours.red, colours.blue))
 getBundledOutput(side: string): integer
 ```
 
-Get the bundled cable signal we are giving on a side.
+Get the bundled cable signal that the integrator gives on a side.
 
 **Parameters**
 
@@ -240,7 +241,7 @@ Get the bundled cable signal a side receives.
 testBundledInput(side: string, colours: integer): boolean
 ```
 
-Get whether a side receives all of the given colours of a bundled cable signal.
+Check whether a side receives all of the given colours of a bundled cable signal.
 
 **Parameters**
 

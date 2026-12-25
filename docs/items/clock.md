@@ -103,7 +103,7 @@ end
 getDay(): integer
 ```
 
-Get the number of days this world exists.
+Get the number of days that have passed in this world.
 
 **Returns** `integer`
 

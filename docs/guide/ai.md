@@ -4,11 +4,11 @@
 
 ## AI assistants
 
-AI assistants often know the original Plethora, or make up methods. Give them this documentation to prevent that.
+AI assistants often know the original Plethora, or invent methods that do not exist. Give them this documentation to prevent that.
 
 - **Chatting:** attach [llms-full.txt](../llms-full.txt) to the chat, or paste its contents. It has all of this
   documentation in a single file, including the example programs.
-- **Tools which can open files or links**, such as coding assistants: point them to [llms.txt](../llms.txt). It has the most
+- **Tools which can open files or links**, such as coding assistants: give them the path or a link to [llms.txt](../llms.txt). It has the most
   important facts and a list of all pages, so they can read what they need.
 - **A single page:** all pages are Markdown, so you can copy or attach just the one you need.
 

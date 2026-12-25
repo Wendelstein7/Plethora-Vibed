@@ -5,8 +5,8 @@
 > the screen and in the world.
 
 This is the documentation of Plethora: Vibed 2.x, an unofficial fork for recent versions of Minecraft, which SquidDev (the
-author of the original Plethora) does not endorse or support. The original for Minecraft 1.12 has different methods, so don't
-rely on knowledge or examples of that version.
+author of the original Plethora) does not endorse or support. The original for Minecraft 1.12 has different methods, so do
+not rely on knowledge or examples of that version.
 
 Keep these facts in mind when writing programs:
 
@@ -35,7 +35,8 @@ Keep these facts in mind when writing programs:
 Plethora adds **modules** to Minecraft: items such as a block scanner or a laser, which your
 [CC: Tweaked](https://tweaked.cc) computers can use. This guide shows how to connect one to a computer.
 
-You need to know the basics of CC: Tweaked, such as how to write and run a program.
+You need to know the basics of CC: Tweaked, such as how to write and run a program. Some other words that these pages use
+are explained [at the end of this page](guide/getting-started.md#words).
 
 ## The modules
 
@@ -82,13 +83,16 @@ Each of these has its own page, with its recipe, where it fits, its methods and 
 | Keyboard | | ✓ | | ✓ |
 | Clock, daylight sensor and note block | ✓ | ✓ | ✓ | ✓ |
 
+✓ means that the module works there. An empty cell means that it does not.
+
 - A **manipulator** is a block which makes modules available to the computer next to it. The Mk I holds one module, and
   the Mk II holds five. Right-click a slot with a module to insert it, or with an empty hand to take it out.
 - A **[neural interface](guide/neural-interface.md)** is a computer you wear on your face.
 - **Turtles and pocket computers** hold modules as an upgrade, just like a modem. This does not work for a scanner or
   sensor with [a higher level](guide/scanner-and-sensor.md#upgrades).
 
-"Bound" means that the module has to know which player it belongs to: sneak and right-click while holding it.
+In a manipulator, the introspection module must be bound to a player. To bind it to yourself, hold it, sneak, and
+right-click.
 
 ## Your first program
 
@@ -113,7 +117,7 @@ It lists all blocks within 8 blocks of the manipulator.
 
 ## Finding a module
 
-How to get hold of the methods depends on where the module is:
+Programs use a module through a peripheral. How you find that peripheral depends on where the module is:
 
 ```lua
 -- A manipulator next to the computer. All of its modules are available at once.
@@ -141,6 +145,24 @@ end
 - Build a [neural interface](guide/neural-interface.md), and draw on your screen with [glasses](guide/glasses.md).
 - Copy one of the [examples](examples/README.md) and change it.
 
+## Words
+
+| Word | Meaning |
+| --- | --- |
+| Tick | The smallest step of time in Minecraft. There are 20 ticks in a second. |
+| Peripheral | A block or item that a computer can control. |
+| Method | A function that belongs to an object or a peripheral, such as `scan` of a scanner. |
+| Metadata | Information about a block, item or entity. |
+| Entity | Everything in the world that is not a block, such as players, mobs and dropped items. |
+| UUID | A long code that is different for every entity. Use it to find the same entity again. |
+| Relative | Measured from something else, and not from the centre of the world. [Read more](guide/scanner-and-sensor.md#positions) |
+| Yaw and pitch | Two angles that describe a direction. [Read more](guide/scanner-and-sensor.md#directions) |
+| Bound | A bound introspection module belongs to one player, and works for that player only. |
+| Canvas | The area that your program draws on. |
+| Origin | A fixed point in the world. You place 3D drawings around it. |
+| Frame | A flat canvas in the world, for text and other 2D drawings. |
+| Sneak | Hold Shift, unless you changed that key. |
+
 ---
 
 <!-- guide/scanner-and-sensor.md -->
@@ -164,7 +186,7 @@ local above = manipulator.getBlockMeta(0, 1, 0)
 print("Above the manipulator is " .. above.displayName)
 ```
 
-What they are relative to depends on what you use:
+The position 0, 0, 0 is different for each device:
 
 | | Blocks | Entities |
 | --- | --- | --- |
@@ -174,14 +196,14 @@ What they are relative to depends on what you use:
 
 So the block you are standing on is at `0, -2, 0` with a neural interface, and at `0, -1, 0` with a pocket computer.
 
-The position of an entity is also that of its eyes.
+The position of an entity is the position of its eyes, not of its feet.
 
 ## Directions
 
 Directions are two angles, in degrees:
 
 - **Yaw** is the horizontal direction: 0 is south, 90 is west, 180 is north and -90 is east.
-- **Pitch** is the vertical direction: -90 is straight up, 0 is level and 90 is straight down.
+- **Pitch** is the vertical direction: -90 is straight up, 0 is straight ahead and 90 is straight down.
 
 These are the same as in Minecraft's F3 screen. To look or shoot at something, turn its position into angles:
 
@@ -225,17 +247,19 @@ This is the distance in each direction, so the area is a cube.
 
 ## Upgrades
 
-Combine a scanner or sensor with a nether star and a netherite ingot to increase its level. Each level adds half of what
-is left until the largest range: a scanner reaches 12 blocks at level 1, 14 at level 2 and 15 at level 3.
+Combine a scanner or sensor with a nether star and a netherite ingot to increase its level. Each level
+increases the range, but by less each time. A scanner reaches 12, 14, 15 and 16 blocks at levels 1 to 4. A sensor reaches
+24, 28, 30, 31 and 32 blocks at levels 1 to 5.
 
-Using `scan` or `sense` then costs [energy](guide/energy.md), which limits how often you can do so. Turtles and pocket
-computers can not hold a scanner or sensor with a higher level.
+With an upgraded module, `scan` and `sense` cost [energy](guide/energy.md). This limits how often you can use them.
+Turtles and pocket computers cannot hold a scanner or sensor with a higher level.
 
 ## Doing this quickly
 
-- Don't call `getBlockMeta` for every block. A single `scan` is much faster, and has the name and state of all blocks.
+- Do not call `getBlockMeta` for every block. A single `scan` is much faster, and has the name and state of all blocks.
 - The number of blocks grows quickly with the range: 4913 for 8 blocks, but 35937 for 16.
-- Each call takes at least one tick (1/20th of a second), so more than 20 per second is not possible one after another.
+- Each call takes at least one tick (1/20 of a second). A program that makes one call at a time can make at most 20 calls
+  per second.
 
 ---
 
@@ -299,17 +323,18 @@ while true do
 end
 ```
 
-Your keys also keep doing what they normally do in Minecraft. Choose keys that you don't use for anything else, or change
+Your keys also keep doing what they normally do in Minecraft. Choose keys that you do not use for anything else, or change
 the controls of Minecraft.
 
-A key which you release while a screen is open does not give a `key_up` event.
+If you release a key while a screen is open, your program gets no `key_up` event. It may then think that you still hold
+the key.
 
 You can also use the keyboard without a neural interface. Right-click any computer up to 32 blocks away to type on it.
-Sneak while doing so if the computer is close.
+If the computer is close, sneak while you right-click. Otherwise, you open its screen.
 
 ## When programs stop
 
-A program gets an error if something it uses goes away:
+A program gets an error when something that it uses is no longer there:
 
 | Message | Meaning |
 | --- | --- |
@@ -322,8 +347,8 @@ To keep going after dying, start your program in a loop:
 
 ```lua
 while true do
-  local ok, err = pcall(shell.run, "my_program")
-  print(ok, err)
+  shell.run("my_program") -- This also shows the error, if there is one
+  print("The program stopped. Starting it again...")
   sleep(1)
 end
 ```
@@ -377,8 +402,8 @@ Colours are a single number: `0xRRGGBBAA`. It has two hexadecimal digits each fo
 | Half transparent black | `0x00000080` |
 
 > [!WARNING]
-> **Don't forget the alpha.** `0xFF0000` is not red. Without the last two digits everything shifts, and you
-> get `0x00FF0000`: an invisible green.
+> **Always write all eight digits.** `0xFF0000` is not red. It means the same as `0x00FF0000`: green with an alpha of 0, so
+> you see nothing.
 
 ## Groups
 
@@ -421,8 +446,9 @@ box.setDepthTested(false)
 
 ### Marking blocks
 
-A scanner gives positions relative to the block your eyes are in, while an origin is exactly at your eyes. Subtract where
-you are within that block, which you get from [`getMetaOwner`](items/introspection.md#getmetaowner):
+A scanner gives positions relative to the block your eyes are in, while an origin is exactly at your eyes. So move
+the origin to the corner of that block. [`getMetaOwner().withinBlock`](items/introspection.md#getmetaowner)
+tells you how far your eyes are from that corner:
 
 ```lua
 local ni = peripheral.wrap("back")
@@ -455,8 +481,9 @@ frame.addText({ 0, 0 }, "Hello world", 0xFFFFFFFF, 3)
 - Changing objects does not take a tick, so you can change hundreds of them at once. You see the result in the next tick.
 - Clear the canvas when your program starts, because it still has everything from the last time.
 - There can be at most 10,000 objects on your screen and in the world together. Adding more gives an error, until you
-  remove some. Every 16 characters of a text or points of a polygon count as another object, and a frame counts as 50. The
-  owner of a server can change this limit in the settings.
+  remove some. The owner of a server can change this limit in `config/plethora.hocon`.
+- A long text counts as more than one object: one extra for every 16 characters. A polygon counts one extra for every 16
+  points. A frame counts as 50 objects.
 - Thousands of objects can lower your frame rate, mostly boxes, items and text. Lots of rectangles and dots are fine.
 
 ---
@@ -477,8 +504,8 @@ often you can use them.
 
 All others are free. That includes `scan` and `sense` without upgrades.
 
-You start with 250 energy, which is also the most you can have, and get back 10 each tick (200 each second). It belongs to
-the player with the neural interface or pocket computer, or to the manipulator or turtle.
+You start with 250 energy, which is also the most you can have, and get back 10 each tick (200 each second). Each
+player, manipulator and turtle has its own energy. A neural interface or pocket computer uses the energy of its player.
 
 If there is not enough, a method **waits** until there is. Your program does not get an error, but just takes longer:
 
@@ -1121,7 +1148,7 @@ while true do
     local pitch = math.deg(-math.atan2(y, math.sqrt(x * x + z * z)))
     manipulator.fire(yaw, pitch, 2)
   end
-  sleep(0.5) -- Mobs can not be hurt again right away
+  sleep(0.5) -- Mobs cannot be hurt again right away
 end
 ```
 
@@ -1202,7 +1229,8 @@ There are also other versions, see [all versions compared](guide/original.md#all
 | `canvas.addItem(position, item, damage, scale)` | `canvas.addItem(position, item, scale)` |
 | `"inventory"` and `"ender_chest"` as names in `pushItems` | A [bound introspection module](items/introspection.md) |
 
-- Launching yourself costs [energy](guide/energy.md), but you have 250 instead of 100.
+- Launching yourself now costs [energy](guide/energy.md). It was free in the original. You also have more energy: 250
+  instead of 100.
 - Upgrading a scanner or sensor also needs a netherite ingot.
 - `playSound` of a [note block](items/note-block.md) uses the normal pitch by default, instead of a very low one.
 - A keyboard is no longer bound to a computer. Right-click any computer up to 32 blocks away instead.
@@ -1272,11 +1300,11 @@ This only lists what programs and players notice the most. Each version also has
 
 ## AI assistants
 
-AI assistants often know the original Plethora, or make up methods. Give them this documentation to prevent that.
+AI assistants often know the original Plethora, or invent methods that do not exist. Give them this documentation to prevent that.
 
 - **Chatting:** attach [llms-full.txt](llms-full.txt) to the chat, or paste its contents. It has all of this
   documentation in a single file, including the example programs.
-- **Tools which can open files or links**, such as coding assistants: point them to [llms.txt](llms.txt). It has the most
+- **Tools which can open files or links**, such as coding assistants: give them the path or a link to [llms.txt](llms.txt). It has the most
   important facts and a list of all pages, so they can read what they need.
 - **A single page:** all pages are Markdown, so you can copy or attach just the one you need.
 
@@ -1335,7 +1363,7 @@ The block scanner looks at the blocks around you. See [the guide](guide/scanner-
 
 - It reaches 8 blocks in every direction. [Upgrading](guide/scanner-and-sensor.md#upgrades) it increases this to at most 16.
 - **Hold it in either hand** to see nearby ores through walls, without any computer. Each ore has its own colour, which
-  you can change in the settings of Plethora with Mod Menu.
+  you can change with Mod Menu, or in `config/plethora.hocon`.
 
 ## Crafting
 
@@ -1362,7 +1390,7 @@ The second recipe increases the level of the scanner by one, until it reaches 16
 | Turtle | Left or right upgrade | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
 | Pocket computer | Back or top upgrade | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
 
-Turtles and pocket computers can not hold a scanner with a higher level.
+Turtles and pocket computers cannot hold a scanner with a higher level.
 
 ## Example
 
@@ -1451,7 +1479,7 @@ Get metadata about a single block nearby.
 
 Gives more information than `scan`, such as the text on a sign. See [block metadata](reference/metadata-blocks.md).
 
-Errors with "X coordinate out of bounds" (or Y or Z) if it is too far away.
+Gives the error "X coordinate out of bounds" (or Y or Z) if it is too far away.
 
 ---
 
@@ -1497,7 +1525,7 @@ The second recipe increases the level of the sensor by one, until it reaches 32 
 | Turtle | Left or right upgrade | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
 | Pocket computer | Back or top upgrade | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
 
-Turtles and pocket computers can not hold a sensor with a higher level.
+Turtles and pocket computers cannot hold a sensor with a higher level.
 
 ## Example
 
@@ -1592,8 +1620,8 @@ Get metadata about a nearby entity, by its name.
 
 **Returns** [`EntityMeta`](reference/metadata-entities.md#entitymeta) or `nil`
 
-Returns one of them if there are several, or `nil` if there are none. Names given with a name tag do not work here: use
-`sense` and look at `displayName` instead.
+If there are several matches, you get only one. If there are none, you get `nil`. You cannot search for the name on a
+name tag: use `sense` and look at `displayName` instead.
 
 ---
 
@@ -1610,8 +1638,8 @@ The introspection module gives access to the inventory of a player, including th
 | `plethora:module_introspection` | `plethora:introspection` | 16 |
 
 - **Right-click** with it to open your ender chest, wherever you are.
-- **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Do so again to remove the binding. A
-  bound module glows, and shows the name of its player.
+- **Sneak and right-click** to bind it to yourself, which it needs in a manipulator. Sneak and right-click again
+  to remove the binding. A bound module glows, and shows the name of its player.
 - Together with an [entity sensor](items/sensor.md), it also tells you your health, food and much more.
 
 ## Crafting
@@ -1633,10 +1661,10 @@ The rows of the crafting grid, from top to bottom:
 
 - In a neural interface or pocket computer, it gives access to the player who has it.
 - In a manipulator, it gives access to the player it is bound to. Without a binding, it does nothing there.
-- Turtles and pocket computers can not hold a bound module.
+- Turtles and pocket computers cannot hold a bound module.
 - `getMetaOwner` needs an entity sensor in the same place, so it does not work in a pocket computer.
 
-If the module is bound to a player who isn't on the server, `getInventory`, `getEquipment` and `getEnder` error with
+If the module is bound to a player who is not on the server, `getInventory`, `getEquipment` and `getEnder` give the error
 "Player is not online".
 
 ## Example
@@ -1860,7 +1888,7 @@ Move items to another inventory. Returns the number of items moved.
 
 **Returns** `integer`
 
-Errors with "Target '…' does not exist" if there is no such inventory.
+Gives the error "Target '…' does not exist" if there is no such inventory.
 
 ```lua
 -- Put all cobblestone in the chest on top of the computer
@@ -1889,7 +1917,7 @@ Move items from another inventory into this one. Returns the number of items mov
 
 **Returns** `integer`
 
-Errors with "Source '…' does not exist" if there is no such inventory.
+Gives the error "Source '…' does not exist" if there is no such inventory.
 
 ### Inventory.consume
 
@@ -2018,9 +2046,9 @@ Fire a laser in a direction.
 - `pitch` (`number`): The [vertical direction](guide/scanner-and-sensor.md#directions) in degrees: -90 is up, 0 is straight ahead and 90 is down.
 - `potency` (`number`): How strong the laser is, from 0.5 to 5.
 
-A laser does 4 damage (two hearts) for each unit of potency. It breaks a block if its potency is at least the
-[hardness](reference/metadata-blocks.md) of that block, and then goes on with that much less potency. Stone has a hardness
-of 1.5, so a laser with a potency of 5 breaks three blocks of it.
+A laser does 4 damage (two hearts) for each unit of potency. A laser breaks a block if its potency is equal to
+or higher than the [hardness](reference/metadata-blocks.md) of the block. It then loses that much potency, and
+continues with the rest. Stone has a hardness of 1.5, so a laser with a potency of 5 breaks three blocks of it.
 
 This costs 10 [energy](guide/energy.md) for each unit of potency.
 
@@ -2042,7 +2070,7 @@ if target then
 end
 ```
 
-Errors with "Potency out of range" if the potency is too low or high.
+Gives the error "Potency out of range" if the potency is too low or high.
 
 ---
 
@@ -2128,8 +2156,8 @@ Launch yourself in a direction.
 - `pitch` (`number`): The [vertical direction](guide/scanner-and-sensor.md#directions) in degrees: -90 is up, 0 is straight ahead and 90 is down.
 - `power` (`number`): How hard to launch, from 0 to 4.
 
-Not available in a turtle. This costs 10 [energy](guide/energy.md) for each unit of power. You fall more softly if you
-launch yourself upwards while falling.
+Not available in a turtle. This costs 10 [energy](guide/energy.md) for each unit of power. If you
+launch yourself upwards while you fall, you take less fall damage, or none.
 
 ```lua
 -- Jump high
@@ -2161,7 +2189,7 @@ Right click with the item you are holding. Returns whether this did something, a
 
 **Parameters**
 
-- `duration` (`integer`, optional): How long to hold the button, in ticks (1/20th of a second). This is needed for things such as bows. 0 by default.
+- `duration` (`integer`, optional): How long to hold the button, in ticks (1/20 of a second). This is needed for things such as bows. 0 by default.
 - `hand` (`string`, optional): Either `"main"` or `"off"`. The main hand by default. Turtles do not have this argument, and always use the selected slot.
 
 **Returns** `boolean`, `string` or `nil`
@@ -2182,8 +2210,8 @@ turtle.select(1) -- With a bow in slot 1
 peripheral.find("plethora:kinetic").use(20)
 ```
 
-Select something else in the meantime to stop drawing the bow. A crossbow has to be held for 25 ticks to load it, and is
-fired by using it again. Turtles can not eat or drink.
+To cancel the shot, select another slot before the time is over. A crossbow has to be held for 25 ticks to load it, and
+is fired by using it again. Turtles cannot eat or drink.
 
 ### swing
 
@@ -2318,8 +2346,8 @@ a distance.
 | --- | --- | --- |
 | `plethora:module_keyboard` | `plethora:keyboard` | 16 |
 
-- **Right-click a computer** up to 32 blocks away to type on it. Press Escape to stop. Sneak while doing so if the computer
-  is close, as you would otherwise open its screen.
+- **Right-click a computer** up to 32 blocks away to type on it. Press Escape to stop. If the computer is
+  close, sneak while you right-click. Otherwise, you open its screen.
 - **In a neural interface**, your programs get everything you type while no screen is open.
 
 ## Crafting
@@ -2401,8 +2429,9 @@ while true do
 end
 ```
 
-- Your keys also keep doing what they normally do in Minecraft, so choose keys that you don't use for anything else.
-- A key which you release while a screen is open does not give a `key_up` event.
+- Your keys also keep doing what they normally do in Minecraft, so choose keys that you do not use for anything else.
+- If you release a key while a screen is open, your program gets no `key_up` event. It may then think that you still hold
+  the key.
 
 ---
 
@@ -2503,7 +2532,7 @@ end
 getDay(): integer
 ```
 
-Get the number of days this world exists.
+Get the number of days that have passed in this world.
 
 **Returns** `integer`
 
@@ -2616,7 +2645,7 @@ The [methods of all modules](reference/modules.md) are available as well.
 hasSky(): boolean
 ```
 
-Get whether this world has a sky.
+Check whether this world has a sky.
 
 **Returns** `boolean`
 
@@ -2635,7 +2664,7 @@ Get the light level from the sky.
 From 0 to 15. It is 15 outside on a clear day and 4 at night, and lower below other blocks. It also gets darker when it
 rains.
 
-Errors with "The world has no sky" if there is none, so check `hasSky` first.
+Gives the error "The world has no sky" if there is none, so check `hasSky` first.
 
 ### getBlockLight
 
@@ -2666,7 +2695,8 @@ Get the weather: "clear", "rain" or "thunder".
 
 **Returns** `string`
 
-This is the weather of the whole world. It also is `"rain"` when it snows, and in deserts, where it stays dry.
+This is the weather of the whole world. You also get `"rain"` in places where it snows, and in deserts,
+where no rain falls.
 
 ---
 
@@ -2686,8 +2716,8 @@ A normal note block lets a computer play notes, as well as any other sound of th
   type is `minecraft:note_block`. You can still play it by hand.
 - Everybody nearby hears the sounds. They come from the module, so from you if it is in your neural interface.
 - **Right-click a manipulator** with a note block to put it in. Sneak to place it on top as a block instead.
-- It can play 8 sounds in each tick (1/20th of a second), which can be changed in the settings. If there are more, the program
-  waits until it is their turn. None of them get lost.
+- It can play 8 sounds in each tick (1/20 of a second). If there are more, the extra sounds play in the next ticks. The program waits
+  for them. The owner of a server can change this number in `config/plethora.hocon`.
 
 ## Crafting
 
@@ -2770,7 +2800,7 @@ notes.playNote("harp", 10)
 notes.playNote("harp", 13)
 ```
 
-Errors with "Unknown instrument" if there is no such instrument, and with "Pitch out of bounds" or "Volume out of bounds" for
+Gives the error "Unknown instrument" if there is no such instrument, and "Pitch out of bounds" or "Volume out of bounds" for
 numbers which are too low or high.
 
 ### playSound
@@ -2791,7 +2821,7 @@ Play any sound of the game.
 peripheral.find("minecraft:note_block").playSound("minecraft:entity.cow.ambient")
 ```
 
-Errors with "No such sound" if it does not exist.
+Gives the error "No such sound" if it does not exist.
 
 ---
 
@@ -2877,8 +2907,8 @@ end
 | [Block scanner](items/scanner.md) | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
 | [Entity sensor](items/sensor.md) | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
 | [Clock](items/clock.md) | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
-| [Daylight Detector](items/daylight-detector.md) | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
-| [Note Block](items/note-block.md) | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
+| [Daylight sensor](items/daylight-detector.md) | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+| [Note block](items/note-block.md) | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
 
 Use these with `peripheral.wrap("back")`, which has the methods of all modules at once. Speakers and modems are on the side
 of their slot, or use `peripheral.find`. The [methods of all modules](reference/modules.md) are available as soon as
@@ -2902,7 +2932,7 @@ The neural connector opens the screen of the [neural interface](items/neural-int
 
 - **Right-click** while holding it to open the screen. This also turns on the computer if it is off.
 - The screen shows the terminal, along with the slots for modules, speakers and modems.
-- You don't need it to keep programs running, so you can leave it at home afterwards.
+- You do not need it to keep programs running, so you can leave it at home afterwards.
 
 ## Crafting
 
@@ -2946,7 +2976,7 @@ print("Methods: " .. table.concat(methods, ", "))
 
 ## Lua methods
 
-The neural connector itself can not be used by programs. See the
+The neural connector itself cannot be used by programs. See the
 [neural interface](items/neural-interface.md#lua-methods) for what its computer can do.
 
 ---
@@ -3026,8 +3056,8 @@ end
 | [Block scanner](items/scanner.md) | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
 | [Entity sensor](items/sensor.md) | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
 | [Clock](items/clock.md) | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
-| [Daylight Detector](items/daylight-detector.md) | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
-| [Note Block](items/note-block.md) | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
+| [Daylight sensor](items/daylight-detector.md) | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+| [Note block](items/note-block.md) | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
 
 Use these with `peripheral.find("manipulator")`. The [methods of all modules](reference/modules.md) are available as
 well.
@@ -3051,7 +3081,7 @@ find something with a sensor and shoot it with a laser.
 
 - **Right-click** one of the five slots with a module to insert it, and with an empty hand to take it out again.
 - All modules are part of the same peripheral.
-- Several modules of the same kind have no use. With two scanners, the one with the longest range is used.
+- A second module of the same kind adds nothing. With two scanners, the one with the longest range is used.
 - In all other ways it is the same as the [Mk I](items/manipulator-mark-1.md#features).
 
 ## Crafting
@@ -3112,8 +3142,8 @@ Also have a look at the [laser turret](examples/README.md#laser-turret).
 | [Block scanner](items/scanner.md) | [`getBlockMeta`](items/scanner.md#getblockmeta), [`scan`](items/scanner.md#scan) |
 | [Entity sensor](items/sensor.md) | [`getMetaByID`](items/sensor.md#getmetabyid), [`getMetaByName`](items/sensor.md#getmetabyname), [`sense`](items/sensor.md#sense) |
 | [Clock](items/clock.md) | [`getCelestialAngle`](items/clock.md#getcelestialangle), [`getDay`](items/clock.md#getday), [`getMoonPhase`](items/clock.md#getmoonphase), [`getTime`](items/clock.md#gettime) |
-| [Daylight Detector](items/daylight-detector.md) | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
-| [Note Block](items/note-block.md) | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
+| [Daylight sensor](items/daylight-detector.md) | [`getBlockLight`](items/daylight-detector.md#getblocklight), [`getSkyLight`](items/daylight-detector.md#getskylight), [`getWeather`](items/daylight-detector.md#getweather), [`hasSky`](items/daylight-detector.md#hassky) |
+| [Note block](items/note-block.md) | [`playNote`](items/note-block.md#playnote), [`playSound`](items/note-block.md#playsound) |
 
 Use these with `peripheral.find("manipulator")`. The [methods of all modules](reference/modules.md) are available as
 well.
@@ -3140,8 +3170,8 @@ The redstone integrator is a block which reads and gives redstone signals on all
   computer. `top` and `bottom` can be used instead of `up` and `down`.
 - Signals can be on or off, have a strength from 0 to 15, or be bundled with 16 colours.
 - It also powers the blocks next to it, just like a repeater does.
-- Like any solid block, it passes on the power of a lever or button on it to everything around it. Put these on a block
-  next to it instead.
+- Do not put a lever or button on the integrator itself, because it then powers everything around the integrator. Put it
+  on a block next to the integrator.
 - You need a pickaxe to break it.
 
 ## Crafting
@@ -3195,7 +3225,8 @@ All methods which have `Analog` in their name are also available with `Analogue`
 
 ## Events
 
-A `redstone` event is queued when an input changes. Unlike that of a computer, it contains the name of the integrator:
+Your program gets a `redstone` event when an input changes. This event contains the name of the integrator. The computer's
+own `redstone` event has no name:
 
 ```lua
 local integrator = peripheral.find("redstone_integrator")
@@ -3236,7 +3267,7 @@ Turn the redstone signal of a side on (at full strength) or off.
 getOutput(side: string): boolean
 ```
 
-Get whether we are giving a redstone signal on a side.
+Check whether the integrator gives a redstone signal on a side.
 
 **Parameters**
 
@@ -3250,7 +3281,7 @@ Get whether we are giving a redstone signal on a side.
 getInput(side: string): boolean
 ```
 
-Get whether a side receives a redstone signal.
+Check whether a side receives a redstone signal.
 
 **Parameters**
 
@@ -3271,7 +3302,7 @@ Set the strength of the redstone signal of a side.
 - `side` (`string`): A direction, such as `"north"`, `"up"` or `"down"`. `"top"` and `"bottom"` work as well.
 - `strength` (`integer`): The strength of the signal, from 0 to 15.
 
-Errors with "Power out of range" for any other number.
+Gives the error "Power out of range" for any other number.
 
 ### getAnalogOutput
 
@@ -3279,7 +3310,7 @@ Errors with "Power out of range" for any other number.
 getAnalogOutput(side: string): integer
 ```
 
-Get the strength of the redstone signal we are giving on a side.
+Get the strength of the redstone signal that the integrator gives on a side.
 
 **Parameters**
 
@@ -3329,7 +3360,7 @@ integrator.setBundledOutput("up", colours.combine(colours.red, colours.blue))
 getBundledOutput(side: string): integer
 ```
 
-Get the bundled cable signal we are giving on a side.
+Get the bundled cable signal that the integrator gives on a side.
 
 **Parameters**
 
@@ -3357,7 +3388,7 @@ Get the bundled cable signal a side receives.
 testBundledInput(side: string, colours: integer): boolean
 ```
 
-Get whether a side receives all of the given colours of a bundled cable signal.
+Check whether a side receives all of the given colours of a bundled cable signal.
 
 **Parameters**
 
@@ -3446,7 +3477,7 @@ Get the description of a method, or a table with those of all methods.
 
 **Returns** `string` or `table`
 
-Works on every object of Plethora, also on a canvas or a rectangle. Errors with "No such method" if there is none with
+Works on every object of Plethora, also on a canvas or a rectangle. Gives the error "No such method" if there is none with
 that name.
 
 ```lua
@@ -3485,9 +3516,9 @@ A canvas is always 512 wide and 288 high, with 0, 0 at the top left. It is stret
 drawn in the order they were created, so later ones cover earlier ones.
 
 There is a [limit](guide/glasses.md#good-to-know) to how much can be on a canvas. Methods which would go over it
-error with "Too many objects on the canvas".
+give the error "Too many objects on the canvas".
 
-An object which has been removed can not be used any more: its methods error with "This object has been removed".
+An object which has been removed cannot be used any more: its methods give the error "This object has been removed".
 
 ## Canvas2d
 
@@ -3602,7 +3633,7 @@ Create a new polygon, composed of many points.
 
 **Returns** [`Polygon2d`](reference/canvas-2d.md#polygon2d)
 
-This only looks right for convex shapes: those without a dent. Combine several polygons for other shapes.
+This only works for shapes without corners that point inwards. A star, for example, looks wrong. Combine several polygons for other shapes.
 
 ```lua
 local canvas = peripheral.wrap("back").canvas()
@@ -3779,7 +3810,7 @@ Set the text of this object.
 hasShadow(): boolean
 ```
 
-Get whether the text has a shadow.
+Check whether the text has a shadow.
 
 **Returns** `boolean`
 
@@ -3847,11 +3878,11 @@ Set the item to show.
 
 - `item` (`string`): The name of an item, such as `"minecraft:diamond"`.
 
-Errors with "Unknown item" if there is no item with that name.
+Gives the error "Unknown item" if there is no item with that name.
 
 ## Methods of several objects
 
-Each object above lists which of these it has.
+The section of each object shows which of these methods it has.
 
 ### remove
 
@@ -3970,7 +4001,7 @@ Set the scale of this object, or the thickness of a line.
 
 - `scale` (`number`): The new scale, which has to be more than 0.
 
-Errors with "Scale must be > 0" if it is not.
+Gives the error "Scale must be > 0" if it is not.
 
 ### getPoint
 
@@ -4026,7 +4057,7 @@ Add a point, at the end unless an index is given.
 - `x` (`number`): The position from left to right.
 - `y` (`number`): The position from top to bottom.
 
-Errors with "Too many vertices" if there are already 255 points.
+Gives the error "Too many vertices" if there are already 255 points.
 
 ### removePoint
 
@@ -4084,8 +4115,8 @@ A canvas keeps its contents when the computer restarts, so most programs start w
 
 ## Origin3d
 
-Returned by [`create`](reference/canvas-3d.md#canvas3dcreate). It is only visible in the dimension it was created in, and if it is closer than
-your render distance.
+Returned by [`create`](reference/canvas-3d.md#canvas3dcreate). You only see it in the dimension where you created it or last used
+[`recenter`](reference/canvas-3d.md#origin3drecenter), and only within your render distance.
 
 Methods: [`addBox`](reference/canvas-3d.md#origin3daddbox), [`addFrame`](reference/canvas-3d.md#origin3daddframe), [`addItem`](reference/canvas-3d.md#origin3dadditem), [`clear`](reference/canvas-3d.md#origin3dclear), [`recenter`](reference/canvas-3d.md#origin3drecenter), [`remove`](reference/canvas-3d.md#origin3dremove)
 
@@ -4233,7 +4264,7 @@ Set the item to show.
 
 - `item` (`string`): The name of an item, such as `"minecraft:diamond"`.
 
-Errors with "Unknown item" if there is no item with that name.
+Gives the error "Unknown item" if there is no item with that name.
 
 ## Frame3d
 
@@ -4253,7 +4284,7 @@ Methods: [`getPosition`](reference/canvas-3d.md#getposition), [`getRotation`](re
 
 ## Methods of several objects
 
-Each object above lists which of these it has.
+The section of each object shows which of these methods it has.
 
 ### remove
 
@@ -4297,7 +4328,7 @@ Set the position of this object.
 isDepthTested(): boolean
 ```
 
-Get whether this object is hidden by the blocks in front of it.
+Check whether blocks can hide this object.
 
 **Returns** `boolean`
 
@@ -4309,7 +4340,7 @@ This is `true` by default.
 setDepthTested(depthTested: boolean)
 ```
 
-Set whether this object is hidden by the blocks in front of it. If not, it is visible through walls.
+Choose whether blocks can hide this object. Use `false` to see it through walls.
 
 **Parameters**
 
@@ -4335,9 +4366,9 @@ Set the rotation of this object in degrees. Without arguments it always faces th
 
 **Parameters**
 
-- `x` (`number`, optional): The rotation around the X axis.
-- `y` (`number`, optional): The rotation around the Y axis. This turns it to the left or right.
-- `z` (`number`, optional): The rotation around the Z axis.
+- `x` (`number`, optional): Tilts it forwards or backwards.
+- `y` (`number`, optional): Turns it to the left or right.
+- `z` (`number`, optional): Turns it like the hands of a clock.
 
 ### getColour
 
@@ -4414,7 +4445,7 @@ Set the scale of this object, or the thickness of a line.
 
 - `scale` (`number`): The new scale, which has to be more than 0.
 
-Errors with "Scale must be > 0" if it is not.
+Gives the error "Scale must be > 0" if it is not.
 
 ---
 
@@ -4561,7 +4592,7 @@ Every entity. This is also everything that `sense` returns: use `getMetaByID` to
 | `z` | `number` | How far to the south its eyes are, seen from the sensor. |
 | `yaw` | `number` | The horizontal direction it looks in, from -180 to 180. |
 | `pitch` | `number` | The vertical direction it looks in, from -90 (up) to 90 (down). |
-| `motionX` | `number` | Its speed according to the server. For players, this only includes movement caused by the server, such as knockback. |
+| `motionX` | `number` | Its speed. For players, this does not include walking, so use `deltaPosX` for them. |
 | `motionY` | `number` | See `motionX`. |
 | `motionZ` | `number` | See `motionX`. |
 | `deltaPosX` | `number` | How far it really moved in the last tick. Use this for players, as it includes walking. |
@@ -4582,7 +4613,7 @@ All fields of [`ScannedEntity`](reference/metadata-entities.md#scannedentity), a
 | Field | Type | Description |
 | --- | --- | --- |
 | `health` | `number` | Its health. A heart is 2. |
-| `maxHealth` | `number` | Its health when it is not hurt. |
+| `maxHealth` | `number` | The highest health it can have. |
 | `absorption` | `number` | Its extra (yellow) hearts. |
 | `armor.helmet` | [`Item`](reference/metadata-items.md) | What it wears on its head. |
 | `armor.chestplate` | [`Item`](reference/metadata-items.md) | What it wears on its body. |
@@ -4610,7 +4641,7 @@ All fields of [`ScannedEntity`](reference/metadata-entities.md#scannedentity), a
 | Field | Type | Description |
 | --- | --- | --- |
 | `food.hunger` | `integer` | How much food they have, from 0 to 20. |
-| `food.saturation` | `number` | How long it takes before they lose food again. |
+| `food.saturation` | `number` | A hidden reserve. Players lose this first, and only then food. |
 | `food.hungry` | `boolean` | Whether they can eat. |
 | `heldItemSlot` | `integer` | The selected slot of the hotbar, from 0 to 8. Add 1 to use it with an inventory. |
 
@@ -4776,7 +4807,7 @@ What `getBlockMeta` returns.
 | `displayName` | `string` | Its name, such as `"Furnace"`. |
 | `translationKey` | `string` | The key of its name, such as `"block.minecraft.furnace"`. |
 | `state` | `table` | Its properties, such as `{ facing = "north", lit = false }`. These are the same as in the F3 screen. |
-| `hardness` | `number` | How hard it is to break. -1 for blocks which can not be broken, such as bedrock. |
+| `hardness` | `number` | How hard it is to break. -1 for blocks which cannot be broken, such as bedrock. |
 | `colour` | `integer` | Its colour on a map, as `0xRRGGBB`. Also available as `color`. |
 | `color` | `integer` | See `colour`. |
 

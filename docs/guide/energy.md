@@ -14,8 +14,8 @@ often you can use them.
 
 All others are free. That includes `scan` and `sense` without upgrades.
 
-You start with 250 energy, which is also the most you can have, and get back 10 each tick (200 each second). It belongs to
-the player with the neural interface or pocket computer, or to the manipulator or turtle.
+You start with 250 energy, which is also the most you can have, and get back 10 each tick (200 each second). Each
+player, manipulator and turtle has its own energy. A neural interface or pocket computer uses the energy of its player.
 
 If there is not enough, a method **waits** until there is. Your program does not get an error, but just takes longer:
 

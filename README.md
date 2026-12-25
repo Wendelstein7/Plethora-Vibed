@@ -37,14 +37,14 @@ extensive use of an LLM (Claude Opus 5.6).
 - It exists for one reason: having Plethora on an up-to-date version of Minecraft. It is explicitly **not** a continuation of
   SquidDev's creation.
 - It adds no creativity or ideas of its own. All the fun and creativity came from SquidDev and the other contributors.
-- SquidDev does not endorse or support this fork in any way. Please don't bother SquidDev or SwitchCraft with problems you
+- SquidDev does not endorse or support this fork in any way. Please do not bother SquidDev or SwitchCraft with problems you
   have with it.
 - There is no guarantee that it is free of bugs, or that it will get updates.
 
 ## Installation
 
 Download the jar from the [releases page](https://github.com/Wendelstein7/Plethora-Vibed/releases), and put it in your `mods`
-folder. It is needed on the server as well as on all clients, along with:
+folder. The server and all players need it, together with:
 
 | Required | Version |
 | --- | --- |
@@ -75,7 +75,7 @@ Items, blocks and settings from Plethora for Minecraft 1.20.1 are **not** conver
 ## Development
 
 Found a bug? [Open an issue](https://github.com/Wendelstein7/Plethora-Vibed/issues) here, along with your `latest.log`.
-Contributions are welcome, but there is no promise that anybody has the time to look at them.
+Contributions are welcome, but it is possible that nobody has time to look at them.
 
 Building requires JDK 25.
 

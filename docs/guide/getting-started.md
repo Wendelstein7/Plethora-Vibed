@@ -5,7 +5,8 @@
 Plethora adds **modules** to Minecraft: items such as a block scanner or a laser, which your
 [CC: Tweaked](https://tweaked.cc) computers can use. This guide shows how to connect one to a computer.
 
-You need to know the basics of CC: Tweaked, such as how to write and run a program.
+You need to know the basics of CC: Tweaked, such as how to write and run a program. Some other words that these pages use
+are explained [at the end of this page](#words).
 
 ## The modules
 
@@ -52,13 +53,16 @@ Each of these has its own page, with its recipe, where it fits, its methods and 
 | Keyboard | | ✓ | | ✓ |
 | Clock, daylight sensor and note block | ✓ | ✓ | ✓ | ✓ |
 
+✓ means that the module works there. An empty cell means that it does not.
+
 - A **manipulator** is a block which makes modules available to the computer next to it. The Mk I holds one module, and
   the Mk II holds five. Right-click a slot with a module to insert it, or with an empty hand to take it out.
 - A **[neural interface](../guide/neural-interface.md)** is a computer you wear on your face.
 - **Turtles and pocket computers** hold modules as an upgrade, just like a modem. This does not work for a scanner or
   sensor with [a higher level](../guide/scanner-and-sensor.md#upgrades).
 
-"Bound" means that the module has to know which player it belongs to: sneak and right-click while holding it.
+In a manipulator, the introspection module must be bound to a player. To bind it to yourself, hold it, sneak, and
+right-click.
 
 ## Your first program
 
@@ -83,7 +87,7 @@ It lists all blocks within 8 blocks of the manipulator.
 
 ## Finding a module
 
-How to get hold of the methods depends on where the module is:
+Programs use a module through a peripheral. How you find that peripheral depends on where the module is:
 
 ```lua
 -- A manipulator next to the computer. All of its modules are available at once.
@@ -110,6 +114,24 @@ end
 - Read about [positions and directions](../guide/scanner-and-sensor.md), which almost every program needs.
 - Build a [neural interface](../guide/neural-interface.md), and draw on your screen with [glasses](../guide/glasses.md).
 - Copy one of the [examples](../examples/README.md) and change it.
+
+## Words
+
+| Word | Meaning |
+| --- | --- |
+| Tick | The smallest step of time in Minecraft. There are 20 ticks in a second. |
+| Peripheral | A block or item that a computer can control. |
+| Method | A function that belongs to an object or a peripheral, such as `scan` of a scanner. |
+| Metadata | Information about a block, item or entity. |
+| Entity | Everything in the world that is not a block, such as players, mobs and dropped items. |
+| UUID | A long code that is different for every entity. Use it to find the same entity again. |
+| Relative | Measured from something else, and not from the centre of the world. [Read more](../guide/scanner-and-sensor.md#positions) |
+| Yaw and pitch | Two angles that describe a direction. [Read more](../guide/scanner-and-sensor.md#directions) |
+| Bound | A bound introspection module belongs to one player, and works for that player only. |
+| Canvas | The area that your program draws on. |
+| Origin | A fixed point in the world. You place 3D drawings around it. |
+| Frame | A flat canvas in the world, for text and other 2D drawings. |
+| Sneak | Hold Shift, unless you changed that key. |
 
 ---
 

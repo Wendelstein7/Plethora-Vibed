@@ -95,9 +95,9 @@ Fire a laser in a direction.
 - `pitch` (`number`): The [vertical direction](../guide/scanner-and-sensor.md#directions) in degrees: -90 is up, 0 is straight ahead and 90 is down.
 - `potency` (`number`): How strong the laser is, from 0.5 to 5.
 
-A laser does 4 damage (two hearts) for each unit of potency. It breaks a block if its potency is at least the
-[hardness](../reference/metadata-blocks.md) of that block, and then goes on with that much less potency. Stone has a hardness
-of 1.5, so a laser with a potency of 5 breaks three blocks of it.
+A laser does 4 damage (two hearts) for each unit of potency. A laser breaks a block if its potency is equal to
+or higher than the [hardness](../reference/metadata-blocks.md) of the block. It then loses that much potency, and
+continues with the rest. Stone has a hardness of 1.5, so a laser with a potency of 5 breaks three blocks of it.
 
 This costs 10 [energy](../guide/energy.md) for each unit of potency.
 
@@ -119,7 +119,7 @@ if target then
 end
 ```
 
-Errors with "Potency out of range" if the potency is too low or high.
+Gives the error "Potency out of range" if the potency is too low or high.
 
 ---
 

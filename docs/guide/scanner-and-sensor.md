@@ -19,7 +19,7 @@ local above = manipulator.getBlockMeta(0, 1, 0)
 print("Above the manipulator is " .. above.displayName)
 ```
 
-What they are relative to depends on what you use:
+The position 0, 0, 0 is different for each device:
 
 | | Blocks | Entities |
 | --- | --- | --- |
@@ -29,14 +29,14 @@ What they are relative to depends on what you use:
 
 So the block you are standing on is at `0, -2, 0` with a neural interface, and at `0, -1, 0` with a pocket computer.
 
-The position of an entity is also that of its eyes.
+The position of an entity is the position of its eyes, not of its feet.
 
 ## Directions
 
 Directions are two angles, in degrees:
 
 - **Yaw** is the horizontal direction: 0 is south, 90 is west, 180 is north and -90 is east.
-- **Pitch** is the vertical direction: -90 is straight up, 0 is level and 90 is straight down.
+- **Pitch** is the vertical direction: -90 is straight up, 0 is straight ahead and 90 is straight down.
 
 These are the same as in Minecraft's F3 screen. To look or shoot at something, turn its position into angles:
 
@@ -80,17 +80,19 @@ This is the distance in each direction, so the area is a cube.
 
 ## Upgrades
 
-Combine a scanner or sensor with a nether star and a netherite ingot to increase its level. Each level adds half of what
-is left until the largest range: a scanner reaches 12 blocks at level 1, 14 at level 2 and 15 at level 3.
+Combine a scanner or sensor with a nether star and a netherite ingot to increase its level. Each level
+increases the range, but by less each time. A scanner reaches 12, 14, 15 and 16 blocks at levels 1 to 4. A sensor reaches
+24, 28, 30, 31 and 32 blocks at levels 1 to 5.
 
-Using `scan` or `sense` then costs [energy](../guide/energy.md), which limits how often you can do so. Turtles and pocket
-computers can not hold a scanner or sensor with a higher level.
+With an upgraded module, `scan` and `sense` cost [energy](../guide/energy.md). This limits how often you can use them.
+Turtles and pocket computers cannot hold a scanner or sensor with a higher level.
 
 ## Doing this quickly
 
-- Don't call `getBlockMeta` for every block. A single `scan` is much faster, and has the name and state of all blocks.
+- Do not call `getBlockMeta` for every block. A single `scan` is much faster, and has the name and state of all blocks.
 - The number of blocks grows quickly with the range: 4913 for 8 blocks, but 35937 for 16.
-- Each call takes at least one tick (1/20th of a second), so more than 20 per second is not possible one after another.
+- Each call takes at least one tick (1/20 of a second). A program that makes one call at a time can make at most 20 calls
+  per second.
 
 ---
 

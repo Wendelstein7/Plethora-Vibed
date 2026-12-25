@@ -8,9 +8,9 @@ A canvas is always 512 wide and 288 high, with 0, 0 at the top left. It is stret
 drawn in the order they were created, so later ones cover earlier ones.
 
 There is a [limit](../../docs/guide/glasses.md#good-to-know) to how much can be on a canvas. Methods which would go over it
-error with "Too many objects on the canvas".
+give the error "Too many objects on the canvas".
 
-An object which has been removed can not be used any more: its methods error with "This object has been removed".
+An object which has been removed cannot be used any more: its methods give the error "This object has been removed".
 
 ## Canvas2d
 Returned by [`canvas`](../../docs/items/glasses.md#canvas). Groups and frames have the same methods to add objects.
@@ -42,7 +42,7 @@ canvas.addText({ 10, 10 }, "\167cRed \167lbold\n\167rNormal")
 ## Canvas2d.addPolygon
 - `points`: Each point, as `{ x, y }`. There can be at most 255 of them.
 
-This only looks right for convex shapes: those without a dent. Combine several polygons for other shapes.
+This only works for shapes without corners that point inwards. A star, for example, looks wrong. Combine several polygons for other shapes.
 
 ```lua
 local canvas = peripheral.wrap("back").canvas()
@@ -117,4 +117,4 @@ At a scale of 1, an item is 16 wide and 16 high.
 ## Item2d.getItem
 
 ## Item2d.setItem
-Errors with "Unknown item" if there is no item with that name.
+Gives the error "Unknown item" if there is no item with that name.
