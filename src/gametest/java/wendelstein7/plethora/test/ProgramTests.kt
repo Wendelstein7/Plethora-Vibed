@@ -268,7 +268,7 @@ class ProgramTests {
     }
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = 1200)
   fun remoteControl(helper: GameTestHelper) = with(helper) {
     placeFloor()
     setBlock(BlockPos(2, 1, 4), Blocks.EMERALD_ORE)

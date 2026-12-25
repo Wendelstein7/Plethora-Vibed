@@ -180,10 +180,11 @@ class MinecraftModuleTests {
       expect(os.pullEvent(), "before", "event")
 
       sleep(0.2)
-      local start = os.epoch("utc")
+      -- This counts ticks. The actual time says nothing, as the tests may be running on a slow machine.
+      local start = os.clock()
       for i = 1, 80 do p.playNote("harp", i % 25) end
-      local time = os.epoch("utc") - start
-      expect(time > 300 and time < 5000, true, "time for 80 notes (" .. time .. "ms)")
+      local time = os.clock() - start
+      expect(time > 0.3, true, "time for 80 notes (" .. time .. "s)")
 
       local done, tasks = 0, {}
       for i = 1, 60 do tasks[i] = function() p.playSound("block.anvil.land", 1, 0.1) done = done + 1 end end

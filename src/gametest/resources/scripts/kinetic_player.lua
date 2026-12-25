@@ -19,9 +19,9 @@ expectAll("punch", { true, "entity" }, ni.swing())
 test.put("bow", true)
 while ni.getEquipment().list()[1].name ~= "minecraft:bow" do sleep(0) end
 ni.look(0, -90)
-local start = os.epoch("utc")
+local start = os.clock() -- This counts ticks
 expectAll("bow", { true, "item" }, ni.use(20))
-expect(os.epoch("utc") - start >= 900, true, "time spent drawing the bow")
+expect(os.clock() - start >= 0.9, true, "time spent drawing the bow")
 expectAll("nothing", { false, "Nothing to do here" }, ni.swing())
 
 expectError("Unknown hand 'foot'", ni.use, 0, "foot")

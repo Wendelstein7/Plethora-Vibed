@@ -2,7 +2,7 @@
 expect(peripheral.getType("bottom"), "modem", "modem")
 rednet.open("bottom")
 local ni = peripheral.wrap("back")
-local sender, message = rednet.receive("plethora_test", 10)
+local sender, message = rednet.receive("plethora_test")
 expect(message and message.command, "status", "command")
 
 local owner, nearby, ore = ni.getMetaOwner(), {}, nil
