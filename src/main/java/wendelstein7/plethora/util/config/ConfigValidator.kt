@@ -24,6 +24,8 @@ object ConfigValidator {
 
     min("noteBlock.maxNotesPerTick", noteBlock.maxNotesPerTick.toDouble(), 1.0)
 
+    min("glasses.maxObjects", glasses.maxObjects.toDouble())
+
     min("costSystem.initial", costSystem.initial)
     min("costSystem.regen", costSystem.regen)
     min("costSystem.limit", costSystem.limit)

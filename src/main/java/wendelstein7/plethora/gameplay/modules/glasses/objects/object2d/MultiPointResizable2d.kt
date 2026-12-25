@@ -9,6 +9,9 @@ import wendelstein7.plethora.api.method.BasicMethod
 import wendelstein7.plethora.api.method.FutureMethodResult
 import wendelstein7.plethora.api.method.IUnbakedContext
 import wendelstein7.plethora.core.ContextHelpers.safeFromTarget
+import wendelstein7.plethora.gameplay.modules.glasses.GlassesMethodsHelpers.getContext
+import wendelstein7.plethora.gameplay.modules.glasses.objects.BaseObject
+import wendelstein7.plethora.gameplay.modules.glasses.objects.BaseObject.Companion.weightOf
 import wendelstein7.plethora.util.Vec2d
 
 const val MAX_SIZE = 255
@@ -45,8 +48,10 @@ interface MultiPointResizable2d : MultiPoint2d {
       { unbaked, args -> removePoint(unbaked, args) }, false
     )
     private fun removePoint(unbaked: IUnbakedContext<MultiPointResizable2d>, args: IArguments): FutureMethodResult {
-      val obj = safeFromTarget(unbaked)
+      val ctx = getContext(unbaked, MultiPointResizable2d::class.java)
+      val obj = ctx.target
       val idx = args.assertIntBetween(0, 1, obj.vertices, "Index out of range (%s)")
+      ctx.canvas.resize(obj as BaseObject, weightOf(obj.vertices - 1))
       obj.removePoint(idx - 1)
       return FutureMethodResult.empty()
     }
@@ -57,7 +62,8 @@ interface MultiPointResizable2d : MultiPoint2d {
       { unbaked, args -> insertPoint(unbaked, args) }, false
     )
     private fun insertPoint(unbaked: IUnbakedContext<MultiPointResizable2d>, args: IArguments): FutureMethodResult {
-      val obj = safeFromTarget(unbaked)
+      val ctx = getContext(unbaked, MultiPointResizable2d::class.java)
+      val obj = ctx.target
       if (obj.vertices >= MAX_SIZE) throw LuaException("Too many vertices")
 
       val idx: Int
@@ -71,6 +77,7 @@ interface MultiPointResizable2d : MultiPoint2d {
         pos = args.getVec2d(0)
       }
 
+      ctx.canvas.resize(obj as BaseObject, weightOf(obj.vertices + 1))
       obj.addPoint(idx - 1, pos)
       return FutureMethodResult.empty()
     }

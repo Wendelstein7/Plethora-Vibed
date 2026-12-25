@@ -13,11 +13,13 @@
     ],
     "fabric-gametest": [
       "wendelstein7.plethora.test.BlockTests",
+      "wendelstein7.plethora.test.CanvasTests",
       "wendelstein7.plethora.test.ItemProgramTests",
       "wendelstein7.plethora.test.LaserTests",
       "wendelstein7.plethora.test.LuaApiTests",
       "wendelstein7.plethora.test.MinecraftModuleTests",
       "wendelstein7.plethora.test.NeuralInterfaceTests",
+      "wendelstein7.plethora.test.PerformanceTests",
       "wendelstein7.plethora.test.ProgramTests",
       "wendelstein7.plethora.test.RecipeTests",
       "wendelstein7.plethora.test.ServerProgramTests",

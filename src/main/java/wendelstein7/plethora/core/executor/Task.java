@@ -45,7 +45,8 @@ public class Task {
     }
 
     public boolean update() {
-        while (!done && (resolved || (resolved = resolver.update()) && canWork())) {
+        // The computer may have used all of its time already, no matter for how long this task has been ready.
+        while (!done && (resolved || (resolved = resolver.update())) && canWork()) {
             long start = System.nanoTime();
             try {
                 FutureMethodResult next = callback.call();

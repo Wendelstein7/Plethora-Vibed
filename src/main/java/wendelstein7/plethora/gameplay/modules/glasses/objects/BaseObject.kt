@@ -5,23 +5,25 @@ import wendelstein7.plethora.api.reference.ConstantReference
 import wendelstein7.plethora.gameplay.modules.glasses.canvas.CanvasServer
 import wendelstein7.plethora.util.Dirtyable
 import net.minecraft.network.FriendlyByteBuf
+import java.util.concurrent.atomic.AtomicBoolean
 
 abstract class BaseObject(
   val id: Int,
   val parent: Int,
   val type: Byte
 ) : Dirtyable {
-  private var dirty = true
+  /** Objects are changed on the computer thread, while the server thread sends these changes to the client. */
+  private val dirty = AtomicBoolean(true)
 
-  override fun pollDirty(): Boolean {
-    val value = dirty
-    dirty = false
-    return value
-  }
+  /** How many objects this counts as for the limit of a canvas. Use [CanvasServer.resize] before changing it. */
+  open val weight get() = 1
 
-  override fun setDirty() {
-    dirty = true
-  }
+  /** The [weight] which the canvas currently counts for this object. */
+  internal var countedWeight = 0
+
+  override fun pollDirty() = dirty.getAndSet(false)
+
+  override fun setDirty() = dirty.set(true)
 
   /**
    * Read the initial data for this object.
@@ -57,6 +59,9 @@ abstract class BaseObject(
   }
 
   companion object {
+    /** Get the [weight] of an object with a number of characters or points. */
+    fun weightOf(length: Int) = 1 + length / 16
+
     @JvmField
     val SORTING_ORDER: java.util.Comparator<BaseObject> =
       Comparator.comparingInt { a: BaseObject -> a.id }

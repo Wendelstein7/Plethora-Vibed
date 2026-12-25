@@ -15,11 +15,15 @@ open class Polygon2d(
   parent: Int,
   type: Byte = POLYGON_2D
 ) : ColourableObject(id, parent, type), MultiPointResizable2d {
-  protected var points = mutableListOf<Vec2d>()
+  /** This is replaced rather than modified, as it may be sent to the client while a program changes it. */
+  @Volatile
+  private var points = listOf<Vec2d>()
+
+  override val weight get() = weightOf(points.size)
 
   override fun setVertex(idx: Int, point: Vec2d) {
     if (!Objects.equal(points[idx], point)) {
-      points[idx] = point
+      points = points.toMutableList().also { it[idx] = point }
       setDirty()
     }
   }
@@ -30,16 +34,12 @@ open class Polygon2d(
   override fun getPoint(idx: Int): Vec2d = points[idx]
 
   override fun addPoint(idx: Int, @Nonnull point: Vec2d) {
-    if (idx == points.size) {
-      points.add(point)
-    } else {
-      points.add(idx, point)
-    }
+    points = points.toMutableList().also { it.add(idx, point) }
     setDirty()
   }
 
   override fun removePoint(idx: Int) {
-    points.removeAt(idx)
+    points = points.toMutableList().also { it.removeAt(idx) }
     setDirty()
   }
 

@@ -3,7 +3,7 @@ package wendelstein7.plethora.gameplay.modules.glasses.objects
 import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
 import wendelstein7.plethora.util.ext.readList
-import wendelstein7.plethora.util.ext.writeList
+import wendelstein7.plethora.Plethora
 import net.minecraft.network.FriendlyByteBuf
 import wendelstein7.plethora.gameplay.modules.glasses.objects.BaseObject.Factory
 import wendelstein7.plethora.gameplay.modules.glasses.objects.object2d.*
@@ -30,6 +30,9 @@ object ObjectRegistry {
   const val BOX_3D: Byte = 11
   const val ITEM_3D: Byte = 12
   // const val LINE_3D: Byte = 13
+
+  /** Objects are at most a few kilobytes, so parts are never much larger than this. */
+  private const val MAX_BYTES = 256 * 1024
 
   private val FACTORIES = arrayOf(
     // 2D
@@ -72,15 +75,37 @@ object ObjectRegistry {
     return obj
   }
 
-  /** Take a snapshot of some objects, which can be sent to the client. */
-  fun serialise(objects: Collection<BaseObject>): ByteArray {
+  /**
+   * Take a snapshot of some objects, which can be sent to the client.
+   *
+   * Minecraft disconnects players when a packet is too large, so this returns several parts of about [MAX_BYTES]. Parents
+   * come before their children, so the parts have to be sent in the same order.
+   */
+  fun serialise(objects: Collection<BaseObject>): List<ByteArray> {
+    val parts = mutableListOf<ByteArray>()
     val buf = FriendlyByteBuf(Unpooled.buffer())
-    try {
-      buf.writeList(objects) { write(buf, it) }
-      return ByteBufUtil.getBytes(buf)
-    } finally {
-      buf.release()
+    var count = 0
+
+    fun finishPart() {
+      val part = FriendlyByteBuf(Unpooled.buffer(buf.readableBytes() + 5))
+      parts.add(ByteBufUtil.getBytes(part.writeVarInt(count).writeBytes(buf)))
+      buf.clear()
+      count = 0
     }
+
+    for (obj in objects.sortedWith(BaseObject.SORTING_ORDER)) {
+      val start = buf.writerIndex()
+      try {
+        write(buf, obj)
+        count++
+      } catch (e: Exception) {
+        Plethora.log.error("Error while writing {}. Object was skipped", obj, e)
+        buf.writerIndex(start)
+      }
+      if (buf.readableBytes() >= MAX_BYTES) finishPart()
+    }
+    if (count > 0) finishPart()
+    return parts
   }
 
   /** Read objects written by [serialise]. They are sorted by ID to guarantee parents come before their children. */

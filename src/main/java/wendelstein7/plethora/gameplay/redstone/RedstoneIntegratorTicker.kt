@@ -14,14 +14,17 @@ object RedstoneIntegratorTicker {
   }
 
   fun handleTick() {
+    val waiting = mutableListOf<RedstoneIntegratorBlockEntity>()
     val it = toTick.iterator()
     while (it.hasNext()) {
       val be = it.next()
       // Remove it before updating: programs may change an output in response to the events this queues, and so add it to
       // the set again.
       it.remove()
-      be.updateOnce()
+      if (!be.updateOnce()) waiting.add(be)
     }
+    // Not while iterating, as we could come across them again and again.
+    toTick.addAll(waiting)
   }
 
   fun handleUnload(eventWorld: ServerLevel) {

@@ -4,6 +4,7 @@ import wendelstein7.plethora.Plethora
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Tracks the canvases which exist on the server, and sends them to their owners. */
@@ -23,14 +24,14 @@ object CanvasHandler {
   fun addServer(canvas: CanvasServer) {
     synchronized(server) {
       server.add(canvas)
-      canvas.makeAddPacket()?.let { ServerPlayNetworking.send(canvas.player, it) }
+      send(canvas, canvas.makeAddPackets())
     }
   }
 
   fun removeServer(canvas: CanvasServer) {
     synchronized(server) {
       server.remove(canvas)
-      canvas.makeRemovePacket()?.let { ServerPlayNetworking.send(canvas.player, it) }
+      send(canvas, listOf(canvas.makeRemovePacket()))
     }
   }
 
@@ -40,15 +41,15 @@ object CanvasHandler {
 
   fun update() {
     synchronized(server) {
-      for (canvas in server) {
-        canvas.makeUpdatePacket()?.let {
-          try {
-            ServerPlayNetworking.send(canvas.player, it)
-          } catch (e: Exception) {
-            Plethora.log.error("Error sending canvas update packet", e)
-          }
-        }
-      }
+      for (canvas in server) send(canvas, canvas.makeUpdatePackets())
+    }
+  }
+
+  private fun send(canvas: CanvasServer, packets: List<CustomPacketPayload>) {
+    try {
+      for (packet in packets) ServerPlayNetworking.send(canvas.player, packet)
+    } catch (e: Exception) {
+      Plethora.log.error("Error sending canvas packet", e)
     }
   }
 

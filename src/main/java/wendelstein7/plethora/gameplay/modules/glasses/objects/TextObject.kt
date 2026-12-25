@@ -6,6 +6,8 @@ import wendelstein7.plethora.api.method.BasicMethod
 import wendelstein7.plethora.api.method.FutureMethodResult
 import wendelstein7.plethora.api.method.IUnbakedContext
 import wendelstein7.plethora.core.ContextHelpers.safeFromTarget
+import wendelstein7.plethora.gameplay.modules.glasses.GlassesMethodsHelpers.getContext
+import wendelstein7.plethora.gameplay.modules.glasses.objects.BaseObject.Companion.weightOf
 import wendelstein7.plethora.gameplay.modules.glasses.objects.object2d.Text2d
 
 /**
@@ -30,7 +32,9 @@ interface TextObject {
     )
     private fun setText(unbaked: IUnbakedContext<TextObject>, args: IArguments): FutureMethodResult {
       val contents = args.assertStringLength(0, 0, Text2d.MAX_LENGTH)
-      safeFromTarget(unbaked).text = contents
+      val ctx = getContext(unbaked, TextObject::class.java)
+      ctx.canvas.resize(ctx.target as BaseObject, weightOf(contents.length))
+      ctx.target.text = contents
       return FutureMethodResult.empty()
     }
 

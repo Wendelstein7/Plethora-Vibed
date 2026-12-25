@@ -11,14 +11,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
  * Sends the objects which were changed or removed since the last update. See [CanvasAddPacket] for why [changed] is
  * serialised.
  */
-class CanvasUpdatePacket private constructor(
+class CanvasUpdatePacket(
   val canvasId: Int,
   private val changed: ByteArray,
   val removed: IntArray
 ) : CustomPacketPayload {
-  constructor(canvasId: Int, changed: Collection<BaseObject>, removed: IntArray) :
-    this(canvasId, ObjectRegistry.serialise(changed), removed)
-
   fun readChanged(): List<BaseObject> = ObjectRegistry.deserialise(changed)
 
   override fun type() = TYPE

@@ -7,6 +7,9 @@ Everything which can be drawn on your screen, or in a [frame](../../docs/referen
 A canvas is always 512 wide and 288 high, with 0, 0 at the top left. It is stretched to fill the whole screen. Objects are
 drawn in the order they were created, so later ones cover earlier ones.
 
+There is a [limit](../../docs/guide/glasses.md#good-to-know) to how much can be on a canvas. Methods which would go over it
+error with "Too many objects on the canvas".
+
 An object which has been removed can not be used any more: its methods error with "This object has been removed".
 
 ## Canvas2d

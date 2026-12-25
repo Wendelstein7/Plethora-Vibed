@@ -11,6 +11,7 @@ class PlethoraConfig {
   @JvmField var sensor = Sensor()
   @JvmField var neuralInterface = NeuralInterface()
   @JvmField var noteBlock = NoteBlock()
+  @JvmField var glasses = Glasses()
 
   @Comment("Some methods have a particular cost: they consume a set amount of energy from their owner. This level " +
     "regenerates over time.\n\nNote: These values only apply to the default handler. Other mods may add custom " +
@@ -153,6 +154,16 @@ class PlethoraConfig {
     @JvmField
     @Comment("The most notes and sounds a note block module can play in each tick. Any others have to wait for the next tick.")
     var maxNotesPerTick = 8
+  }
+
+  @ConfigSerializable
+  class Glasses {
+    @JvmField
+    @Comment("The most objects a program can have on its overlay glasses. Every 16 characters of a text, or points of a "
+      + "polygon, count as another object, and each 3D frame counts as 50.\n\nPlayers with a slow computer will have a low "
+      + "frame rate well before the default. Minecraft crashes if there is far too much to draw, so be careful with raising "
+      + "this.")
+    var maxObjects = 10_000
   }
 
   @ConfigSerializable

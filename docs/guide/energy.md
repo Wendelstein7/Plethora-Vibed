@@ -28,6 +28,12 @@ print(("This took %.1f seconds"):format((os.epoch("utc") - start) / 1000))
 
 Several calls can wait at the same time, by using `parallel`.
 
+## Busy computers
+
+ComputerCraft limits how much of the server's time each computer can use, and how much all of them can use together. This
+is separate from energy. A computer that does a lot of work, such as scanning as often as it can, has to **wait** as
+well. If many computers are busy, all of them become a bit slower instead of the whole server.
+
 ## Changing it
 
 The owner of a server can change all of this in `config/plethora.hocon`, including the costs of each method. The numbers

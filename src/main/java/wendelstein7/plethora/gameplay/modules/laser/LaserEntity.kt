@@ -412,7 +412,6 @@ class LaserEntity : Entity, IPlayerOwnable {
 
     private val lifetime = config.laser.lifetime
     private val trackedLasers = mutableSetOf<LaserEntity>()
-    private val laserCleanupInterval = lifetime * 2 // Default 5 * 2 seconds
 
     private fun syncFromEntity(player: ServerPlayer, from: Entity) {
       val fromPos = from.position()
@@ -450,13 +449,15 @@ class LaserEntity : Entity, IPlayerOwnable {
       }
 
       ServerTickEvents.END_SERVER_TICK.register(ServerTickEvents.EndTick { server ->
-        // Check for lasers that should've been removed every 10 seconds
         val time = server.overworld().gameTime
-        if (time % laserCleanupInterval == 0L) {
+        if (isCleanupTick(time, lifetime)) {
           cleanupLasers(time - lifetime)
         }
       })
     }
+
+    /** Check for lasers that should've been removed every 10 seconds, with the default lifetime of 5 seconds. */
+    fun isCleanupTick(time: Long, lifetime: Int) = time % (lifetime * 2L).coerceAtLeast(1) == 0L
 
     private fun cleanupLasers(expireThreshold: Long) {
       val toRemove = trackedLasers.filter { it.spawnTime < expireThreshold }

@@ -20,6 +20,8 @@ class Text2d(
   override var dropShadow by DirtyingProperty(false)
   override var text by DirtyingProperty("") { _, new, _ -> lines = splitText(new) }
 
+  override val weight get() = weightOf(text.length)
+
   /** The lines of the text, each split by tabs. */
   var lines = EMPTY_LINES
     private set

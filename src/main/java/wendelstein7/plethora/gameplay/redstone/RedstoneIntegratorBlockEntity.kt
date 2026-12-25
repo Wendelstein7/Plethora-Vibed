@@ -31,6 +31,9 @@ class RedstoneIntegratorBlockEntity(
   private var outputDirty = false
   private var inputDirty = false
 
+  /** The sides whose neighbours still have to be told about our output. */
+  private val pendingOutputs = EnumSet.noneOf(Direction::class.java)
+
   val computers: MutableSet<IComputerAccess> = Collections.newSetFromMap(ConcurrentHashMap())
   val peripheral = RedstoneIntegratorPeripheral(this)
 
@@ -41,6 +44,7 @@ class RedstoneIntegratorBlockEntity(
     var changed = false
     Direction.entries.forEach { dir ->
       val offset = worldPosition.relative(dir)
+      if (!isAreaLoaded(world, offset)) return@forEach
       val offsetSide = dir.opposite
       val dirIdx = dir.ordinal
 
@@ -60,14 +64,25 @@ class RedstoneIntegratorBlockEntity(
     if (changed) enqueueInputTick()
   }
 
-  fun updateOnce() {
-    val world = level ?: return
-    if (world.isClientSide() || isRemoved || !world.hasChunkAt(worldPosition)) return
+  /**
+   * Update our neighbours, and tell computers about changed inputs.
+   *
+   * @return Whether we're done. If not, some neighbours are not loaded yet and this has to be called again later.
+   */
+  fun updateOnce(): Boolean {
+    val world = level ?: return true
+    if (world.isClientSide() || isRemoved || !world.hasChunkAt(worldPosition)) return true
 
     if (outputDirty) {
       // Clear this first, in case the outputs change again while we're updating our neighbours.
       outputDirty = false
-      for (dir in Direction.entries) {
+      pendingOutputs.addAll(Direction.entries)
+    }
+
+    val loaded = pendingOutputs.filter { isAreaLoaded(world, worldPosition.relative(it)) }
+    if (loaded.isNotEmpty()) {
+      for (dir in loaded) {
+        pendingOutputs.remove(dir)
         propagateRedstoneOutput(world, worldPosition, dir)
       }
 
@@ -88,6 +103,8 @@ class RedstoneIntegratorBlockEntity(
       }
       inputDirty = false
     }
+
+    return pendingOutputs.isEmpty()
   }
 
   fun enqueueInputTick() {
@@ -118,6 +135,13 @@ class RedstoneIntegratorBlockEntity(
   }
 
   companion object {
+    /**
+     * Check if a neighbour and all blocks around it are loaded. Redstone signals can go through solid blocks, so we need
+     * these as well. Minecraft would load them otherwise, which is slow and could go on forever.
+     */
+    private fun isAreaLoaded(world: Level, pos: BlockPos) =
+      world.hasChunksAt(pos.x - 1, pos.z - 1, pos.x + 1, pos.z + 1)
+
     /**
      * Gets the redstone input for an adjacent block
      *

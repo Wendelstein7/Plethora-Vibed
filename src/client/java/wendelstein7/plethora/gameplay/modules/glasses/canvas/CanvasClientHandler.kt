@@ -70,7 +70,9 @@ object CanvasClientHandler {
     pose.pushMatrix()
     // The canvas always fills the whole screen, no matter its size
     pose.scale(graphics.guiWidth() / WIDTH.toFloat(), graphics.guiHeight() / HEIGHT.toFloat())
-    Canvas2dRenderer(canvas, GuiSurface(graphics)).drawChildren(ID_2D)
+    val surface = GuiSurface(graphics)
+    Canvas2dRenderer(canvas, surface).drawChildren(ID_2D)
+    surface.finish()
     pose.popMatrix()
   }
 }

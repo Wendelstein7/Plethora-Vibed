@@ -16,6 +16,9 @@ class ObjectFrame3d(
   override var rotation: Vec3? by DirtyingProperty(null)
   override var hasDepthTest by DirtyingProperty(true)
 
+  /** Each frame needs a texture on the player's graphics card. */
+  override val weight get() = 50
+
   override fun readInitial(buf: FriendlyByteBuf) {
     position = ByteBufUtils.readVec3d(buf)
     rotation = ByteBufUtils.readOptVec3d(buf)

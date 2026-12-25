@@ -13,12 +13,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
  * Objects are mutable, and packets aren't encoded immediately (or not at all in single player). As such, [objects] has to
  * be a serialised snapshot, rather than the objects themselves.
  */
-class CanvasAddPacket private constructor(
+class CanvasAddPacket(
   val canvasId: Int,
   private val objects: ByteArray
 ) : CustomPacketPayload {
-  constructor(canvasId: Int, objects: Collection<BaseObject>) : this(canvasId, ObjectRegistry.serialise(objects))
-
   fun readObjects(): List<BaseObject> = ObjectRegistry.deserialise(objects)
 
   override fun type() = TYPE

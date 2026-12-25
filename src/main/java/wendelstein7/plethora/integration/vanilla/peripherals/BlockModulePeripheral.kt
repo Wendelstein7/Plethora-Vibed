@@ -18,6 +18,10 @@ import wendelstein7.plethora.api.module.SingletonModuleContainer
 import wendelstein7.plethora.api.reference.ConstantReference
 import wendelstein7.plethora.core.AttachableWrapperPeripheral
 import wendelstein7.plethora.core.ContextFactory
+import wendelstein7.plethora.api.method.IAttachable
+import wendelstein7.plethora.core.RegisteredMethod
+import wendelstein7.plethora.core.UnbakedContext
+import wendelstein7.plethora.util.Tuple
 import wendelstein7.plethora.core.MethodRegistry
 import wendelstein7.plethora.core.executor.TaskRunner
 
@@ -50,7 +54,17 @@ object BlockModulePeripheral {
     handler.getAdditionalContext(ItemStack(block), Access(world, block, location, container), factory)
 
     val methods = MethodRegistry.instance.getMethodsPaired(factory.baked)
-    return AttachableWrapperPeripheral(handler.module.toString(), block, methods, TaskRunner.SHARED, factory.attachments)
+    return BlockPeripheral(world, pos, handler.module.toString(), block, methods, factory.attachments)
+  }
+
+  private class BlockPeripheral(
+    private val world: ServerLevel, private val pos: BlockPos, name: String, block: Block,
+    methods: Tuple<List<RegisteredMethod<*>>, List<UnbakedContext<*>>>, attachments: Collection<IAttachable>
+  ) : AttachableWrapperPeripheral(name, block, methods, TaskRunner.SHARED, attachments) {
+    // This is what CC uses to check whether a peripheral has changed. A turtle can turn from one block to another one of
+    // the same kind.
+    override fun equals(other: IPeripheral?) =
+      super.equals(other) && other is BlockPeripheral && world === other.world && pos == other.pos
   }
 
   /** These modules neither have data nor events. */

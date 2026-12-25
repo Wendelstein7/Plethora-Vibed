@@ -124,7 +124,10 @@ frame.addText({ 0, 0 }, "Hello world", 0xFFFFFFFF, 3)
 
 - Changing objects does not take a tick, so you can change hundreds of them at once. You see the result in the next tick.
 - Clear the canvas when your program starts, because it still has everything from the last time.
-- Each frame in the world needs some video memory. Dozens are fine, but thousands are not.
+- There can be at most 10,000 objects on your screen and in the world together. Adding more gives an error, until you
+  remove some. Every 16 characters of a text or points of a polygon count as another object, and a frame counts as 50. The
+  owner of a server can change this limit in the settings.
+- Thousands of objects can lower your frame rate, mostly boxes, items and text. Lots of rectangles and dots are fine.
 
 ---
 

@@ -56,6 +56,7 @@ class SituationTests : FabricClientGameTest {
       scene("text", block = ::text)
       scene("resource reload", block = ::resourceReload)
       scene("many frames", block = ::manyFrames)
+      scene("many shapes", block = ::manyShapes)
       scene("cameras", block = ::cameras)
       scene("graphics presets", block = ::graphicsPresets)
       scene("all items", block = ::allItems)
@@ -742,6 +743,53 @@ class SituationTests : FabricClientGameTest {
       wear(ItemStack.EMPTY)
       context.waitTicks(5)
       checkEquals(0, textures(), "textures after taking off the neural interface")
+    }
+
+    /** Shapes are combined to draw them faster, which should not change their order. */
+    private fun manyShapes() {
+      lua("""
+        local c = modules().canvas() c.clear()
+        c.addRectangle(0, 0, 512, 288, 0x000000FF)
+
+        -- Each of these covers the previous one, with things in between which can't be combined with them
+        local colours = { 0xFF0000FF, 0x00FF00FF, 0x0000FFFF }
+        for i = 1, 600 do
+          c.addRectangle(20, 20, 60, 40, colours[i % 3 + 1])
+          if i % 2 == 0 then c.addText({ 22, 22 }, "\7\7\7", 0xFFFFFFFF, 2) end
+          if i % 50 == 0 then c.addItem({ 40, 30 }, "minecraft:stone") end
+        end
+        c.addRectangle(20, 20, 60, 40, 0xFF8000FF)
+
+        -- Shapes of all colours and kinds next to each other
+        for i = 0, 2999 do c.addRectangle(100 + i % 100 * 4, math.floor(i / 100) * 4, 4, 4, colours[math.floor(i / 100) % 3 + 1]) end
+        c.addTriangle({ 20, 100 }, { 20, 160 }, { 80, 160 }, 0x00FFFFFF)
+        c.addLine({ 20, 200 }, { 80, 200 }, 0xFFFF00FF, 10)
+
+        -- A half transparent one on top of all of these, and one which is partly outside of the screen
+        c.addRectangle(100, 0, 100, 120, 0xFFFFFF80)
+        local g = c.addGroup({ 480, 250 }) g.addRectangle(0, 0, 500, 500, 0xFF00FFFF)
+        c.addRectangle(600, 600, 10, 10, 0xFFFFFFFF)
+      """)
+      screenshot("many_shapes") {
+        canvas(26, 26, 0xFF8000, "the last rectangle, above text")
+        canvas(48, 38, 0xFF8000, "the last rectangle, above an item")
+        listOf(0xFF0000, 0x00FF00, 0x0000FF).forEachIndexed { i, colour ->
+          canvas(302, i * 4 + 2, colour, "row $i")
+          canvas(490, i * 4 + 86, colour, "row ${i + 21}")
+        }
+        canvas(150, 2, 0xFF8080, "a transparent rectangle", 40)
+        canvas(30, 150, 0x00FFFF, "a triangle")
+        canvas(50, 200, 0xFFFF00, "a line")
+        canvas(500, 270, 0xFF00FF, "a rectangle in a group")
+        canvas(5, 5, 0x000000, "the background")
+      }
+
+      // As much as fits on a canvas, all on top of each other
+      for (add in listOf("c.addText({ 100, 100 }, 'Text')", "c.addText({ 1, 1 }, ('\\167l\\167nW'):rep(100))", "c.addDot({ 100, 100 })")) {
+        lua("local c = modules().canvas() c.clear() while pcall(function() $add end) do end")
+        context.waitTicks(5)
+      }
+      lua("modules().canvas().clear()")
     }
   }
 
