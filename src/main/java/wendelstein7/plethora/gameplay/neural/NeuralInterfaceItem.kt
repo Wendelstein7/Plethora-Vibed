@@ -13,10 +13,14 @@ import net.minecraft.core.component.DataComponents.CUSTOM_NAME
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 
 class NeuralInterfaceItem(settings: Properties) : BaseItem("neuralInterface", settings), IMedia {
   override fun getLabel(registries: HolderLookup.Provider, stack: ItemStack): String? =
@@ -33,6 +37,20 @@ class NeuralInterfaceItem(settings: Properties) : BaseItem("neuralInterface", se
       null
     } else {
       ComputerCraftAPI.createSaveDirMount(world.server, "computer/$id", computerSpaceLimit.get().toLong())
+    }
+  }
+
+  /**
+   * Puts it on. In creative mode, Minecraft would also keep a helmet in your hand. That gives you two of the same computer,
+   * so always move it instead, just like Trinkets does.
+   */
+  override fun use(level: Level, player: Player, hand: InteractionHand): InteractionResult {
+    val stack = player.getItemInHand(hand)
+    val result = super.use(level, player, hand)
+    return if (result is InteractionResult.Success && result.heldItemTransformedTo() === stack) {
+      result.heldItemTransformedTo(ItemStack.EMPTY)
+    } else {
+      result
     }
   }
 

@@ -378,6 +378,23 @@ class NeuralScreenTests : FabricClientGameTest {
       checkEquals("First", onPlayer { it.inventory.getItem(1).hoverName.string }, "swapped neural interface")
       checkEquals(total, count(ModItems.NEURAL_INTERFACE), "interfaces after swapping")
 
+      // Creative mode does not copy it either, which it does with any other helmet
+      command("gamemode creative @a")
+      context.waitTicks(3)
+      input.pressMouse(InputConstants.MOUSE_BUTTON_RIGHT)
+      context.waitTicks(5)
+      checkEquals("First", worn().hoverName.string, "neural interface swapped in creative mode")
+      checkEquals(total, count(ModItems.NEURAL_INTERFACE), "interfaces after swapping in creative mode")
+      wear(ItemStack.EMPTY)
+      context.waitTicks(3)
+      input.pressMouse(InputConstants.MOUSE_BUTTON_RIGHT)
+      context.waitTicks(5)
+      check(!worn().isEmpty) { "Neural interface was not put on in creative mode" }
+      checkEquals(total - 1, count(ModItems.NEURAL_INTERFACE), "interfaces after putting one on in creative mode")
+      check(onClient { it.player!!.mainHandItem.isEmpty }) { "The client still has a neural interface in its hand" }
+      command("gamemode survival @a")
+      context.waitTicks(3)
+
       input.pressKey(InputConstants.KEY_E)
       waitForScreen(InventoryScreen::class.java)
       screenshot("inventory_worn")

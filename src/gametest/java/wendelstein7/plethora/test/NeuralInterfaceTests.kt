@@ -45,7 +45,7 @@ import net.minecraft.world.level.storage.TagValueOutput
 import net.minecraft.world.phys.Vec3
 
 class NeuralInterfaceTests {
-  /** Right-clicking with a neural interface should put it on. */
+  /** Right-clicking with a neural interface should put it on, and not copy it. */
   @GameTest
   fun equipOnUse(helper: GameTestHelper) = with(helper) {
     val player = makeMockServerPlayerInLevel()
@@ -55,8 +55,8 @@ class NeuralInterfaceTests {
     player.gameMode.useItem(player, level, stack, InteractionHand.MAIN_HAND)
 
     check(NeuralHelpers.getStack(player).isPresent, "Neural interface is not worn")
-    // This player is in creative mode, in which you keep a helmet
-    if (hasTrinkets) check(player.mainHandItem.isEmpty, "Neural interface is still in the player's hand")
+    // This player is in creative mode, in which you would keep any other helmet
+    check(player.mainHandItem.isEmpty, "Neural interface is still in the player's hand")
     level.server.playerList.remove(player)
     succeed()
   }
