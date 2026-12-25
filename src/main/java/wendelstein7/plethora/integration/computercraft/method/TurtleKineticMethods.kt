@@ -13,7 +13,6 @@ import wendelstein7.plethora.core.ContextHelpers
 import wendelstein7.plethora.gameplay.registry.PlethoraModules.KINETIC_M
 import wendelstein7.plethora.integration.PlayerInteractionHelpers
 import wendelstein7.plethora.integration.computercraft.TurtleFakePlayerProvider
-import wendelstein7.plethora.util.PlayerHelpers
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.EntityHitResult
@@ -36,7 +35,7 @@ object TurtleKineticMethods {
     TurtleFakePlayerProvider.load(fakePlayer, turtle, turtle.direction)
 
     return try {
-      val hit = PlayerHelpers.raycast(fakePlayer, 1.5f)
+      val hit = TurtleFakePlayerProvider.raycast(fakePlayer, turtle, turtle.direction)
       PlayerInteractionHelpers.use(fakePlayer, hit, InteractionHand.MAIN_HAND, duration) { release ->
         // The turtle got its items back in the meantime, and may have turned, moved or been broken.
         if (turtle.isRemoved) return@use false
@@ -66,7 +65,7 @@ object TurtleKineticMethods {
     TurtleFakePlayerProvider.load(fakePlayer, turtle, turtle.direction)
 
     return try {
-      val baseHit = PlayerHelpers.raycast(fakePlayer, 1.5f)
+      val baseHit = TurtleFakePlayerProvider.raycast(fakePlayer, turtle, turtle.direction)
       when (baseHit.type) {
         HitResult.Type.ENTITY -> {
           val hit = baseHit as EntityHitResult

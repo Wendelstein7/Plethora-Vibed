@@ -244,8 +244,7 @@ class ProgramTests {
     placeFloor()
     val turtle = BlockPos(3, 1, 3)
     setBlock(turtle.south().below(), Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7))
-    // A new plant is too low for the turtle to reach
-    setBlock(turtle.south(), Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 4))
+    setBlock(turtle.south(), Blocks.WHEAT)
     // Keep the harvest within reach
     for (side in listOf(turtle.south().east(), turtle.south().west(), turtle.south(2))) {
       setBlock(side, Blocks.GLASS)

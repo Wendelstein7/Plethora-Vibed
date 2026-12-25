@@ -6,7 +6,7 @@ The kinetic augment moves your body for you, and lets a turtle use items like a 
 ## Features
 - In a **neural interface** or **pocket computer** it can launch you into the air, turn your head, and use or swing what you are holding.
 - In a **turtle** it can use any item on the block or entity in front of it, such as shears on a sheep or a bucket on a cow.
-  It can also attack with a sword, or dig with any tool in its inventory.
+  It can also attack with a sword, or dig with any tool in its inventory. Low blocks work too, such as a lever on the ground.
 
 ![A turtle in front of a sheep it has just sheared](../../docs/images/pages/kinetic.png)
 

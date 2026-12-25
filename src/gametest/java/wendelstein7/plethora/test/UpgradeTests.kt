@@ -5,12 +5,15 @@ import dan200.computercraft.shared.util.NonNegativeId
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import net.fabricmc.fabric.api.gametest.v1.GameTest
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.LeverBlock
+import net.minecraft.world.level.block.state.properties.AttachFace
 
 class UpgradeTests {
   @GameTest(maxTicks = 300)
@@ -89,6 +92,80 @@ class UpgradeTests {
     """) { it.setItem(0, ItemStack(ModItems.KINETIC_MODULE)) }) {
       check(getBlockState(chest).getValue(net.minecraft.world.level.block.LeverBlock.POWERED), "Lever is not on")
       check(cow.isAlive, "Sheep is dead")
+    }
+  }
+
+  /** It uses the block in front, even if that is not in the middle, and not the one behind it. */
+  @GameTest(maxTicks = 200)
+  fun turtleKineticUseLow(helper: GameTestHelper) = with(helper) {
+    val turtle = BlockPos(3, 2, 3)
+    fun lever(pos: BlockPos, face: AttachFace, facing: Direction, support: BlockPos): BlockPos {
+      setBlock(support, Blocks.STONE)
+      setBlock(pos, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, face).setValue(LeverBlock.FACING, facing))
+      return pos
+    }
+    val levers = listOf(
+      lever(turtle.south(), AttachFace.FLOOR, Direction.NORTH, turtle.south().below()),
+      lever(turtle.west(), AttachFace.CEILING, Direction.NORTH, turtle.west().above()),
+      lever(turtle.north(), AttachFace.WALL, Direction.EAST, turtle.north().west())
+    )
+    val behind = lever(turtle.south(2), AttachFace.WALL, Direction.NORTH, turtle.south(3))
+    // An entity is still used before the block it stands on
+    setBlock(turtle.east().below(), Blocks.STONE)
+    setBlock(turtle.east(), Blocks.MOSS_CARPET)
+    val sheep = spawnWithNoFreeWill(EntityTypes.SHEEP, turtle.east())
+
+    succeedAfter(placeTurtle(turtle, """
+      turtle.equipLeft()
+      local kinetic = peripheral.wrap("left")
+      turtle.select(2)
+      for _, name in ipairs { "floor", "ceiling", "side" } do
+        expectAll(name, { true, "block" }, kinetic.use())
+        turtle.turnRight()
+      end
+      expectAll("sheep", { true, "entity" }, kinetic.use())
+    """) {
+      it.setItem(0, ItemStack(ModItems.KINETIC_MODULE))
+      it.setItem(1, ItemStack(Items.SHEARS))
+    }) {
+      for (lever in levers) assertBlockProperty(lever, LeverBlock.POWERED, true)
+      assertBlockProperty(behind, LeverBlock.POWERED, false)
+      check(sheep.isSheared, "Sheep is not sheared")
+    }
+  }
+
+  /** The same goes for digging, both by itself and as a normal tool. */
+  @GameTest(maxTicks = 400)
+  fun turtleKineticDigLow(helper: GameTestHelper) = with(helper) {
+    val turtle = BlockPos(3, 2, 3)
+    val sides = listOf(Direction.SOUTH, Direction.WEST)
+    for (side in sides) {
+      setBlock(turtle.relative(side).below(), Blocks.STONE)
+      setBlock(turtle.relative(side), Blocks.MOSS_CARPET)
+      setBlock(turtle.relative(side, 2), Blocks.DIRT)
+    }
+    // The turtle looks down at this one, which is on the side of the block
+    setBlock(turtle.below().west(), Blocks.STONE)
+    setBlock(turtle.below(), Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACING, Direction.EAST))
+
+    succeedAfter(placeTurtle(turtle, """
+      turtle.equipLeft()
+      turtle.select(2)
+      local function dig(name, dig, detect)
+        expect(detect(), true, name .. " before")
+        for i = 1, 60 do
+          if not detect() then return end
+          dig()
+          sleep(0)
+        end
+        error("Could not dig " .. name)
+      end
+      dig("swing", peripheral.wrap("left").swing, turtle.detect)
+      turtle.turnRight()
+      dig("dig", turtle.dig, turtle.detect)
+      dig("digDown", turtle.digDown, turtle.detectDown)
+    """) { it.setItem(0, ItemStack(ModItems.KINETIC_MODULE)) }) {
+      for (side in sides) assertBlockPresent(Blocks.DIRT, turtle.relative(side, 2))
     }
   }
 

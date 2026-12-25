@@ -15,7 +15,6 @@ import wendelstein7.plethora.gameplay.PlethoraFakePlayer;
 import wendelstein7.plethora.gameplay.registry.Registration.ModTurtleUpgradeTypes;
 import wendelstein7.plethora.integration.PlayerInteractionHelpers;
 import wendelstein7.plethora.integration.computercraft.TurtleFakePlayerProvider;
-import wendelstein7.plethora.util.PlayerHelpers;
 
 import javax.annotation.Nonnull;
 
@@ -48,7 +47,7 @@ public class KineticTurtleUpgrade extends TurtleUpgradeModule {
         TurtleFakePlayerProvider.load(fakePlayer, turtle, direction);
 
         try {
-            HitResult baseHit = PlayerHelpers.raycast(fakePlayer, 1.5f);
+            HitResult baseHit = TurtleFakePlayerProvider.raycast(fakePlayer, turtle, direction);
 
             if (verb == TurtleVerb.DIG && baseHit.getType() == HitResult.Type.BLOCK) {
                 BlockHitResult hit = (BlockHitResult) baseHit;

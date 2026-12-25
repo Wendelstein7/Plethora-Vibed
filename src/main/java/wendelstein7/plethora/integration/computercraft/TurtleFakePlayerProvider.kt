@@ -8,6 +8,11 @@ import wendelstein7.plethora.gameplay.PlethoraFakePlayer
 import net.minecraft.world.item.ItemStack
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.core.Direction
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.EntityHitResult
+import net.minecraft.world.phys.HitResult
+import net.minecraft.world.phys.shapes.CollisionContext
+import wendelstein7.plethora.util.PlayerHelpers
 import java.util.*
 
 object TurtleFakePlayerProvider {
@@ -49,6 +54,25 @@ object TurtleFakePlayerProvider {
 
     // Add properties
     player.setMainHandAttributes(player.mainHandItem)
+  }
+
+  /**
+   * Find the block or entity in front of the turtle, after its player was [loaded][load] in the same direction.
+   *
+   * A player looks straight ahead through the middle of the block, and so misses low or narrow ones, such as a lever on the
+   * ground. Turtles can't look at these by themselves, so aim at the block in front if there is one.
+   */
+  @JvmStatic
+  fun raycast(player: PlethoraFakePlayer, turtle: ITurtleAccess, dir: Direction): HitResult {
+    val hit = PlayerHelpers.raycast(player, 1.5f)
+    val pos = turtle.position.relative(dir)
+    if (hit is EntityHitResult || hit is BlockHitResult && hit.type == HitResult.Type.BLOCK && hit.blockPos == pos) return hit
+
+    val shape = turtle.level.getBlockState(pos).getShape(turtle.level, pos, CollisionContext.of(player))
+    val eye = player.eyePosition
+    // The centre of the whole shape may be empty, so use the closest part of it
+    val target = shape.toAabbs().map { it.move(pos).center }.minByOrNull(eye::distanceToSqr) ?: return hit
+    return shape.clip(eye, target, pos) ?: hit
   }
 
   @JvmStatic
