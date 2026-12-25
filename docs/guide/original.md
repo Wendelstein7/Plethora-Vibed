@@ -61,7 +61,7 @@ There are also other versions, see [all versions compared](#all-versions-compare
 | Scanner, sensor, introspection, kinetic, laser, glasses and keyboard | ✅ | ✅ | ✅ | ✅ |
 | Manipulators and neural interface | ✅ | ✅ | ✅ | ✅ |
 | Neural interface can go in the helmet slot | ✅ ¹ | ✅ | ❌ | ❌ |
-| Neural interface can go in the face slot of [Trinkets](https://modrinth.com/mod/trinkets) | ✅ ¹ | ❌ | ✅ | ✅ |
+| Neural interface can go in the face slot of [Trinkets](https://modrinth.com/mod/trinkets-updated) | ✅ ¹ | ❌ | ✅ | ✅ |
 | [Redstone integrator](../items/redstone-integrator.md) | ✅ | ✅ | ✅ | ❌ |
 | [Clock](../items/clock.md), [daylight sensor](../items/daylight-detector.md) and [note block](../items/note-block.md) as modules | ✅ | ✅ | ❌ | ❌ |
 | Chat recorder | ❌ | ✅ | ❌ | ❌ |
