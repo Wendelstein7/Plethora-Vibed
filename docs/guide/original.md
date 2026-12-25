@@ -51,7 +51,7 @@ There are also other versions, see [all versions compared](#all-versions-compare
 | --- | --- | --- | --- | --- |
 | Made by | Wendelstein7, with an LLM | SquidDev | SwitchCraft | ReconnectedCC |
 | Based on | Plethora-Fabric | The original | Plethora | Plethora-Fabric |
-| Version compared | 2.1.0 | 1.2.3 | 1.13.0 | 1.19.6 |
+| Version compared | 2.1.1 | 1.2.3 | 1.13.0 | 1.19.6 |
 | Last change | December 2026 | August 2021, archived | March 2026 | November 2026 |
 | Minecraft | 26.3 | 1.12.2 | 1.20.1 | 1.21.1 |
 | Mod loader | Fabric | Forge | Fabric | Fabric |
