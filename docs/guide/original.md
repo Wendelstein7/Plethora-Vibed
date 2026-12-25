@@ -60,7 +60,8 @@ There are also other versions, see [all versions compared](#all-versions-compare
 | **Items and blocks** | | | | |
 | Scanner, sensor, introspection, kinetic, laser, glasses and keyboard | ✅ | ✅ | ✅ | ✅ |
 | Manipulators and neural interface | ✅ | ✅ | ✅ | ✅ |
-| Neural interface is worn | As a helmet, or in the face slot if you have Trinkets Updated | As a helmet | In the face slot of Trinkets | In the face slot of Trinkets |
+| Neural interface can go in the helmet slot | ✅ ¹ | ✅ | ❌ | ❌ |
+| Neural interface can go in the face slot of Trinkets | ✅ ¹ | ❌ | ✅ | ✅ |
 | [Redstone integrator](../items/redstone-integrator.md) | ✅ | ✅ | ✅ | ❌ |
 | [Clock](../items/clock.md), [daylight sensor](../items/daylight-detector.md) and [note block](../items/note-block.md) as modules | ✅ | ✅ | ❌ | ❌ |
 | Chat recorder | ❌ | ✅ | ❌ | ❌ |
@@ -79,6 +80,9 @@ There are also other versions, see [all versions compared](#all-versions-compare
 | **Other** | | | | |
 | Support for other mods | ❌ | ✅ Many, such as Applied Energistics 2 | ✅ SwitchCraft's own mods | ✅ SwitchCraft's own mods, EMI, Figura and Ledger |
 | `/plethora` command | ❌ | ✅ | ❌ | ❌ |
+
+¹ Trinkets Updated is optional. Without it, the neural interface goes in the helmet slot. While it is installed, you can put
+the neural interface in the face slot only, and not in the helmet slot.
 
 This only lists what programs and players notice the most. Each version also has its own fixes.
 
