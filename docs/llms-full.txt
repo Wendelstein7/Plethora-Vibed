@@ -1272,8 +1272,8 @@ There are also other versions, see [all versions compared](guide/original.md#all
 - Upgrading a scanner or sensor also needs a netherite ingot.
 - `playSound` of a [note block](items/note-block.md) uses the normal pitch by default, instead of a very low one.
 - A keyboard is no longer bound to a computer. Right-click any computer up to 32 blocks away instead.
-- The neural interface goes in your helmet slot, as in the original. If you have Trinkets Updated, it goes in the face slot.
-  [Read more](guide/neural-interface.md#putting-it-on)
+- The neural interface goes in your helmet slot, as in the original. If you have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes
+  in the face slot. [Read more](guide/neural-interface.md#putting-it-on)
 
 ## Not available
 
@@ -1288,7 +1288,7 @@ There are also other versions, see [all versions compared](guide/original.md#all
 
 - The metadata of entities has [`deltaPosX`, `deltaPosY` and `deltaPosZ`](reference/metadata-entities.md), which also work
   for players who walk.
-- `trinkets` in the metadata of players. It is empty if you do not have Trinkets Updated.
+- `trinkets` in the metadata of players. It is empty if you do not have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated).
 - `getItemLimit` for inventories
 - More information about beehives, and both sides of signs
 
@@ -1310,7 +1310,7 @@ There are also other versions, see [all versions compared](guide/original.md#all
 | Scanner, sensor, introspection, kinetic, laser, glasses and keyboard | ✅ | ✅ | ✅ | ✅ |
 | Manipulators and neural interface | ✅ | ✅ | ✅ | ✅ |
 | Neural interface can go in the helmet slot | ✅ ¹ | ✅ | ❌ | ❌ |
-| Neural interface can go in the face slot of Trinkets | ✅ ¹ | ❌ | ✅ | ✅ |
+| Neural interface can go in the face slot of [Trinkets](https://modrinth.com/mod/trinkets) | ✅ ¹ | ❌ | ✅ | ✅ |
 | [Redstone integrator](items/redstone-integrator.md) | ✅ | ✅ | ✅ | ❌ |
 | [Clock](items/clock.md), [daylight sensor](items/daylight-detector.md) and [note block](items/note-block.md) as modules | ✅ | ✅ | ❌ | ❌ |
 | Chat recorder | ❌ | ✅ | ❌ | ❌ |
@@ -1330,7 +1330,7 @@ There are also other versions, see [all versions compared](guide/original.md#all
 | Support for other mods | ❌ | ✅ Many, such as Applied Energistics 2 | ✅ SwitchCraft's own mods | ✅ SwitchCraft's own mods, EMI, Figura and Ledger |
 | `/plethora` command | ❌ | ✅ | ❌ | ❌ |
 
-¹ Trinkets Updated is optional. Without it, the neural interface goes in the helmet slot. While it is installed, you can put
+¹ [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) is optional. Without it, the neural interface goes in the helmet slot. While it is installed, you can put
 the neural interface in the face slot only, and not in the helmet slot.
 
 This only lists what programs and players notice the most. Each version also has its own fixes.
