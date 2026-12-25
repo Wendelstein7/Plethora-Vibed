@@ -7,15 +7,14 @@ programs that show or do something all the time.
 
 ## Putting it on
 
-Hold the neural interface and right-click to put it on. The slot depends on your mods:
+Hold the neural interface and **right-click** to put it on. Only players can wear one.
 
-| Your mods | Slot | Can you also wear a helmet? |
-| --- | --- | --- |
-| Only Plethora | Helmet slot | No |
-| With [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | Face slot, next to the helmet slot | Yes |
+- It goes in your **helmet slot**. You cannot wear a helmet at the same time.
+- If you have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes in the **face slot**. You can then also wear a helmet.
 
-The neural interface works the same in both slots. If you already wear a helmet and have no face slot, the two items change
-places.
+> [!WARNING]
+> Take off your neural interface before you remove Trinkets Updated. If you do not, the game deletes it. Read
+> [how to remove Trinkets Updated safely](#adding-or-removing-trinkets-updated).
 
 To open its screen, right-click with a **neural connector**.
 

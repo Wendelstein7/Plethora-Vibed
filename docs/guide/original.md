@@ -23,8 +23,8 @@ There are also other versions, see [all versions compared](#all-versions-compare
 - Upgrading a scanner or sensor also needs a netherite ingot.
 - `playSound` of a [note block](../items/note-block.md) uses the normal pitch by default, instead of a very low one.
 - A keyboard is no longer bound to a computer. Right-click any computer up to 32 blocks away instead.
-- The neural interface goes in your helmet slot, as in the original. If you have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes
-  in the face slot. [Read more](neural-interface.md#putting-it-on)
+- The neural interface goes in your **helmet slot**, as in the original. If you have
+  [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes in the **face slot**. You can then also wear a helmet.
 
 ## Not available
 

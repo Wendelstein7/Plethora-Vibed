@@ -274,15 +274,14 @@ programs that show or do something all the time.
 
 ## Putting it on
 
-Hold the neural interface and right-click to put it on. The slot depends on your mods:
+Hold the neural interface and **right-click** to put it on. Only players can wear one.
 
-| Your mods | Slot | Can you also wear a helmet? |
-| --- | --- | --- |
-| Only Plethora | Helmet slot | No |
-| With [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | Face slot, next to the helmet slot | Yes |
+- It goes in your **helmet slot**. You cannot wear a helmet at the same time.
+- If you have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes in the **face slot**. You can then also wear a helmet.
 
-The neural interface works the same in both slots. If you already wear a helmet and have no face slot, the two items change
-places.
+> [!WARNING]
+> Take off your neural interface before you remove Trinkets Updated. If you do not, the game deletes it. Read
+> [how to remove Trinkets Updated safely](guide/neural-interface.md#adding-or-removing-trinkets-updated).
 
 To open its screen, right-click with a **neural connector**.
 
@@ -1272,8 +1271,8 @@ There are also other versions, see [all versions compared](guide/original.md#all
 - Upgrading a scanner or sensor also needs a netherite ingot.
 - `playSound` of a [note block](items/note-block.md) uses the normal pitch by default, instead of a very low one.
 - A keyboard is no longer bound to a computer. Right-click any computer up to 32 blocks away instead.
-- The neural interface goes in your helmet slot, as in the original. If you have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes
-  in the face slot. [Read more](guide/neural-interface.md#putting-it-on)
+- The neural interface goes in your **helmet slot**, as in the original. If you have
+  [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes in the **face slot**. You can then also wear a helmet.
 
 ## Not available
 

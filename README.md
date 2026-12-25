@@ -57,8 +57,13 @@ You do not need these mods, but they work well with Plethora:
 
 | Optional | Version | What it does |
 | --- | --- | --- |
-| [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | 4.2.1 or newer | Adds a face slot. You can then wear a neural interface and a helmet at the same time. |
+| [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | 4.2.1 or newer | Adds a face slot for the neural interface. |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | Any | Lets you change the settings in the game. |
+
+To put on a neural interface, hold it and right-click:
+
+- It goes in your **helmet slot**. You cannot wear a helmet at the same time.
+- If you have Trinkets Updated, it goes in the **face slot**. You can then also wear a helmet.
 
 If the server has Trinkets Updated, all players need it too.
 
