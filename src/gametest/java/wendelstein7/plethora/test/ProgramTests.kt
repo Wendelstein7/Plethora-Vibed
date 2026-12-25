@@ -274,8 +274,9 @@ class ProgramTests {
     spawnWithNoFreeWill(EntityTypes.PIG, BlockPos(6, 1, 6))
     val modem = ModRegistry.Blocks.WIRELESS_MODEM_ADVANCED.get().defaultBlockState()
       .setValue(BlockStateProperties.FACING, Direction.DOWN)
-    val base = placeComputer(BlockPos(6, 1, 1), script("remote_base"))
+    // The computer starts immediately, so it needs to have its modem by then
     setBlock(BlockPos(6, 2, 1), modem)
+    val base = placeComputer(BlockPos(6, 1, 1), script("remote_base"))
 
     val run = wear(
       script("remote_neural"),

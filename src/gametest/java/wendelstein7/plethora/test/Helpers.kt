@@ -137,8 +137,9 @@ fun GameTestHelper.placeManipulator(pos: BlockPos, block: Block, modules: List<I
 
 /** Succeed once the script has, and the other checks pass. */
 fun GameTestHelper.succeedAfter(vararg scripts: ScriptState, checks: () -> Unit = {}) = succeedWhen {
+  // Others may be waiting for one which failed, so look at the errors first
+  scripts.firstNotNullOfOrNull { it.error }?.let { throw assertionException(Component.literal("Script failed: $it")) }
   for (script in scripts) {
-    script.error?.let { throw assertionException(Component.literal("Script failed: $it")) }
     check(script.finished, "Script has not finished")
   }
   checks()
