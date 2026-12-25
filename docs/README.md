@@ -15,7 +15,7 @@ Plethora: Vibed is an unofficial fork, which was ported to recent versions of Mi
 came from SquidDev and other contributors, but SquidDev does not endorse or support it. Read more
 [about this fork](../README.md#about-this-fork).
 
-These pages are part of the mod's repository, so they describe exactly this version: **Plethora: Vibed 2.2.0 for Minecraft 26.4.1**.
+These pages are part of the mod's repository, so they describe exactly this version: **Plethora: Vibed 2.2.1 for Minecraft 26.4.1**.
 
 ## Guides
 
