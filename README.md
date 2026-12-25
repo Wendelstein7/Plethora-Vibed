@@ -67,11 +67,6 @@ To put on a neural interface, hold it and right-click:
 
 If the server has Trinkets Updated, all players need it too.
 
-> [!WARNING]
-> **Before you remove Trinkets Updated, all players must take off their neural interface.** If they do not, the game
-> deletes it, together with its modules. You cannot get it back. Read
-> [how to remove Trinkets Updated safely](docs/guide/neural-interface.md#adding-or-removing-trinkets-updated).
-
 Items, blocks and settings from Plethora for Minecraft 1.20.1 are **not** converted. Make a backup of your world first.
 
 ## Documentation

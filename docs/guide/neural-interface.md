@@ -12,10 +12,6 @@ Hold the neural interface and **right-click** to put it on. Only players can wea
 - It goes in your **helmet slot**. You cannot wear a helmet at the same time.
 - If you have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes in the **face slot**. You can then also wear a helmet.
 
-> [!WARNING]
-> Take off your neural interface before you remove Trinkets Updated. If you do not, the game deletes it. Read
-> [how to remove Trinkets Updated safely](#adding-or-removing-trinkets-updated).
-
 To open its screen, right-click with a **neural connector**.
 
 ## Modules and peripherals
@@ -96,32 +92,12 @@ end
 
 ## Adding or removing Trinkets Updated
 
-Trinkets Updated is optional. You can add it to a world at any time, or remove it.
-
-### To add it
-
-1. Install Trinkets Updated on the server and for all players. A player without it cannot join the server.
-2. Start the game. A neural interface in your helmet slot continues to work.
-3. To move it to the face slot, take it off. Then hold it and right-click.
-
-### To remove it
+You can add Trinkets Updated to a world at any time. A neural interface in your helmet slot continues to work. To move it to
+the face slot, take it off and put it on again.
 
 > [!WARNING]
-> Do steps 1 and 2 first. If you do not, the game deletes your neural interface and its modules. You cannot get them back.
-
-1. Take off your neural interface.
-2. Put it in your inventory or in a chest. On a server, **all** players must do this.
-3. Stop the game or the server. Make a backup of the world.
-4. Remove Trinkets Updated.
-5. Start the game. Hold the neural interface and right-click to put it in your helmet slot.
-
-In a singleplayer world, the game shows the message "Missing content detected!" at step 5:
-
-- If you did steps 1 and 2, select **I Know What I'm Doing!** to open the world.
-- If you did not, select **Cancel**. Your neural interface is still safe at that moment. Install Trinkets Updated again, and
-  start at step 1.
-
-A server does **not** show this message.
+> You can also remove Trinkets Updated from a world, and the world still loads. However, the game permanently deletes all
+> neural interfaces that players wear in the face slot. Take them off first.
 
 ---
 

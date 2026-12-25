@@ -22,10 +22,6 @@ Hold it and **right-click** to put it on. Only players can wear one.
 - It goes in your **helmet slot**. You cannot wear a helmet at the same time.
 - If you have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes in the **face slot**. You can then also wear a helmet.
 
-> [!WARNING]
-> Take off your neural interface before you remove Trinkets Updated. If you do not, the game deletes it. Read
-> [how to remove Trinkets Updated safely](../../docs/guide/neural-interface.md#adding-or-removing-trinkets-updated).
-
 Open its screen with a [neural connector](../../docs/items/neural-connector.md) to see its own slots:
 
 | Slots | For |
