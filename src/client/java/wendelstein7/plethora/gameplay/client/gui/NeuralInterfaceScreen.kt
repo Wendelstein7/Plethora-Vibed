@@ -12,14 +12,14 @@ import wendelstein7.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Compan
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.NEURAL_START_X
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.S
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.START_Y
-import wendelstein7.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.slotPositions
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceScreenHandler.Companion.swapBtn
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
+import net.minecraft.client.gui.components.inventory.SlotGroup
+import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Component.translatable
 import net.minecraft.world.entity.player.Inventory
-import net.minecraft.world.inventory.Slot
 
 class NeuralInterfaceScreen(
   private val container: NeuralInterfaceScreenHandler,
@@ -47,6 +47,19 @@ class NeuralInterfaceScreen(
     })
 
     updateVisible() // Make one set of peripheral/module slots visible
+
+    // The area around our slots takes all clicks, including those on the button inside of it. The first widget gets the
+    // click, so add the slots again to have them after the button.
+    updateSlotWidgets()
+  }
+
+  /**
+   * CC: Tweaked (1.123.0) does nothing else if the widget below the mouse handles this event. Slots do so after they were
+   * clicked, which means that Minecraft would never put down the item you are carrying.
+   */
+  override fun mouseReleased(event: MouseButtonEvent): Boolean {
+    getChildAt(event.x(), event.y()).ifPresent { if (it is SlotGroup) it.isDragging = false }
+    return super.mouseReleased(event)
   }
 
   override fun createTerminal() = TerminalWidget(
@@ -55,8 +68,8 @@ class NeuralInterfaceScreen(
     topPos + BORDER
   )
 
-  override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
-    super.extractBackground(graphics, mouseX, mouseY, partialTicks)
+  override fun extractBackground(graphics: GuiGraphicsExtractor) {
+    super.extractBackground(graphics)
 
     blit(graphics, SIDEBAR_WIDTH, 0, 0, 0, TEX_WIDTH, TEX_HEIGHT)
 
@@ -69,20 +82,20 @@ class NeuralInterfaceScreen(
 
     computerTextures.sidebar()?.let {
       graphics.blitSprite(
-        RenderPipelines.GUI_TEXTURED, it, leftPos, topPos + sidebarYOffset, SIDEBAR_WIDTH, ComputerSidebar.HEIGHT
+        GuiPipeline.TEXTURED, it, leftPos, topPos + sidebarYOffset, SIDEBAR_WIDTH, ComputerSidebar.HEIGHT
       )
     }
   }
 
   private fun blit(graphics: GuiGraphicsExtractor, x: Int, y: Int, u: Int, v: Int, width: Int, height: Int) =
     graphics.blit(
-      RenderPipelines.GUI_TEXTURED, tex, leftPos + x, topPos + y, u.toFloat(), v.toFloat(), width, height,
+      GuiPipeline.TEXTURED, tex, leftPos + x, topPos + y, u.toFloat(), v.toFloat(), width, height,
       TEX_SIZE, TEX_SIZE
     )
 
   private fun updateVisible() {
-    setVisible(container.peripheralSlots, peripherals)
-    setVisible(container.moduleSlots, !peripherals)
+    container.peripheralSlots.forEach { it.visible = peripherals }
+    container.moduleSlots.forEach { it.visible = !peripherals }
   }
 
   companion object {
@@ -98,18 +111,5 @@ class NeuralInterfaceScreen(
     private val SHOW_MODULES = ViewSwapButton.State(0, ICON_Y, translatable("gui.plethora.neuralInterface.modules"))
     private val SHOW_PERIPHERALS =
       ViewSwapButton.State(16, ICON_Y, translatable("gui.plethora.neuralInterface.peripherals"))
-
-    private fun setVisible(slots: List<Slot>, visible: Boolean) {
-      slots.forEachIndexed { i, slot ->
-        if (visible) {
-          val pos = slotPositions[i]
-          slot.x = pos.x()
-          slot.y = pos.y()
-        } else {
-          slot.x = -20000
-          slot.y = -20000
-        }
-      }
-    }
   }
 }

@@ -1,7 +1,6 @@
 package wendelstein7.plethora.gameplay.modules.glasses.render
 
 import com.mojang.blaze3d.vertex.VertexConsumer
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import it.unimi.dsi.fastutil.floats.FloatArrayList
 import it.unimi.dsi.fastutil.ints.IntArrayList
 import wendelstein7.plethora.gameplay.client.render.OverlayBatch
@@ -9,6 +8,7 @@ import wendelstein7.plethora.gameplay.client.render.OverlayRenderTypes
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.font.TextRenderable
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
@@ -135,7 +135,7 @@ class GuiSurface(private val graphics: GuiGraphicsExtractor) : Surface {
       }
     }
 
-    override fun pipeline(): RenderPipeline = OverlayRenderTypes.GUI
+    override fun pipeline(): GuiPipeline = OverlayRenderTypes.GUI
     override fun textureSetup(): TextureSetup = TextureSetup.noTexture()
     override fun scissorArea(): ScreenRectangle? = null
     override fun bounds() = bounds

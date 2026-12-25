@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.EntityHitResult
 import net.minecraft.world.phys.HitResult
-import net.minecraft.util.Mth
 import java.util.*
 
 object EntityKineticMethods {
@@ -36,7 +35,7 @@ object EntityKineticMethods {
     val entity = KineticMethods.getContext(unbaked).entity
 
     val yaw = normaliseAngle(args.getFiniteDouble(0)).toFloat()
-    val pitch = Mth.clamp(normaliseAngle(args.getFiniteDouble(1)), -90.0, 90.0).toFloat()
+    val pitch = Math.clamp(normaliseAngle(args.getFiniteDouble(1)), -90.0, 90.0).toFloat()
 
     if (entity is ServerPlayer) {
       entity.connection.teleport(PositionMoveRotation(Vec3.ZERO, Vec3.ZERO, yaw, pitch), LOOK_FLAGS)

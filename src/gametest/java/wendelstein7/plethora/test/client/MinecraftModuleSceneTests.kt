@@ -81,7 +81,7 @@ class MinecraftModuleSceneTests : FabricClientGameTest {
 
     private fun sounds() {
       val heard = ConcurrentLinkedQueue<String>()
-      val listener = SoundEventListener { sound, _, _ ->
+      val listener = SoundEventListener { sound, _, _, _ ->
         val id = sound.identifier.toString()
         if ("note_block" in id || "cow" in id) heard += "%s %.2f %.1f".format(java.util.Locale.ROOT, id.substringAfter(':'), sound.pitch, sound.volume)
       }

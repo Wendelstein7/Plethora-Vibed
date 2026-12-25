@@ -3,7 +3,7 @@ package wendelstein7.plethora.gameplay;
 import wendelstein7.plethora.gameplay.registry.Registration;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -63,7 +63,7 @@ public abstract class BaseBlockEntity extends BlockEntity {
     /** By default, all the saved data is sent to the client. */
     @Nonnull
     @Override
-    public CompoundTag getUpdateTag(@Nonnull HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(@Nonnull HolderGetter.Provider registries) {
         return saveCustomOnly(registries);
     }
 

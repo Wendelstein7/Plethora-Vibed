@@ -46,9 +46,7 @@ object CanvasClientHandler {
     ClientPlayConnectionEvents.DISCONNECT.register { _, mc -> mc.execute(canvases::clear) }
 
     // Below the crosshair, and unlike the hotbar this is visible to spectators as well.
-    HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, ModId("canvas")) { graphics, _ ->
-      extractHud(graphics)
-    }
+    HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, ModId("canvas"), ::extractHud)
   }
 
   /** Get the canvas of the neural interface which [player] is wearing. */

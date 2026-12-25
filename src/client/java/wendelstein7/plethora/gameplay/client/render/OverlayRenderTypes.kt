@@ -1,16 +1,18 @@
 package wendelstein7.plethora.gameplay.client.render
 
+import com.mojang.blaze3d.pipeline.RenderPipeline
+import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.renderpearl.api.pipeline.BlendFunction
 import com.mojang.renderpearl.api.pipeline.ColorTargetState
 import com.mojang.renderpearl.api.pipeline.DepthStencilState
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import wendelstein7.plethora.Plethora.ModId
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
+import net.minecraft.client.renderer.BindGroupLayouts
+import net.minecraft.client.renderer.pipeline.RenderPipelines
 import net.minecraft.client.renderer.rendertype.RenderSetup
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.resources.Identifier
-import java.util.Optional
 
 /**
  * Render types for things which are drawn on top of the finished level by [OverlayBatch].
@@ -19,29 +21,22 @@ import java.util.Optional
  */
 object OverlayRenderTypes {
   /** The same as Minecraft's GUI pipeline, but draws shapes no matter which way round their points are. */
-  val GUI: RenderPipeline = pipeline("canvas_gui", RenderPipelines.GUI_SNIPPET) {}
+  val GUI: GuiPipeline = GuiPipeline.of { guiPipeline }
+  private val guiPipeline = colored("canvas_gui", "core/gui")
 
-  private val quads = type("overlay_quads", pipeline("overlay_quads", RenderPipelines.DEBUG_FILLED_SNIPPET) {
-    withDepthStencilState(Optional.empty())
-  })
+  private val quads = type("overlay_quads", colored("overlay_quads", "core/position_color"))
 
-  private val quadsDepthTested = type("overlay_quads_depth", pipeline("overlay_quads_depth", RenderPipelines.DEBUG_FILLED_SNIPPET) {
+  private val quadsDepthTested = type("overlay_quads_depth", colored("overlay_quads_depth", "core/position_color") {
     withDepthStencilState(DepthStencilState.DEFAULT)
   })
 
-  private val flarePipeline = pipeline("overlay_flare", RenderPipelines.GUI_TEXTURED_SNIPPET) {}
+  private val flarePipeline = textured("overlay_flare", BlendFunction.TRANSLUCENT)
 
   // The contents of a frame are already blended with its (transparent) background, so the alpha is premultiplied.
-  private val framePipeline = pipeline("overlay_frame", RenderPipelines.GUI_TEXTURED_SNIPPET) {
-    withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
-  }
-  private val framePipelineDepthTested = pipeline("overlay_frame_depth", RenderPipelines.GUI_TEXTURED_SNIPPET) {
-    withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
+  private val framePipeline = textured("overlay_frame", BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
+  private val framePipelineDepthTested = textured("overlay_frame_depth", BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA) {
     withDepthStencilState(DepthStencilState.DEFAULT)
   }
-
-  /** Pipelines have to be registered before the first resource reload. */
-  fun init() {}
 
   /** Coloured, translucent quads. */
   fun quads(depthTest: Boolean): RenderType = if (depthTest) quadsDepthTested else quads
@@ -52,19 +47,38 @@ object OverlayRenderTypes {
     if (depthTest) textured("overlay_frame_depth", framePipelineDepthTested, texture)
     else textured("overlay_frame", framePipeline, texture)
 
-  private fun pipeline(name: String, snippet: RenderPipeline.Snippet, configure: RenderPipeline.Builder.() -> Unit) =
-    RenderPipelines.register(
-      RenderPipeline.builder(snippet)
-        .withLocation(ModId("pipeline/$name"))
-        .withPrimitiveTopology(PrimitiveTopology.QUADS)
-        .withCull(false)
-        .apply(configure)
-        .build()
-    )
+  private fun colored(name: String, shader: String, configure: RenderPipeline.Builder.() -> Unit = {}) =
+    pipeline(name, shader, BlendFunction.TRANSLUCENT) {
+      withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+      configure()
+    }
+
+  private fun textured(name: String, blend: BlendFunction, configure: RenderPipeline.Builder.() -> Unit = {}) =
+    pipeline(name, "core/position_tex_color", blend) {
+      withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+      withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+      configure()
+    }
+
+  /** Create a pipeline, which is compiled the first time it is used. */
+  private fun pipeline(
+    name: String, shader: String, blend: BlendFunction, configure: RenderPipeline.Builder.() -> Unit
+  ): RenderPipeline =
+    RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+      .withLocation(ModId("pipeline/$name"))
+      .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+      .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+      .withVertexShader(shader)
+      .withFragmentShader(shader)
+      .withColorTargetState(ColorTargetState(blend))
+      .withPrimitiveTopology(PrimitiveTopology.QUADS)
+      .withCull(false)
+      .apply(configure)
+      .build()
 
   private fun type(name: String, pipeline: RenderPipeline) =
-    RenderType.create("plethora_$name", RenderSetup.builder(pipeline).createRenderSetup())
+    RenderType.create("plethora_$name", RenderSetup.nonOitBuilder(pipeline).createRenderSetup())
 
   private fun textured(name: String, pipeline: RenderPipeline, texture: Identifier) =
-    RenderType.create("plethora_$name", RenderSetup.builder(pipeline).withTexture("Sampler0", texture).createRenderSetup())
+    RenderType.create("plethora_$name", RenderSetup.nonOitBuilder(pipeline).withTexture("Sampler0", texture).createRenderSetup())
 }

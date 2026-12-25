@@ -223,7 +223,7 @@ class ClientTests : FabricClientGameTest {
       context.input.setCursorPos(0.0, 0.0)
       context.runOnClient<RuntimeException> { mc ->
         val button = mc.gui.screen()!!.children().filterIsInstance<ViewSwapButton>().single()
-        button.onPress(KeyEvent(InputConstants.KEY_RETURN, InputConstants.KEY_RETURN, 0))
+        button.onPress(KeyEvent(InputConstants.KEY_RETURN, InputConstants.KEY_RETURN, 0, false))
       }
       screenshot("screen_neural_modules")
 

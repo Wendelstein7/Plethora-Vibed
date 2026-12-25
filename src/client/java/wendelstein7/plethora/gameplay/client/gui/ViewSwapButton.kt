@@ -1,9 +1,9 @@
 package wendelstein7.plethora.gameplay.client.gui
 
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.Tooltip
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 
@@ -30,10 +30,10 @@ class ViewSwapButton(
     setTooltip(state.tooltip)
   }
 
-  override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
+  override fun extractContents(graphics: GuiGraphicsExtractor) {
     val state = state()
     graphics.blit(
-      RenderPipelines.GUI_TEXTURED, texture, x, y, state.u.toFloat(), state.v.toFloat(), width, height,
+      GuiPipeline.TEXTURED, texture, x, y, state.u.toFloat(), state.v.toFloat(), width, height,
       textureSize, textureSize
     )
   }

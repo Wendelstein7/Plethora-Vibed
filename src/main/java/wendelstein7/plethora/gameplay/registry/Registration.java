@@ -73,6 +73,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Registry;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -205,7 +206,7 @@ public final class Registration {
     private static Item.Properties neuralInterfaceProperties() {
       Item.Properties properties = properties().stacksTo(1);
       if (TrinketsIntegration.isLoaded) return properties;
-      return properties.component(
+      return properties.dispensed(DispenseBehaviorIds.EQUIPMENT).component(
         DataComponents.EQUIPPABLE,
         Equippable.builder(EquipmentSlot.HEAD).setAllowedEntities(EntityTypes.PLAYER).build()
       );

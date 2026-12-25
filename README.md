@@ -1,6 +1,6 @@
 # Plethora: Vibed
 
-Give your [CC: Tweaked](https://tweaked.cc) computers eyes, hands and lasers, on Minecraft 26.3 with Fabric.
+Give your [CC: Tweaked](https://tweaked.cc) computers eyes, hands and lasers, on Minecraft 26.4.1 with Fabric.
 
 ![A small base with a lot of information on the screen: health, time, a radar, nearby mobs, and ores behind the rocks](docs/images/dashboard.png)
 
@@ -48,16 +48,16 @@ folder. The server and all players need it, together with:
 
 | Required | Version |
 | --- | --- |
-| [Minecraft](https://www.minecraft.net) with [Fabric](https://fabricmc.net/use/installer) | 26.3, with Fabric Loader 0.19.4 or newer |
-| [Fabric API](https://modrinth.com/mod/fabric-api) | 0.166.2 or newer |
-| [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | 1.14.2 or newer |
-| [CC: Tweaked](https://modrinth.com/mod/cc-tweaked) | 1.122.0 or newer |
+| [Minecraft](https://www.minecraft.net) with [Fabric](https://fabricmc.net/use/installer) | 26.4.1, with Fabric Loader 0.20.1 or newer |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | 0.170.1 or newer |
+| [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | 1.14.4 or newer |
+| [CC: Tweaked](https://modrinth.com/mod/cc-tweaked) | 1.123.0 or newer |
 
 You do not need these mods, but they work well with Plethora:
 
 | Optional | Version | What it does |
 | --- | --- | --- |
-| [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | 4.2.1 or newer | Adds a face slot for the neural interface. |
+| [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | 4.3.1 or newer | Adds a face slot for the neural interface. |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | Any | Lets you change the settings in the game. |
 
 To put on a neural interface, hold it and right-click:

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.renderpearl.api.textures.GpuTextureView
 import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.RenderPassLayouts
 import net.minecraft.client.renderer.StagedVertexBuffer
 import net.minecraft.client.renderer.SubmitNodeStorage
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
@@ -87,7 +88,7 @@ class OverlayBatch(
     gameRenderer.featureRenderDispatcher().prepareFrame(itemStorage).use { frame ->
       val clearDepth = if (depthTest) OptionalDouble.empty() else OptionalDouble.of(0.0)
       RenderSystem.getDevice().createCommandEncoder()
-        .createRenderPass({ "$label items" }, color, Optional.empty(), depth, clearDepth)
+        .createRenderPass({ "$label items" }, RenderPassLayouts.COLOR_DEPTH, color, Optional.empty(), depth, clearDepth)
         .use { pass ->
           RenderSystem.bindDefaultUniforms(pass)
           FeatureRenderDispatcher.renderAllFeatures(pass, frame)
@@ -102,9 +103,10 @@ class OverlayBatch(
     val draws = runs.mapNotNull { run -> vertexBuffer.getExecuteInfo(run.draw)?.let { run.type.prepare() to it } }
 
     if (draws.isNotEmpty()) {
+      val layout = if (depthTest) RenderPassLayouts.COLOR_DEPTH else RenderPassLayouts.COLOR_ONLY
       RenderSystem.getDevice().createCommandEncoder()
         .createRenderPass(
-          { "$label geometry" }, color, Optional.empty(), if (depthTest) depth else null, OptionalDouble.empty()
+          { "$label geometry" }, layout, color, Optional.empty(), if (depthTest) depth else null, OptionalDouble.empty()
         )
         .use { pass -> for ((type, info) in draws) type.drawFromBuffer(info, pass) }
     }

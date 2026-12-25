@@ -20,6 +20,8 @@ import wendelstein7.plethora.test.script
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.creativetab.v1.FabricCreativeModeInventoryScreen
+import net.minecraft.client.gui.components.inventory.SlotGroup
+import net.minecraft.client.gui.components.inventory.SlotWidget
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.ChatScreen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
@@ -35,6 +37,7 @@ import net.minecraft.world.item.CreativeModeTabs
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+import java.lang.reflect.Method
 
 private const val MODEM = "computercraft:wireless_modem_advanced"
 
@@ -95,7 +98,7 @@ class NeuralScreenTests : FabricClientGameTest {
 
     private fun shiftClickSlot(index: Int) = slotPosition(index).let { (x, y) -> shiftClick(x, y) }
 
-    private fun hoveredSlot(): Slot? = onScreen { HOVERED.get(it) as Slot? }
+    private fun hoveredSlot(): Slot? = onScreen { (HOVERED.invoke(it) as SlotWidget?)?.slot() }
 
     /** Get the contents of the neural interface, and check that the client and server agree on them. */
     private fun contents(what: String): String {
@@ -249,6 +252,13 @@ class NeuralScreenTests : FabricClientGameTest {
           hoveredSlot()?.let { seen += it.index }
         }
         checkEquals(visible.toSet(), seen, "slots in $what")
+
+        // The same for those which can be selected using the keyboard
+        val active = onScreen { screen ->
+          screen.children().filterIsInstance<SlotGroup>().flatMap { it.children() }.filterIsInstance<SlotWidget>()
+            .filter { it.isActive }.map { it.slot().index }.filter { it < INV_SIZE }
+        }
+        checkEquals(visible.toSet(), active.toSet(), "active slots in $what")
       }
 
       checkSlots(0 until PERIPHERAL_SIZE, "the peripherals view")
@@ -402,7 +412,7 @@ class NeuralScreenTests : FabricClientGameTest {
       checkEquals("key 71 false|key_up 71", events(), "key while walking")
 
       input.holdKey(InputConstants.KEY_G)
-      onClient { it.keyboardHandler.keyPress(it.window.handle(), InputConstants.REPEAT, KeyEvent(InputConstants.KEY_G, 'g'.code, 0)) }
+      onClient { it.keyboardHandler.keyPress(it.window.handle(), InputConstants.REPEAT, KeyEvent(InputConstants.KEY_G, 'g'.code, 0, true)) }
       input.releaseKey(InputConstants.KEY_G)
       checkEquals("key 71 false|key 71 true|key_up 71", events(), "holding a key")
       input.typeChars("g\u00e9\u20ac")
@@ -564,7 +574,7 @@ class NeuralScreenTests : FabricClientGameTest {
   private companion object {
     val LEFT = field("leftPos")
     val TOP = field("topPos")
-    val HOVERED = field("hoveredSlot")
+    val HOVERED: Method = AbstractContainerScreen::class.java.getDeclaredMethod("getHoveredSlot").apply { isAccessible = true }
 
     fun field(name: String) = AbstractContainerScreen::class.java.getDeclaredField(name).apply { isAccessible = true }
   }

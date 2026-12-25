@@ -80,7 +80,7 @@ class NeuralInterfaceTests {
 
   /** The face slot is used first, and only one neural interface runs at a time. */
   @GameTest
-  fun trinketBeforeHelmet(helper: GameTestHelper) = with(helper) {
+  fun trinketBeforeHelmet(helper: GameTestHelper): Unit = with(helper) {
     if (!hasTrinkets) return succeed()
     val player = makeMockServerPlayerInLevel()
     val helmet = ItemStack(ModItems.NEURAL_INTERFACE)
@@ -169,7 +169,7 @@ class NeuralInterfaceTests {
 
   /** A player who wore one as a trinket can still join if Trinkets was removed. The item is lost, but nothing else is. */
   @GameTest
-  fun trinketsRemoved(helper: GameTestHelper) = with(helper) {
+  fun trinketsRemoved(helper: GameTestHelper): Unit = with(helper) {
     if (hasTrinkets) return succeed()
     val player = makeMockServerPlayerInLevel()
     val nbt = TagParser.parseCompoundFully(
@@ -243,7 +243,7 @@ class NeuralInterfaceTests {
 
   /** A program can replace the helmet, which is the neural interface it runs on. Nothing should get lost. */
   @GameTest(maxTicks = 200)
-  fun replacesItself(helper: GameTestHelper) = with(helper) {
+  fun replacesItself(helper: GameTestHelper): Unit = with(helper) {
     if (hasTrinkets) return succeed()
     val run = wear(
       """

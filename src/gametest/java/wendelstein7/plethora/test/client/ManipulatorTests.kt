@@ -94,7 +94,7 @@ class ManipulatorTests : FabricClientGameTest {
     }
 
     /** Check that something appeared in the middle of the screen. */
-    private fun checkChanged(before: NativeImage, after: NativeImage, what: String) = before.use { after.use {
+    private fun checkChanged(before: NativeImage, after: NativeImage, what: String): Unit = before.use { after.use {
       var count = 0; var totalX = 0; var totalY = 0
       for (x in 200 until before.width - 200) for (y in 40 until before.height - 40) {
         val a = before.getPixel(x, y); val b = after.getPixel(x, y)

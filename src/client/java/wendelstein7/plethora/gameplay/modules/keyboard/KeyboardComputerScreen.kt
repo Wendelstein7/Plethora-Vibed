@@ -13,7 +13,7 @@ class KeyboardComputerScreen<T : AbstractComputerMenu>(
   title: Component
 ) : NoTermComputerScreen<T>(menu, player, title) {
   // Don't call super, as we show our own help text rather than the one for pocket computers.
-  override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
+  override fun extractRenderState(graphics: GuiGraphicsExtractor) {
     var y = 10
     for (line in font.split(HELP, (width * 0.8).toInt())) {
       graphics.text(font, line, (width - font.width(line)) / 2, y, -1, true)

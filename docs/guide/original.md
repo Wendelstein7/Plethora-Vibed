@@ -55,7 +55,7 @@ There are also other versions, see [all versions compared](#all-versions-compare
 | Based on | Plethora-Fabric | The original | Plethora | Plethora-Fabric |
 | Version compared | 2.2.0 | 1.2.3 | 1.13.0 | 1.19.6 |
 | Last change | December 2026 | August 2021, archived | March 2026 | November 2026 |
-| Minecraft | 26.3 | 1.12.2 | 1.20.1 | 1.21.1 |
+| Minecraft | 26.4.1 | 1.12.2 | 1.20.1 | 1.21.1 |
 | Mod loader | Fabric | Forge | Fabric | Fabric |
 | **Items and blocks** | | | | |
 | Scanner, sensor, introspection, kinetic, laser, glasses and keyboard | ✅ | ✅ | ✅ | ✅ |

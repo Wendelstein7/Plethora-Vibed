@@ -129,9 +129,9 @@ class ItemPageTests : FabricClientGameTest {
 
     /** Only shows a single item, in a slot. This makes sure that dark items are visible on every background. */
     private class ItemScreen(val stack: ItemStack) : Screen(Component.empty()) {
-      override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {}
+      override fun extractBackground(graphics: GuiGraphicsExtractor) {}
 
-      override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+      override fun extractRenderState(graphics: GuiGraphicsExtractor) {
         graphics.fill(0, 0, 18, 18, SLOT)
         graphics.fill(0, 0, 17, 1, 0xFF373737.toInt())
         graphics.fill(0, 0, 1, 17, 0xFF373737.toInt())
@@ -645,7 +645,7 @@ class ItemPageTests : FabricClientGameTest {
 
     private fun noteBlock() {
       val heard = java.util.concurrent.ConcurrentLinkedQueue<String>()
-      val listener = net.minecraft.client.sounds.SoundEventListener { sound, _, _ ->
+      val listener = net.minecraft.client.sounds.SoundEventListener { sound, _, _, _ ->
         if (sound.identifier.path == "block.note_block.harp") heard += "%.2f".format(java.util.Locale.ROOT, sound.pitch)
       }
       onClient { it.soundManager.addListener(listener) }

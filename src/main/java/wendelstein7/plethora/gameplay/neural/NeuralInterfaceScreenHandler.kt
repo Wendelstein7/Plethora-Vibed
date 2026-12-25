@@ -27,8 +27,9 @@ class NeuralInterfaceScreenHandler private constructor(
 ) : AbstractComputerMenu(
   NEURAL_INTERFACE_HANDLER_TYPE, syncId, canUse, ADVANCED, computer, data
 ) {
-  val peripheralSlots: List<Slot>
-  val moduleSlots: List<Slot>
+  /** The screen only shows one of these at a time, as they have the same positions. */
+  val peripheralSlots: List<NeuralSlot>
+  val moduleSlots: List<NeuralSlot>
 
   init {
     peripheralSlots = addSlots(neuralInv, 0, NeuralHelpers.PERIPHERAL_SIZE)
@@ -36,17 +37,17 @@ class NeuralInterfaceScreenHandler private constructor(
 
     for (y in 0 until 3) {
       for (x in 0 until 9) {
-        addSlot(Slot(playerInv, x + y * 9 + 9, MAIN_START_X + x * S, START_Y + 1 + y * S))
+        addSlot(Slot(playerInv, x + y * 9 + 9, MAIN_START_X + x * S, START_Y + 1 + y * S, Slot.Section.INVENTORY))
       }
     }
 
     for (x in 0 until 9) {
-      addSlot(Slot(playerInv, x, MAIN_START_X + x * S, START_Y + 54 + 5))
+      addSlot(Slot(playerInv, x, MAIN_START_X + x * S, START_Y + 54 + 5, Slot.Section.HOTBAR))
     }
   }
 
-  private fun addSlots(inv: Container, offset: Int, length: Int): List<Slot> =
-    (0 until length).map { NeuralSlot(inv, offset + it, 0, 0) }.onEach(::addSlot)
+  private fun addSlots(inv: Container, offset: Int, length: Int): List<NeuralSlot> =
+    (0 until length).map { NeuralSlot(inv, offset + it, slotPositions[it].x(), slotPositions[it].y()) }.onEach(::addSlot)
 
   override fun quickMoveStack(player: Player, index: Int): ItemStack {
     val slot = slots[index]

@@ -17,6 +17,7 @@ import java.nio.file.Files
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.writeText
+import net.minecraft.commands.ParseContext
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestHelper
@@ -150,9 +151,9 @@ fun GameTestHelper.placeFloor() {
 
 /** Run a command, with positions being relative to the test. */
 fun GameTestHelper.command(command: String) {
-  val source = level.server.createCommandSourceStack().withLevel(level)
+  val source = level.server.createCommandSourceStack(level)
     .withPosition(Vec3.atLowerCornerOf(absolutePos(BlockPos.ZERO))).withSuppressedOutput()
-  level.server.commands.dispatcher.execute(command, source)
+  level.server.commands.parseBox().parse(command, ParseContext.of(source)).unpack().executeAll(source) { _, _, _ -> }
 }
 
 /** Whether neural interfaces are worn as a trinket, instead of as a helmet. */

@@ -1,7 +1,7 @@
 package wendelstein7.plethora.gameplay.client.block
 
 import wendelstein7.plethora.gameplay.manipulator.ManipulatorBlock
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState
@@ -14,7 +14,7 @@ import net.minecraft.world.phys.shapes.Shapes
 object ManipulatorOutlineRenderer {
   private val COLOR = ARGB.white(0.4f)
 
-  fun onBlockOutline(ctx: LevelRenderContext, outline: BlockOutlineRenderState): Boolean {
+  fun onBlockOutline(ctx: LevelSubmitContext, outline: BlockOutlineRenderState): Boolean {
     val mc = Minecraft.getInstance()
     val pos = outline.pos
 

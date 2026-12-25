@@ -1,5 +1,7 @@
 package wendelstein7.plethora.test
 
+import com.google.gson.JsonParser
+import wendelstein7.plethora.Plethora
 import wendelstein7.plethora.gameplay.manipulator.ManipulatorBlockEntity
 import wendelstein7.plethora.gameplay.registry.Registration.ModBlocks
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
@@ -19,14 +21,23 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity
 import net.minecraft.world.level.block.entity.SignBlockEntity
 import net.minecraft.world.level.block.entity.SignTextSlot
 import net.minecraft.world.level.storage.TagValueInput
-import org.spongepowered.asm.mixin.MixinEnvironment
+import org.objectweb.asm.Type
+import org.spongepowered.asm.service.MixinService
 
 class BlockTests {
-  /** Check that all mixins can be applied, including those to classes which the other tests don't use. */
+  /**
+   * Check that all our mixins can be applied, including those to classes which the other tests don't use. The ones of
+   * other mods are not our concern: Trinkets has one which can't be loaded on a server, but this is harmless.
+   */
   @GameTest
-  fun mixins(helper: GameTestHelper) {
-    MixinEnvironment.getCurrentEnvironment().audit()
-    helper.succeed()
+  fun mixins(helper: GameTestHelper) = with(helper) {
+    val config = Plethora::class.java.getResourceAsStream("/plethora.mixins.json")!!.reader().use(JsonParser::parseReader).asJsonObject
+    for (name in config["mixins"].asJsonArray) {
+      val mixin = MixinService.getService().bytecodeProvider.getClassNode("${config["package"].asString}.${name.asString}", false)
+      val targets = mixin.invisibleAnnotations.single { it.desc == "Lorg/spongepowered/asm/mixin/Mixin;" }.values[1] as List<*>
+      for (target in targets) Class.forName((target as Type).className, false, Plethora::class.java.classLoader)
+    }
+    succeed()
   }
 
   @GameTest(maxTicks = 200)

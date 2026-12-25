@@ -394,7 +394,7 @@ class ServerProgramTests {
       "experience_orb" to "~4.5 ~1 ~4.5 {Value:5}",
       "end_crystal" to "~6.5 ~4 ~6.5 {ShowBottom:0b}",
       "tnt" to "~1.5 ~1 ~6.5 {fuse:10000}",
-      "falling_block" to "~2.5 ~5 ~2.5 {NoGravity:1b,Time:-10000,BlockState:{Name:\"sand\"}}",
+      "falling_block" to "~2.5 ~5 ~2.5 {NoGravity:1b,Time:-10000,BlockState:{id:\"sand\"}}",
       "text_display" to "~2.5 ~3 ~4.5 {text:\"Hi\"}",
       "marker" to "~2.5 ~3 ~4.5 {}",
       "ender_dragon" to "~4.5 ~5 ~4.5 {NoAI:1b}",
@@ -441,7 +441,9 @@ class ServerProgramTests {
     placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_1, ModItems.SCANNER_MODULE)
     val script = placeComputer(COMPUTER, script("unusual_blocks"))
     val area = BlockPos.betweenClosed(3, 3, 3, 6, 6, 6).map(BlockPos::immutable)
-    val batches = BuiltInRegistries.BLOCK.map { it.stateDefinition.possibleStates.last() }.chunked(area.size)
+    // Air goes last, as bamboo would otherwise sometimes grow into the cave air above it
+    val states = BuiltInRegistries.BLOCK.map { it.stateDefinition.possibleStates.last() }.sortedBy { it.isAir }
+    val batches = states.chunked(area.size)
     var next = 0
     onEachTick {
       if (next > batches.size || script.values["batches"] != next.toDouble()) return@onEachTick

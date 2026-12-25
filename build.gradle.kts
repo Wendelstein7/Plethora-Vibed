@@ -7,7 +7,7 @@ plugins {
   val kotlinVersion: String by System.getProperties()
   kotlin("jvm").version(kotlinVersion)
 
-  id("net.fabricmc.fabric-loom") version "1.19.7"
+  id("net.fabricmc.fabric-loom") version "1.20.2"
 }
 
 val modVersion: String by project
