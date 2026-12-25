@@ -1,6 +1,7 @@
 package wendelstein7.plethora.gameplay.client.render
 
 import com.mojang.math.Axis
+import wendelstein7.plethora.Plethora
 import wendelstein7.plethora.Plethora.ModId
 import net.minecraft.client.renderer.state.level.CameraRenderState
 import net.minecraft.resources.Identifier
@@ -19,21 +20,22 @@ data class FlareColor(val rgb: Int, val offset: Float) {
       // Generate an offset based off the hash code
       val offset = (id.hashCode() % (Math.PI * 2)).toFloat()
 
-      val configured = colourConfig[id.toString()]
-      val rgb = if (configured != null) {
-        // Get the colour from the config
-        Color.decode(configured).rgb
-      } else {
-        // Choose a colour from the hash code
-        // this isn't very fancy, but it generally works
-        Color.HSBtoRGB(
-          Mth.sin(offset.toDouble()) / 2.0f + 0.5f,
-          Mth.cos(offset.toDouble()) / 2.0f + 0.5f,
-          1.0f
-        )
-      }
+      // Get the colour from the config, or choose one from the hash code. This isn't very fancy, but it generally works
+      val rgb = colourConfig[id.toString()]?.let(::parse) ?: Color.HSBtoRGB(
+        Mth.sin(offset.toDouble()) / 2.0f + 0.5f,
+        Mth.cos(offset.toDouble()) / 2.0f + 0.5f,
+        1.0f
+      )
 
       return FlareColor(rgb, offset)
+    }
+
+    /** Parse a colour from the config, or return null if it is not valid. */
+    fun parse(colour: String): Int? = try {
+      Color.decode(colour).rgb
+    } catch (_: NumberFormatException) {
+      Plethora.log.warn("Invalid colour '{}' in config/plethora.hocon, it should look like #ff0000", colour)
+      null
     }
   }
 }

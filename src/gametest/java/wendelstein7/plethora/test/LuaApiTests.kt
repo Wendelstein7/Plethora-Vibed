@@ -1,5 +1,8 @@
 package wendelstein7.plethora.test
 
+import wendelstein7.plethora.Plethora
+import wendelstein7.plethora.api.converter.IConverterExcludeMethod
+import wendelstein7.plethora.core.MethodRegistry
 import wendelstein7.plethora.gameplay.registry.ModDataComponents
 import wendelstein7.plethora.gameplay.registry.Registration.ModBlocks
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
@@ -14,6 +17,19 @@ import java.util.UUID
 
 /** Checks all methods and metadata we provide, including what they do with invalid arguments. */
 class LuaApiTests {
+  /** Checks how our methods are registered, and which names their costs have in the settings. */
+  @GameTest
+  fun registration(helper: GameTestHelper) = with(helper) {
+    for (method in MethodRegistry.instance.all.filter { it.target == Any::class.java }) {
+      check(method.method.has(IConverterExcludeMethod::class.java), "${method.regName} would hide the original object")
+    }
+
+    val costs = Plethora.config.costSystem.baseCosts.keys
+    check("plethora:scanner:scan" in costs, "There is no setting for the cost of scan()")
+    check("plethora:scanner:sense" !in costs, "The setting for the cost of scan() has its old name")
+    succeed()
+  }
+
   @GameTest(maxTicks = 400)
   fun canvas2d(helper: GameTestHelper) = with(helper) {
     succeedAfter(wear(script("canvas_2d"), 5 to ItemStack(ModItems.GLASSES_MODULE)))

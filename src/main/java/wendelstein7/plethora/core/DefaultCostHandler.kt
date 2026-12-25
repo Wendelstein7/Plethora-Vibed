@@ -41,7 +41,7 @@ class DefaultCostHandler : ICostHandler {
 
     // Otherwise if we'll never be able to consume then give up.
     if (!cfg.allowNegative && amount > cfg.limit || !cfg.awaitRegen) {
-      throw LuaException("Insufficient energy (requires $amount, has $value.")
+      throw LuaException("Insufficient energy (requires $amount, has $value).")
     }
 
     return FutureMethodResult.awaiting({ consume(amount) }) { next }

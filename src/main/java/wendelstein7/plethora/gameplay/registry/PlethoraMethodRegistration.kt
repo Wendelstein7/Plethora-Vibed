@@ -45,7 +45,7 @@ internal object PlethoraMethodRegistration {
       moduleMethod("sensor:sense", SensorMethods.SENSE)
       moduleMethod("sensor:getMetaByID", SensorMethods.GET_META_BY_ID)
       moduleMethod("sensor:getMetaByName", SensorMethods.GET_META_BY_NAME)
-      moduleMethod("scanner:sense", ScannerMethods.SCAN)
+      moduleMethod("scanner:scan", ScannerMethods.SCAN)
       moduleMethod("scanner:getBlockMeta", ScannerMethods.GET_BLOCK_META)
 
       // Items of Minecraft

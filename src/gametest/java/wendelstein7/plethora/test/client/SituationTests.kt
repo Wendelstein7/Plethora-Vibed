@@ -1,12 +1,16 @@
 package wendelstein7.plethora.test.client
 
 import com.mojang.blaze3d.platform.InputConstants
+import wendelstein7.plethora.Plethora
 import wendelstein7.plethora.gameplay.neural.NeuralHelpers.PERIPHERAL_SIZE
+import wendelstein7.plethora.gameplay.overlay.ScannerOverlayRenderer
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import wendelstein7.plethora.test.client.ClientTests.Pixels
+import wendelstein7.plethora.util.config.ModMenuIntegration
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.minecraft.client.CameraType
+import net.minecraft.client.gui.screens.TitleScreen
 import net.minecraft.client.GraphicsPreset
 import net.minecraft.client.gui.screens.ChatScreen
 import net.minecraft.client.gui.screens.DeathScreen
@@ -691,6 +695,16 @@ class SituationTests : FabricClientGameTest {
       input.pressKey(InputConstants.KEY_F1)
       screenshot("overlay_hidden_hud")
       input.pressKey(InputConstants.KEY_F1)
+
+      // A typing error in the settings used to crash the game
+      val colours = Plethora.config.scanner.oreColours
+      val gold = colours.put("minecraft:gold_ore", "gold")!!
+      onClient { ScannerOverlayRenderer.clearCache() }
+      screenshot("overlay_invalid_colour", settle = 20)
+      onClient { ModMenuIntegration.modConfigScreenFactory.create(TitleScreen()) }
+      colours["minecraft:gold_ore"] = gold
+      onClient { ScannerOverlayRenderer.clearCache() }
+
       command("setblock 0 99 0 minecraft:barrier", "tp @a 0.5 100 0.5 0 0")
       screenshot("overlay_nothing_nearby", settle = 20)
     }

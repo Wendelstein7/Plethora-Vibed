@@ -26,7 +26,7 @@ public final class MethodRegistry implements IMethodRegistry {
 	private void registerMethod(@Nonnull RegisteredMethod<?> entry) {
 		Objects.requireNonNull(entry, "entry cannot be null");
 
-		if (entry.getTarget() == Object.class && entry.getMethod().has(IConverterExcludeMethod.class)) {
+		if (entry.getTarget() == Object.class && !entry.getMethod().has(IConverterExcludeMethod.class)) {
 			log.warn(
 				"You're registering a method (" + entry.getRegName() + ") targeting the base class (Object). Converters will " +
         "probably mask the original object: it is recommended that you implement IConverterExcludeMethod to avoid this."
@@ -50,6 +50,12 @@ public final class MethodRegistry implements IMethodRegistry {
 	public void build() {
 		log.debug("Building method registry");
 		providers.clear();
+
+		// The cost of scan() used to have the wrong name
+		Map<String, Integer> costs = Plethora.config.costSystem.getBaseCosts();
+		Integer scanCost = costs.remove("plethora:scanner:sense");
+		if (scanCost != null) costs.putIfAbsent("plethora:scanner:scan", scanCost);
+
 		for (RegisteredMethod<?> entry : all) {
 			if (entry.enabled()) {
 				entry.build();

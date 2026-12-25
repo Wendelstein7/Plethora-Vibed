@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.RedStoneOreBlock
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component.nullToEmpty
 import net.minecraft.network.chat.Component.translatable
-import java.awt.Color
+import wendelstein7.plethora.gameplay.client.render.FlareColor
 
 object ModMenuIntegration : ModMenuApi {
   private const val key = "gui.plethora.config"
@@ -59,5 +59,5 @@ object ModMenuIntegration : ModMenuApi {
   private fun getOreBlocks() = BuiltInRegistries.BLOCK
     .filter { it is DropExperienceBlock || it is RedStoneOreBlock || it.defaultBlockState().`is`(ORES) }
 
-  private fun String.color() = Color.decode(this).rgb and 0xFFFFFF
+  private fun String.color() = (FlareColor.parse(this) ?: -1) and 0xFFFFFF
 }
