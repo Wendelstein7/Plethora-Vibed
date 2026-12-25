@@ -56,27 +56,27 @@ There are also other versions, see [all versions compared](#all-versions-compare
 | Minecraft | 26.3 | 1.12.2 | 1.20.1 | 1.21.1 |
 | Mod loader | Fabric | Forge | Fabric | Fabric |
 | **Items and blocks** | | | | |
-| Scanner, sensor, introspection, kinetic, laser, glasses and keyboard | Yes | Yes | Yes | Yes |
-| Manipulators and neural interface | Yes | Yes | Yes | Yes |
+| Scanner, sensor, introspection, kinetic, laser, glasses and keyboard | ✅ | ✅ | ✅ | ✅ |
+| Manipulators and neural interface | ✅ | ✅ | ✅ | ✅ |
 | Neural interface is worn | In the face slot of Trinkets Updated | As a helmet | In the face slot of Trinkets | In the face slot of Trinkets |
-| [Redstone integrator](../items/redstone-integrator.md) | Yes | Yes | Yes | No |
-| [Clock](../items/clock.md), [daylight sensor](../items/daylight-detector.md) and [note block](../items/note-block.md) as modules | Yes | Yes | No | No |
-| Chat recorder | No | Yes | No | No |
-| Neural interfaces on mobs | No | Yes | No | No |
-| Computers in minecarts | No | Yes | No | No |
+| [Redstone integrator](../items/redstone-integrator.md) | ✅ | ✅ | ✅ | ❌ |
+| [Clock](../items/clock.md), [daylight sensor](../items/daylight-detector.md) and [note block](../items/note-block.md) as modules | ✅ | ✅ | ❌ | ❌ |
+| Chat recorder | ❌ | ✅ | ❌ | ❌ |
+| Neural interfaces on mobs | ❌ | ✅ | ❌ | ❌ |
+| Computers in minecarts | ❌ | ✅ | ❌ | ❌ |
 | **Lua methods** | | | | |
-| 2D canvas, and boxes, items and frames in the world | Yes | Yes | Yes | Yes |
-| Lines on the 3D canvas | No | Yes | No | No |
-| `suck`, and methods to move fluids | No | Yes | No | No |
-| `getItemLimit` for inventories | Yes | No | Yes | Yes |
-| `raycast` for scanners | No | No | No | Yes |
-| `isSwinging` and `stopSwinging` for the kinetic augment | No | No | No | Yes |
-| `deltaPosX`, `deltaPosY` and `deltaPosZ` of entities | Yes | No | Yes | Yes |
-| `boundingBox` of entities | No | No | No | Yes |
-| Items inside of a shulker box item | No | No | No | Yes |
+| 2D canvas, and boxes, items and frames in the world | ✅ | ✅ | ✅ | ✅ |
+| Lines on the 3D canvas | ❌ | ✅ | ❌ | ❌ |
+| `suck`, and methods to move fluids | ❌ | ✅ | ❌ | ❌ |
+| `getItemLimit` for inventories | ✅ | ❌ | ✅ | ✅ |
+| `raycast` for scanners | ❌ | ❌ | ❌ | ✅ |
+| `isSwinging` and `stopSwinging` for the kinetic augment | ❌ | ❌ | ❌ | ✅ |
+| `deltaPosX`, `deltaPosY` and `deltaPosZ` of entities | ✅ | ❌ | ✅ | ✅ |
+| `boundingBox` of entities | ❌ | ❌ | ❌ | ✅ |
+| Items inside of a shulker box item | ❌ | ❌ | ❌ | ✅ |
 | **Other** | | | | |
-| Support for other mods | No | Many, such as Applied Energistics 2 | SwitchCraft's own mods | SwitchCraft's own mods, EMI, Figura and Ledger |
-| `/plethora` command | No | Yes | No | No |
+| Support for other mods | ❌ | ✅ Many, such as Applied Energistics 2 | ✅ SwitchCraft's own mods | ✅ SwitchCraft's own mods, EMI, Figura and Ledger |
+| `/plethora` command | ❌ | ✅ | ❌ | ❌ |
 
 This only lists what programs and players notice the most. Each version also has its own fixes.
 
