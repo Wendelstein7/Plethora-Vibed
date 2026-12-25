@@ -48,9 +48,9 @@ local function aim(x, y, z)
 end
 
 -- Look at the closest sheep
-local ni = peripheral.wrap("back")
-local sheep = ni.getMetaByName("Sheep")
-if sheep then ni.look(aim(sheep.x, sheep.y, sheep.z)) end
+local neuralInterface = peripheral.wrap("back")
+local sheep = neuralInterface.getMetaByName("Sheep")
+if sheep then neuralInterface.look(aim(sheep.x, sheep.y, sheep.z)) end
 ```
 
 ## Following an entity

@@ -42,8 +42,8 @@ Check whether a module is available.
 Use this to give a clear message if something is missing, rather than failing halfway through your program:
 
 ```lua
-local ni = peripheral.wrap("back")
-if not ni or not ni.hasModule("plethora:scanner") then
+local neuralInterface = peripheral.wrap("back")
+if not neuralInterface or not neuralInterface.hasModule("plethora:scanner") then
   error("This program needs a block scanner", 0)
 end
 ```

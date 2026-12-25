@@ -126,7 +126,7 @@ Programs use a module through a peripheral. How you find that peripheral depends
 local manipulator = peripheral.find("manipulator")
 
 -- A neural interface, also with all of its modules at once
-local interface = peripheral.wrap("back")
+local neuralInterface = peripheral.wrap("back")
 
 -- The upgrade of a turtle or pocket computer
 local scanner = peripheral.find("plethora:scanner")
@@ -217,9 +217,9 @@ local function aim(x, y, z)
 end
 
 -- Look at the closest sheep
-local ni = peripheral.wrap("back")
-local sheep = ni.getMetaByName("Sheep")
-if sheep then ni.look(aim(sheep.x, sheep.y, sheep.z)) end
+local neuralInterface = peripheral.wrap("back")
+local sheep = neuralInterface.getMetaByName("Sheep")
+if sheep then neuralInterface.look(aim(sheep.x, sheep.y, sheep.z)) end
 ```
 
 ## Following an entity
@@ -291,10 +291,10 @@ On the right of the screen are the slots of the neural interface. The button bel
 All modules together are one peripheral on the **back**:
 
 ```lua
-local ni = peripheral.wrap("back")
-if not ni then error("There are no modules in this neural interface", 0) end
+local neuralInterface = peripheral.wrap("back")
+if not neuralInterface then error("There are no modules in this neural interface", 0) end
 
-print("Hello " .. (ni.getName and ni.getName() or "stranger"))
+print("Hello " .. (neuralInterface.getName and neuralInterface.getName() or "stranger"))
 ```
 
 Peripherals are on the side of their slot. This opens a modem at the bottom:
@@ -310,9 +310,9 @@ The neural interface starts your `startup.lua` when you put it on or join the ga
 canvas remembers its contents, most programs begin by clearing it:
 
 ```lua
-local ni = peripheral.wrap("back")
-ni.canvas().clear()
-ni.canvas3d().clear()
+local neuralInterface = peripheral.wrap("back")
+neuralInterface.canvas().clear()
+neuralInterface.canvas3d().clear()
 ```
 
 ## Typing
@@ -464,13 +464,13 @@ the origin to the corner of that block. [`getMetaOwner().withinBlock`](items/int
 tells you how far your eyes are from that corner:
 
 ```lua
-local ni = peripheral.wrap("back")
-local origin = ni.canvas3d().create()
+local neuralInterface = peripheral.wrap("back")
+local origin = neuralInterface.canvas3d().create()
 
-local eyes = ni.getMetaOwner().withinBlock
+local eyes = neuralInterface.getMetaOwner().withinBlock
 origin.recenter(-eyes.x, -eyes.y, -eyes.z)
 
-for _, block in ipairs(ni.scan()) do
+for _, block in ipairs(neuralInterface.scan()) do
   if block.name == "minecraft:chest" then
     local box = origin.addBox(block.x, block.y, block.z, 0xFFAA0060)
     box.setDepthTested(false)
@@ -563,47 +563,70 @@ Shows your health and food, the time, a radar, nearby mobs and ores, and the nam
 ```lua
 -- A complete overlay: your health, a radar, nearby mobs and ores, and labels in the world.
 -- Needs overlay glasses, a scanner, a sensor and an introspection module. A clock is optional.
-local ni = peripheral.wrap("back")
+--
+-- This is a large program. If you are new to Plethora, begin with radar.lua and ore_xray.lua. They explain the same ideas
+-- in smaller programs.
+-- It has these parts:
+--   1. Settings: colours, and which ores, mobs and blocks to show
+--   2. Functions that draw a panel, a list and a label
+--   3. The parts of the screen: your health and food, the time, the radar and the two lists
+--   4. updateMobs, which looks for players and mobs, and updateBlocks, which looks for ores and other blocks
+--   5. The end of the file, which repeats both of these all the time
+local neuralInterface = peripheral.wrap("back") -- All modules together
 
+-- Colours are 0xRRGGBBAA: red, green, blue and alpha. A lower alpha is more transparent.
 local BACK, LINE, ACCENT = 0x08121ED0, 0x35D6F0A0, 0x35D6F0FF
 local WHITE, GREY, DARK = 0xFFFFFFFF, 0x9FB4C4FF, 0xFFFFFF20
 local HOSTILE, FRIENDLY, PLAYER = 0xFF4A4AFF, 0x5CE65CFF, 0xFFD24AFF
-local SMALL = 2 / 3
+local SMALL = 2 / 3 -- The size of small text. Normal text has a size of 1.
 
+-- The colour of each ore, and the item to show in the list. These colours have no alpha yet: 0xRRGGBB.
 local ores = {
   diamond = { 0x35E6E6, "minecraft:diamond" }, emerald = { 0x40F080, "minecraft:emerald" },
   gold = { 0xFFD83B, "minecraft:raw_gold" }, iron = { 0xE8B795, "minecraft:raw_iron" },
   redstone = { 0xFF3030, "minecraft:redstone" }, lapis = { 0x4C78FF, "minecraft:lapis_lazuli" },
   copper = { 0xF07A48, "minecraft:raw_copper" }, coal = { 0x8A9096, "minecraft:coal" },
 }
+-- The types of mobs which are red. gmatch finds each word in the text, and the loop adds it to the table.
+-- The result is the same as: hostile = { ["minecraft:zombie"] = true, ["minecraft:husk"] = true, ... }
 local hostile = {}
 for name in ("zombie husk drowned skeleton stray spider cave_spider creeper witch slime"):gmatch("%S+") do
   hostile["minecraft:" .. name] = true
 end
--- Blocks which get a label
+-- Blocks which get a label, and the text on it
 local devices = {
   ["plethora:manipulator_mark_1"] = "Manipulator Mk I", ["plethora:manipulator_mark_2"] = "Manipulator Mk II",
   ["plethora:redstone_integrator"] = "Redstone integrator", ["computercraft:turtle_advanced"] = "Turtle",
 }
 
-local canvas, canvas3d = ni.canvas(), ni.canvas3d()
+-- The 2D canvas is your screen, and the 3D canvas is the world. Both keep old drawings, so clear them first.
+local canvas, canvas3d = neuralInterface.canvas(), neuralInterface.canvas3d()
 canvas.clear()
 canvas3d.clear()
-local width = canvas.getSize()
+local width = canvas.getSize() -- This also returns the height, but we do not need that
 
--- A panel with two corners cut off. This also returns a function to change its height.
-local function newPanel(x, y, w, h, title)
+-- Draws a panel with two corners cut off.
+-- Input: x, y: the position on the screen. panelWidth, panelHeight: the size. title: the text at the top, or nil for none.
+-- Output: the group of the panel, to add other objects to. Also a function to change the height of the panel.
+local function newPanel(x, y, panelWidth, panelHeight, title)
+  -- The six corners of the panel for a height, as a list of { x, y }. Two of the four corners are cut off by 5.
   local function corners(height)
-    return { { 5, 0 }, { w, 0 }, { w, height - 5 }, { w - 5, height }, { 0, height }, { 0, 5 } }
+    return {
+      { 5, 0 }, { panelWidth, 0 }, { panelWidth, height - 5 },
+      { panelWidth - 5, height }, { 0, height }, { 0, 5 }
+    }
   end
-  local group, points = canvas.addGroup({ x, y }), corners(h)
+  local group, points = canvas.addGroup({ x, y }), corners(panelHeight)
+  -- addPolygon wants each point as a separate value. table.unpack turns the list into separate values.
   local back = group.addPolygon(table.unpack(points))
   back.setColour(BACK)
+  -- addLines draws the edge. After the six points, it wants the colour and the thickness.
   points[7], points[8] = LINE, 0.7
   local edge = group.addLines(table.unpack(points))
   if title then group.addText({ 8, 5 }, title, ACCENT, SMALL) end
 
   return group, function(height)
+    -- Move each corner of the background and of the edge to its new position
     for i, point in ipairs(corners(height)) do
       back.setPoint(i, point[1], point[2])
       edge.setPoint(i, point[1], point[2])
@@ -611,14 +634,18 @@ local function newPanel(x, y, w, h, title)
   end
 end
 
--- A panel with rows of text, which grows and shrinks when needed
-local function newList(x, y, w, title, max)
-  local group, resize = newPanel(x, y, w, 18, title)
-  local rows = {}
+-- Draws a panel with rows of text, which grows and shrinks when needed.
+-- Input: x, y, panelWidth and title are the same as for newPanel. max: the most rows to show.
+-- Output: a function to change the rows. Its input is a list of items. Each item is a table with a text, a colour, a text
+-- for the right side, and sometimes an icon (the name of an item in Minecraft).
+local function newList(x, y, panelWidth, title, max)
+  local group, resize = newPanel(x, y, panelWidth, 18, title)
+  local rows = {} -- The objects of each row: text, right, and an icon or a dot
   return function(items)
     local count = math.min(#items, max)
     for i = 1, count do
       local item, row, top = items[i], rows[i], 4 + i * 11
+      -- Rows stay on the screen, and only their contents change. Add a new row if there are not enough.
       if not row then
         row = { text = group.addText({ 19, top }, ""), right = group.addText({ 0, 0 }, "", GREY) }
         if item.icon then row.icon = group.addItem({ 7, top - 1 }, item.icon, 0.55)
@@ -629,22 +656,29 @@ local function newList(x, y, w, title, max)
       row.text.setText(item.text)
       row.text.setColour(item.colour)
       row.right.setText(item.right)
-      row.right.setPosition(w - 6 - #item.right * 6, top)
+      -- A letter is about 6 wide. Longer texts start further to the left, so that all of them end at the same place.
+      row.right.setPosition(panelWidth - 6 - #item.right * 6, top)
     end
+    -- Remove the rows that are left over from the last time, with all objects in them
     while #rows > count do
       for _, object in pairs(table.remove(rows)) do object.remove() end
     end
+    -- An empty list only has space for the title
     resize(count == 0 and 18 or 19 + count * 11)
   end
 end
 
-local function byDistance(a, b) return a.distance < b.distance end
+-- Tells table.sort which of two items comes first: the one that is closer.
+local function byDistance(first, second) return first.distance < second.distance end
+-- Calculates how far away a position is, in a straight line.
 local function length(x, y, z) return math.sqrt(x * x + y * y + z * z) end
 
--- Text in the world, which always faces you
+-- Draws a text in the world, which always faces you.
+-- Input: origin, the point in the world that the label belongs to. text. colour: the colour of the line at the left.
+-- Output: the label, which starts at the origin. Use setPosition to move it.
 local function newLabel(origin, text, colour)
-  local label = origin.addFrame({ 0, 0, 0 })
-  label.setDepthTested(false)
+  local label = origin.addFrame({ 0, 0, 0 }) -- A frame is a small 2D canvas in the world. 64 units are one block long.
+  label.setDepthTested(false) -- Makes it visible through walls
   label.addRectangle(0, 0, #text * 6 + 8, 14, BACK)
   label.addRectangle(0, 0, 2, 14, colour)
   label.addText({ 5, 3 }, text, WHITE)
@@ -653,79 +687,113 @@ end
 
 -- Your name, health and food
 local vitals = newPanel(8, 8, 128, 46)
-vitals.addText({ 8, 6 }, ni.getName(), WHITE)
+vitals.addText({ 8, 6 }, neuralInterface.getName(), WHITE)
+
+-- Adds a bar with an icon to this panel.
+-- Input: y: how far down it is. item: the name of the item to use as an icon. colour: the colour of the bar.
+-- Output: a function that changes the bar. Give it the value to show, and the value at which the bar is full.
 local function newBar(y, item, colour)
   vitals.addItem({ 7, y - 2 }, item, 0.6)
-  vitals.addRectangle(20, y, 80, 5, DARK)
+  vitals.addRectangle(20, y, 80, 5, DARK) -- The empty part
+  -- The full part, with a light line on top of it to make it shine. They have no width yet.
   local bar, shine = vitals.addRectangle(20, y, 0, 5, colour), vitals.addRectangle(20, y, 0, 1.5, 0xFFFFFF60)
+  -- Dark lines, which divide the bar in 10 parts
   for i = 1, 9 do vitals.addRectangle(20 + i * 8, y, 0.7, 5, 0x08121EFF) end
   local text = vitals.addText({ 105, y - 1.5 }, "", WHITE)
   return function(value, max)
+    -- A full bar is 80 wide. math.min stops it from getting longer, such as when you have extra health.
     bar.setSize(80 * math.min(value / max, 1), 5)
     shine.setSize(80 * math.min(value / max, 1), 1.5)
     text.setText(tostring(math.ceil(value)))
   end
 end
+
 local health, food = newBar(20, "minecraft:golden_apple", 0xF04848FF), newBar(32, "minecraft:cooked_beef", 0xE09A3CFF)
 
--- The time, if there is a clock
+-- The time, if there is a clock. Without a clock, updateTime does nothing.
 local updateTime = function() end
-if ni.getTime then
+if neuralInterface.getTime then
   local clock = newPanel(width / 2 - 38, 8, 76, 22)
   clock.addItem({ 6, 4 }, "minecraft:clock", 0.75)
   local text, day = clock.addText({ 23, 4 }, "", WHITE), clock.addText({ 23, 13 }, "", GREY, SMALL)
   updateTime = function()
-    local time = (ni.getTime() + 6000) % 24000
+    -- A day has 24000 ticks, and starts at 6:00. Add 6 hours, and use % to begin again at 0 after midnight.
+    local time = (neuralInterface.getTime() + 6000) % 24000
+    -- An hour is 1000 ticks, so a tick is 0.06 minutes. %02d is a whole number with at least two digits.
     text.setText(("%02d:%02d"):format(time / 1000, time % 1000 * 0.06))
-    day.setText(("Day %d"):format(ni.getDay() + 1))
+    day.setText(("Day %d"):format(neuralInterface.getDay() + 1))
   end
 end
 
--- The radar
+-- The radar. RADIUS is its size on your screen, and RANGE is how many blocks fit in that.
 local RADIUS, RANGE = 32, 16
+-- The position of this group is the middle of the radar, so 0, 0 in the group is where you are
 local radar = canvas.addGroup({ width - RADIUS - 10, RADIUS + 10 })
+
+-- Calculates the points of a circle around 0, 0. The canvas has no circles, but a shape with 40 corners looks like one.
+-- Input: radius, the size of the circle. Output: a list of points, each as { x, y }.
 local function circle(radius)
   local points = {}
   for i = 1, 40 do points[i] = { math.cos(i * math.pi / 20) * radius, math.sin(i * math.pi / 20) * radius } end
   return points
 end
+
+-- The parts of the radar which never change
 radar.addPolygon(table.unpack(circle(RADIUS))).setColour(BACK)
 radar.addTriangle({ 0, 0 }, { -18, -26 }, { 18, -26 }, 0x35D6F028) -- What you are looking at
 for i = 1, 3 do
   local ring = circle(RADIUS * i / 3)
+  -- After the 40 points come the colour and the thickness. The outer ring is brighter and thicker.
   ring[41], ring[42] = i == 3 and ACCENT or 0x35D6F040, i == 3 and 1.5 or 0.7
   radar.addLines(table.unpack(ring))
 end
-radar.addLine({ -RADIUS, 0 }, { RADIUS, 0 }, 0x35D6F040, 0.7)
-radar.addLine({ 0, -RADIUS }, { 0, RADIUS }, 0x35D6F040, 0.7)
-radar.addDot({ 0, 0 }, WHITE, 3)
+radar.addLine({ -RADIUS, 0 }, { RADIUS, 0 }, 0x35D6F040, 0.7) -- From left to right
+radar.addLine({ 0, -RADIUS }, { 0, RADIUS }, 0x35D6F040, 0.7) -- From top to bottom
+radar.addDot({ 0, 0 }, WHITE, 3) -- You
 
+-- The two lists. Call these functions with a list of items to show.
 local showOres = newList(8, 62, 128, "ORES", 7)
 local showMobs = newList(width - 136, 2 * RADIUS + 18, 128, "NEARBY", 6)
 
+-- "dots" has the dot of each entity on the radar. The key is the ID of the entity.
 local mobOrigin, dots = canvas3d.create(), {}
+
+-- Looks for players and mobs once. Changes your health and food, the radar and the list of mobs.
 local function updateMobs()
-  local me, owner = ni.getID(), ni.getMetaOwner()
+  local me, owner = neuralInterface.getID(), neuralInterface.getMetaOwner()
   mobOrigin.recenter()
   health(owner.health, owner.maxHealth)
   food(owner.food.hunger, 20)
 
+  -- yaw: the direction you look in, in radians, as math.cos and math.sin need that
+  -- seen: the IDs of all entities that are here now
+  -- list: the items for the list on the screen
   local yaw, seen, list = math.rad(owner.yaw), {}, {}
-  for _, entity in pairs(ni.sense()) do
+  for _, entity in pairs(neuralInterface.sense()) do
+    -- The sensor also finds you, items on the ground and lasers. Skip those.
     if entity.id ~= me and entity.key ~= "minecraft:item" and not entity.key:find("laser") then
       local x, y, z = entity.x, entity.y, entity.z
+      -- Red for monsters, yellow for players and green for all others
       local colour = hostile[entity.key] and HOSTILE or entity.key == "minecraft:player" and PLAYER or FRIENDLY
       list[#list + 1] = { text = entity.displayName, colour = colour, distance = length(x, y, z) }
       list[#list].right = ("%dm"):format(list[#list].distance)
 
+      -- Use the dot this entity already has, or add one if it is new
       seen[entity.id] = true
       if not dots[entity.id] then dots[entity.id] = radar.addDot({ 0, 0 }, colour, 3.5) end
-      -- Turn the map, so that the direction you are looking in is at the top
+
+      -- Turn the map, so that the direction you are looking in is at the top.
+      -- x is how far to the east it is, and z is how far to the south. The formula turns that into how far it is
+      -- to your right, and how far it is in front of you. Both are below 0 for the opposite direction.
       local right, forward = -x * math.cos(yaw) - z * math.sin(yaw), z * math.cos(yaw) - x * math.sin(yaw)
+      -- The size of one block on the radar. Use a smaller scale for entities that are too far away, as they would be
+      -- outside of the circle. They stay near the edge, in the right direction.
       local scale = RADIUS / math.max(RANGE, length(right, forward, 0) * 1.1)
+      -- On the canvas, y goes down. So what is in front of you needs a minus sign to go up.
       dots[entity.id].setPosition(right * scale, -forward * scale)
     end
   end
+  -- Remove the dots of entities which are gone
   for id, dot in pairs(dots) do
     if not seen[id] then dot.remove() dots[id] = nil end
   end
@@ -733,12 +801,24 @@ local function updateMobs()
   showMobs(list)
 end
 
+-- "marks" is a list of everything that is drawn in the world. Each mark has the name of a block, and its objects:
+-- two boxes for an ore, or a label for another block.
 local blockOrigin, marks = canvas3d.create(), {}
+
+-- Looks for ores and other blocks once. Changes the boxes and labels in the world, and the list of ores.
 local function updateBlocks()
   -- Block positions are relative to the block your head is in, while the canvas is relative to your exact position
-  local blocks, owner = ni.scan(), ni.getMetaOwner()
+  local blocks, owner = neuralInterface.scan(), neuralInterface.getMetaOwner()
+  -- head: where in that block your eyes are, from 0 to 1
+  -- found: all blocks that need a box or a label
+  -- list: the items for the list on the screen, with one for each kind of ore
+  -- kinds: the same items as in "list", but with the name of the ore as the key. This makes them easy to find.
   local head, found, list, kinds = owner.withinBlock, {}, {}, {}
+
+  -- Step 1: find the blocks that we want to show, and count the ores
   for _, block in pairs(blocks) do
+    -- The part before "_ore" without the first words: "minecraft:deepslate_iron_ore" becomes "iron".
+    -- This is nil for all blocks that are not an ore.
     local name = block.name:match("([^:_]+)_ore$")
     local ore, device = ores[name], devices[block.name]
     if ore or device then
@@ -747,21 +827,25 @@ local function updateBlocks()
       if ore then
         local kind = kinds[name]
         if not kind then
+          -- The first one of this kind. "* 256 + 0xFF" adds an alpha of FF to the colour, which is completely solid.
           kind = { count = 0, distance = distance, icon = ore[2], colour = ore[1] * 256 + 0xFF }
           kinds[name], list[#list + 1] = kind, kind
         end
         kind.count, kind.distance = kind.count + 1, math.min(kind.distance, distance)
+        -- gsub changes the first letter to a capital letter
         kind.text = ("%s x%d"):format(name:gsub("^%l", string.upper), kind.count)
         kind.right = ("%dm"):format(kind.distance)
       end
     end
   end
 
-  -- Objects are used again, as moving them is faster than creating new ones
+  -- Step 2: draw them in the world.
+  -- Objects are used again, as moving them is faster than creating new ones.
   local x, y, z = head.x, head.y, head.z
-  blockOrigin.recenter(-x, -y, -z)
+  blockOrigin.recenter(-x, -y, -z) -- Move the origin to the corner of the block your head is in
   for i, item in ipairs(found) do
     local block, mark = item.block, marks[i]
+    -- This mark is for another kind of block, so it has the wrong colour or text. Remove it, and make a new one.
     if mark and mark.name ~= block.name then
       for _, object in pairs(mark.objects) do object.remove() end
       mark = nil
@@ -769,6 +853,7 @@ local function updateBlocks()
     if not mark then
       mark = { name = block.name, objects = {} }
       if item.ore then
+        -- A small solid box inside a larger transparent one looks like it glows
         for j, size in ipairs { 0.96, 0.5 } do
           local box = blockOrigin.addBox(0, 0, 0, size, size, size, item.ore[1] * 256 + (j == 1 and 0x50 or 0xC0))
           box.setDepthTested(false)
@@ -779,6 +864,8 @@ local function updateBlocks()
       end
       marks[i] = mark
     end
+    -- The position of a box is its corner, so move it a bit to put it in the middle of the block.
+    -- A label goes above the block.
     if item.ore then
       mark.objects[1].setPosition(block.x + 0.02, block.y + 0.02, block.z + 0.02)
       mark.objects[2].setPosition(block.x + 0.25, block.y + 0.25, block.z + 0.25)
@@ -786,13 +873,18 @@ local function updateBlocks()
       mark.objects[1].setPosition(block.x + 0.5, block.y + 1.3, block.z + 0.5)
     end
   end
+  -- Remove the marks that are left over from the last time
   for i = #marks, #found + 1, -1 do
     for _, object in pairs(table.remove(marks).objects) do object.remove() end
   end
+
+  -- Step 3: show the list, with the closest ore first
   table.sort(list, byDistance)
   showOres(list)
 end
 
+-- parallel runs both functions at the same time. While one of them waits, the other one continues.
+-- Every method of a module takes at least one tick (1/20 of a second), so this updates everything more often.
 parallel.waitForAny(
   function() while true do updateMobs() updateTime() sleep(0.1) end end,
   function() while true do updateBlocks() sleep(0.1) end end
@@ -811,65 +903,93 @@ Shows ores through walls, with a list of what is nearby.
 ```lua
 -- Shows ores through walls, and lists what is nearby.
 -- Needs overlay glasses, a scanner, a sensor and an introspection module.
-local ni = peripheral.wrap("back")
+--
+-- How it works: ten times per second, the program scans all blocks around you. It draws boxes in the world (on the 3D
+-- canvas) where the ores are, and a list on your screen (on the 2D canvas) with how many there are.
+local neuralInterface = peripheral.wrap("back")
 
--- The colour of each ore, and the item to show in the list
+-- The colour of each ore, and the item to show in the list.
+-- These colours are 0xRRGGBB. The program adds the alpha (how solid it looks) later, as each object needs another one.
 local ores = {
   coal = { 0x8A9096, "coal" }, copper = { 0xE07040, "raw_copper" }, iron = { 0xD8AF93, "raw_iron" },
   gold = { 0xFCEE4B, "raw_gold" }, redstone = { 0xFF2020, "redstone" }, lapis = { 0x4060FF, "lapis_lazuli" },
   diamond = { 0x20E0E0, "diamond" }, emerald = { 0x40F080, "emerald" }, quartz = { 0xEAE5DE, "quartz" },
 }
 
-local canvas, canvas3d = ni.canvas(), ni.canvas3d()
+-- Both canvases keep old drawings, so clear them first
+local canvas, canvas3d = neuralInterface.canvas(), neuralInterface.canvas3d()
 canvas.clear()
 canvas3d.clear()
+-- An origin is a point in the world. The position of each box is relative to it.
 local origin = canvas3d.create()
 
--- Boxes are kept in a pool, as moving a box is faster than creating a new one
+-- Boxes are kept in a pool, as moving a box is faster than creating a new one.
+-- "boxes" has all boxes that exist, and "used" is how many of them we need this time.
 local boxes, used = {}, 0
+
+-- Draws a box in the middle of a block. Uses the next box of the pool, or adds a new one if there are not enough.
+-- Input: x, y, z: the position of the block. size: 1 is as large as a block. colour: with alpha, so 0xRRGGBBAA.
 local function drawBox(x, y, z, size, colour)
   used = used + 1
   local box = boxes[used]
   if not box then
     box = origin.addBox(0, 0, 0)
-    box.setDepthTested(false)
+    box.setDepthTested(false) -- Makes the box visible through walls
     boxes[used] = box
   end
   box.setSize(size, size, size)
+  -- The position of a box is its corner. Move it by half of the space that is left, so that it is in the middle.
   box.setPosition(x + (1 - size) / 2, y + (1 - size) / 2, z + (1 - size) / 2)
   box.setColour(colour)
 end
 
+-- The title of the list. All of the list is in one group, so you can move it by changing these two numbers.
 local list = canvas.addGroup({ 8, 60 })
-list.addRectangle(0, 0, 104, 15, 0x08121EE0)
-list.addRectangle(0, 0, 104, 1, 0x35D6F0FF)
+list.addRectangle(0, 0, 104, 15, 0x08121EE0) -- The background
+list.addRectangle(0, 0, 104, 1, 0x35D6F0FF) -- A thin line at the top
 list.addText({ 6, 4 }, "Ores nearby", 0x35D6F0FF)
+-- The lines of the list. Each one is a table with four objects: back, icon, text and count.
 local lines = {}
 
+-- Scans once, and changes the boxes and the list to what it found.
 local function update()
   -- Block positions are relative to the block our head is in, while the canvas is relative to our exact position.
-  local blocks, head = ni.scan(), ni.getMetaOwner().withinBlock
+  -- withinBlock tells where in that block our eyes are. Move the origin back by that much, to the corner of the block.
+  local blocks, head = neuralInterface.scan(), neuralInterface.getMetaOwner().withinBlock
   origin.recenter(-head.x, -head.y, -head.z)
 
-  used = 0
+  used = 0 -- All boxes of the last time can be used again
+  -- "counts" has how many there are of each ore, and "names" is a list of the ores we found
   local counts, names = {}, {}
   for _, block in pairs(blocks) do
-    local name = block.name:match(":deepslate_(.+)_ore$") or block.name:match(":nether_(.+)_ore$") or block.name:match(":(.+)_ore$")
+    -- Get the name of the ore: "minecraft:deepslate_iron_ore" and "minecraft:iron_ore" both become "iron".
+    -- match returns the part between the brackets, or nil if the name does not look like this.
+    local name = block.name:match(":deepslate_(.+)_ore$")
+      or block.name:match(":nether_(.+)_ore$")
+      or block.name:match(":(.+)_ore$")
     if name and ores[name] then
-      -- A small box inside a larger one looks like it glows
+      -- A small box inside a larger one looks like it glows.
+      -- "* 256" makes room for two more digits at the end of the colour, and the last number fills them with the alpha.
       drawBox(block.x, block.y, block.z, 0.95, ores[name][1] * 256 + 0x50)
       drawBox(block.x, block.y, block.z, 0.55, ores[name][1] * 256 + 0xB0)
-      if not counts[name] then names[#names + 1] = name end
+      if not counts[name] then names[#names + 1] = name end -- The first one of this kind
       counts[name] = (counts[name] or 0) + 1
     end
   end
+  -- Remove the boxes that we do not need now. Start at the end, because the boxes at the start are in use.
   for i = #boxes, used + 1, -1 do table.remove(boxes).remove() end
 
-  table.sort(names, function(a, b) return counts[a] > counts[b] or counts[a] == counts[b] and a < b end)
+  -- Put the ore with the highest count first. If two counts are the same, use the order of the alphabet.
+  -- Without that, those two could change places all the time.
+  table.sort(names, function(first, second)
+    return counts[first] > counts[second] or counts[first] == counts[second] and first < second
+  end)
+
+  -- Fill in the lines of the list. As with the boxes, use the lines that exist, and add new ones if needed.
   for i, name in ipairs(names) do
     local line = lines[i]
     if not line then
-      local y = 3 + i * 12
+      local y = 3 + i * 12 -- Each line is 12 high, and the first one is below the title
       line = {
         back = list.addRectangle(0, y, 104, 12, 0x08121EB0), icon = list.addItem({ 5, y + 1 }, "minecraft:coal", 0.6),
         text = list.addText({ 18, y + 2 }, ""), count = list.addText({ 0, 0 }, "", 0xFFFFFFFF),
@@ -879,10 +999,12 @@ local function update()
     local count = tostring(counts[name])
     line.icon.setItem("minecraft:" .. ores[name][2])
     line.text.setText(name)
-    line.text.setColour(ores[name][1] * 256 + 0xFF)
+    line.text.setColour(ores[name][1] * 256 + 0xFF) -- An alpha of FF is completely solid
     line.count.setText(count)
+    -- A digit is 6 wide. Longer numbers start further to the left, so that all of them end at the same place.
     line.count.setPosition(99 - #count * 6, 5 + i * 12)
   end
+  -- Remove the lines that are left over from the last time, with all four objects in them
   while #lines > #names do
     for _, object in pairs(table.remove(lines)) do object.remove() end
   end
@@ -905,72 +1027,103 @@ Shows mobs on a round map, and their names in the world.
 ```lua
 -- A radar with all nearby mobs, which also marks them in the world.
 -- Needs overlay glasses, a sensor and an introspection module.
-local ni = peripheral.wrap("back")
-local hostile = { ["minecraft:zombie"] = true, ["minecraft:husk"] = true, ["minecraft:skeleton"] = true, ["minecraft:creeper"] = true, ["minecraft:spider"] = true }
+--
+-- How it works: the program draws the empty radar once. Then, ten times per second, it asks the sensor who is nearby.
+-- Each entity has a marker, which is a dot on the radar and a label in the world. The program moves these each time.
+local neuralInterface = peripheral.wrap("back")
+-- The types of mobs which are red on the radar. All others are green.
+local hostile = {
+  ["minecraft:zombie"] = true, ["minecraft:husk"] = true, ["minecraft:skeleton"] = true,
+  ["minecraft:creeper"] = true, ["minecraft:spider"] = true
+}
 
+-- RADIUS is the size of the radar on your screen, and RANGE is how many blocks fit in that
 local RADIUS, RANGE = 32, 16
-local canvas, canvas3d = ni.canvas(), ni.canvas3d()
+local canvas, canvas3d = neuralInterface.canvas(), neuralInterface.canvas3d()
 canvas.clear()
 canvas3d.clear()
+-- An origin is a point in the world. The position of each label is relative to it.
 local origin = canvas3d.create()
 
+-- The position of this group is the middle of the radar, so 0, 0 in the group is where you are.
+-- The canvas is 512 wide, which puts the radar at the top right.
 local radar = canvas.addGroup({ 512 - RADIUS - 8, RADIUS + 8 })
+
+-- Calculates the points of a circle around 0, 0. The canvas has no circles, but a shape with 32 corners looks like one.
+-- Input: radius, the size of the circle. Output: a list of points, each as { x, y }.
 local function circle(radius)
   local points = {}
   for i = 1, 32 do
-    local angle = i / 32 * 2 * math.pi
+    local angle = i / 32 * 2 * math.pi -- 2 * pi is all the way around
     points[i] = { math.cos(angle) * radius, math.sin(angle) * radius }
   end
   return points
 end
-radar.addPolygon(table.unpack(circle(RADIUS))).setColour(0x003000C0)
+
+-- The parts of the radar which never change.
+-- addPolygon wants each point as a separate value. table.unpack turns the list into separate values.
+radar.addPolygon(table.unpack(circle(RADIUS))).setColour(0x003000C0) -- The background
 radar.addTriangle({ 0, 0 }, { -18, -26 }, { 18, -26 }, 0x00FF0030) -- What you are looking at
 for i = 1, 3 do
   local ring = circle(RADIUS * i / 3)
+  -- After the 32 points, addLines wants the colour and the thickness. The outer ring is brighter and thicker.
   ring[33], ring[34] = i == 3 and 0x00FF00FF or 0x00FF0050, i == 3 and 2 or 0.7
   radar.addLines(table.unpack(ring))
 end
-radar.addLine({ -RADIUS, 0 }, { RADIUS, 0 }, 0x00FF0050, 0.7)
-radar.addLine({ 0, -RADIUS }, { 0, RADIUS }, 0x00FF0050, 0.7)
-radar.addDot({ 0, 0 }, 0xFFFFFFFF, 3)
+radar.addLine({ -RADIUS, 0 }, { RADIUS, 0 }, 0x00FF0050, 0.7) -- From left to right
+radar.addLine({ 0, -RADIUS }, { 0, RADIUS }, 0x00FF0050, 0.7) -- From top to bottom
+radar.addDot({ 0, 0 }, 0xFFFFFFFF, 3) -- You
 
+-- The marker of each entity. The key is the ID of the entity, and the value is a table with its objects.
 local markers = {}
-local function update()
-  local yaw = math.rad(ni.getMetaOwner().yaw)
-  origin.recenter()
 
-  local me, seen = ni.getID(), {}
-  for _, entity in pairs(ni.sense()) do
+-- Looks around once. Moves the markers, adds new ones, and removes those of entities which are gone.
+local function update()
+  -- The direction you look in. math.rad turns it into radians, as math.cos and math.sin need that.
+  local yaw = math.rad(neuralInterface.getMetaOwner().yaw)
+  origin.recenter() -- Move the origin to your eyes, because the positions of entities are relative to them
+
+  local me, seen = neuralInterface.getID(), {} -- "seen" has the IDs of all entities that are here now
+  for _, entity in pairs(neuralInterface.sense()) do
+    -- The sensor also finds you, and items on the ground. Skip those.
     if entity.id ~= me and entity.key ~= "minecraft:item" then
       seen[entity.id] = true
       local colour = hostile[entity.key] and 0xFF0000FF or 0x00FF00FF
+
+      -- If this entity is new, create its objects. If not, use the ones it already has.
       local marker = markers[entity.id]
       if not marker then
+        -- A frame is a small 2D canvas in the world, which always faces you. 64 units are as long as one block.
         marker = { dot = radar.addDot({ 0, 0 }, colour, 4), frame = origin.addFrame({ 0, 0, 0 }) }
-        marker.frame.setDepthTested(false)
+        marker.frame.setDepthTested(false) -- Makes the label visible through walls
         marker.back = marker.frame.addRectangle(-4, -4, 0, 24, 0x000000A0)
         marker.text = marker.frame.addText({ 4, 2 }, "", colour, 2)
         markers[entity.id] = marker
       end
 
-      -- Turn the map, so that the direction we're looking in is at the top
+      -- Turn the map, so that the direction we're looking in is at the top.
+      -- x is how far to the east it is, and z is how far to the south. The formula turns that into how far it is
+      -- to your right, and how far it is in front of you. Both are below 0 for the opposite direction.
       local x, z = entity.x, entity.z
       local right, forward = -x * math.cos(yaw) - z * math.sin(yaw), z * math.cos(yaw) - x * math.sin(yaw)
-      local scale = RADIUS / RANGE
+      local scale = RADIUS / RANGE -- How large one block is on the radar
+      -- On the canvas, y goes down. So what is in front of you needs a minus sign to go up.
       marker.dot.setPosition(right * scale, -forward * scale)
 
+      -- %s is replaced by the name, and %.1f by the distance with one digit after the point
       local distance = math.sqrt(entity.x ^ 2 + entity.y ^ 2 + entity.z ^ 2)
       local text = ("%s %.1fm"):format(entity.displayName, distance)
       marker.text.setText(text)
-      marker.back.setSize(#text * 12 + 10, 24)
-      marker.frame.setPosition(entity.x, entity.y + 1, entity.z)
+      marker.back.setSize(#text * 12 + 10, 24) -- A letter is about 12 wide at this size
+      marker.frame.setPosition(entity.x, entity.y + 1, entity.z) -- One block above its eyes
     end
   end
 
+  -- Remove the markers of entities which we do not see any more
   for id, marker in pairs(markers) do
     if not seen[id] then
       marker.dot.remove()
-      marker.frame.remove()
+      marker.frame.remove() -- This also removes the background and the text in the frame
       markers[id] = nil
     end
   end
@@ -993,41 +1146,58 @@ Shows your health, food, armour and what you are holding.
 ```lua
 -- Shows your health, food, armour and what you're holding.
 -- Needs overlay glasses, a sensor and an introspection module.
-local ni = peripheral.wrap("back")
-local canvas = ni.canvas()
-canvas.clear()
-local panel = canvas.addGroup({ 8, 100 })
-panel.addRectangle(-5, -7, 124, 70, 0x08121ED0)
-panel.addRectangle(-5, -7, 124, 1, 0x35D6F0FF)
+local neuralInterface = peripheral.wrap("back")
+local canvas = neuralInterface.canvas()
+canvas.clear() -- Remove what other programs left on the screen
 
+-- Everything is in one group. Change these two numbers to move all of it to another place on your screen.
+local panel = canvas.addGroup({ 8, 100 })
+panel.addRectangle(-5, -7, 124, 70, 0x08121ED0) -- The background
+panel.addRectangle(-5, -7, 124, 1, 0x35D6F0FF) -- A thin line at the top
+
+-- Adds a bar with an icon to the panel.
+-- Input: y, how far down the bar is. colour, the colour of the bar. item, the name of the item to use as an icon.
+-- Output: a function that changes the bar. Give it the value to show, and the value at which the bar is full.
 local function bar(y, colour, item)
   panel.addItem({ 0, y - 3 }, item, 0.8)
-  panel.addRectangle(16, y, 80, 7, 0xFFFFFF20)
+  panel.addRectangle(16, y, 80, 7, 0xFFFFFF20) -- The empty part
+  -- The full part, with a light line on top of it to make it shine. They have no width yet.
   local bar, shine = panel.addRectangle(16, y, 0, 7, colour), panel.addRectangle(16, y, 0, 2, 0xFFFFFF60)
-  for i = 1, 9 do panel.addRectangle(16 + i * 8, y, 1, 7, 0x08121EFF) end
+  for i = 1, 9 do panel.addRectangle(16 + i * 8, y, 1, 7, 0x08121EFF) end -- Dark lines, which divide it in 10 parts
   local text = panel.addText({ 101, y }, "", 0xFFFFFFFF)
+
+  -- This function remembers "bar", "shine" and "text", so each bar has its own function with its own objects
   return function(value, max)
+    -- A full bar is 80 wide. math.min stops it from getting longer, such as when you have extra health.
     local length = 80 * math.min(value / max, 1)
     bar.setSize(length, 7)
     shine.setSize(length, 2)
-    text.setText(("%d"):format(math.ceil(value)))
+    text.setText(("%d"):format(math.ceil(value))) -- math.ceil rounds up, so you only see 0 when you are dead
   end
 end
 local health, food = bar(0, 0xE02020FF, "minecraft:golden_apple"), bar(14, 0xC08030FF, "minecraft:cooked_beef")
+
+-- The name and the icon of the item in your hand. There is no icon yet.
 local held, icon = panel.addText({ 18, 30 }, "", 0xFFFFFFFF), nil
+-- The icons of your armour: 1 is the helmet, and 4 is the boots. A slot without armour is nil.
 local slots = {}
 
+-- Reads your health, food and equipment once, and changes everything on the panel.
 local function update()
-  local owner = ni.getMetaOwner()
+  local owner = neuralInterface.getMetaOwner()
   health(owner.health, owner.maxHealth)
   food(owner.food.hunger, 20)
 
-  local equipment = ni.getEquipment()
+  -- Slot 1 of your equipment is your main hand. The item is nil if your hand is empty.
+  local equipment = neuralInterface.getEquipment()
   local item = equipment.getItemDetail(1)
   if icon then icon.remove() icon = nil end
   if item then
     icon = panel.addItem({ 0, 26 }, item.name, 0.9)
-    local left = item.maxDamage and (" %d%%"):format(100 * (1 - (item.damage or 0) / item.maxDamage)) or (" x" .. item.count)
+    -- Tools and weapons have a maxDamage. For those, show how much is left as a percentage. For others, show the count.
+    -- In a format, %d is a whole number and %% is a percent sign.
+    local left = item.maxDamage and (" %d%%"):format(100 * (1 - (item.damage or 0) / item.maxDamage))
+      or (" x" .. item.count)
     held.setText(item.displayName .. left)
   else
     held.setText("Nothing")
@@ -1035,8 +1205,11 @@ local function update()
 
   -- Armour, from head to feet
   for i = 1, 4 do
+    -- The equipment has the boots in slot 3 and the helmet in slot 6. So 7 - i goes from 6 to 3.
     local armour = equipment.list()[7 - i]
+    -- Remove the icon if you took the armour off, or if you now wear something else
     if slots[i] and (not armour or slots[i].getItem() ~= armour.name) then slots[i].remove() slots[i] = nil end
+    -- Add an icon if there is armour without one. Each icon is 18 further to the right.
     if armour and not slots[i] then slots[i] = panel.addItem({ (i - 1) * 18, 42 }, armour.name, 0.9) end
   end
 end
@@ -1059,22 +1232,28 @@ Hold space to fly in the direction you are looking, without ever taking fall dam
 ```lua
 -- Hold space to fly in the direction you're looking, and never take fall damage.
 -- Needs a kinetic augment, a keyboard, a sensor and an introspection module.
-local ni = peripheral.wrap("back")
-local flying = false
+local neuralInterface = peripheral.wrap("back")
+local flying = false -- Whether you hold space. The first function below changes this, and the second one uses it.
 
+-- parallel runs both functions at the same time. While one of them waits, the other one continues.
 parallel.waitForAny(function()
+  -- The first function waits for keys. The keyboard module sends an event when you press or release one.
   while true do
     local event, key = os.pullEvent()
     if event == "key" and key == keys.space then flying = true
     elseif event == "key_up" and key == keys.space then flying = false end
   end
 end, function()
+  -- The second function moves you, ten times per second
   while true do
-    local me = ni.getMetaOwner()
+    local me = neuralInterface.getMetaOwner() -- Information about you, such as where you look and how fast you move
     if flying then
-      ni.launch(me.yaw, math.min(me.pitch, -30), 1.5)
+      -- The numbers are: yaw (the direction around you), pitch (up or down) and power.
+      -- A pitch of -90 is straight up. With math.min, you always go up by at least 30 degrees.
+      neuralInterface.launch(me.yaw, math.min(me.pitch, -30), 1.5)
     elseif me.isAirborne and me.motionY < -0.6 then
-      ni.launch(0, -90, 1) -- Slow down
+      -- motionY is below 0 when you fall. If you fall too fast, a small push upwards slows you down.
+      neuralInterface.launch(0, -90, 1)
     end
     sleep(0.1)
   end
@@ -1092,12 +1271,18 @@ Eats something when you are hungry, starting with the best food you have.
 ```lua
 -- Eats something when you're hungry, starting with the best food you have.
 -- Needs an introspection module and an entity sensor.
-local ni = peripheral.wrap("back")
-local inventory = ni.getInventory()
 
+-- All modules of a neural interface are together on the "back" of its computer
+local neuralInterface = peripheral.wrap("back")
+local inventory = neuralInterface.getInventory()
+
+-- Finds the food in your inventory that fills you the most.
+-- Output: a table with the slot, hunger and name of the food, or nil if you have no food.
 local function findFood()
   local best
+  -- list() has an entry for each slot with an item. We only need the number of the slot here.
   for slot in pairs(inventory.list()) do
+    -- getItemDetail tells more about an item than list(). Only food has the field "hunger".
     local item = inventory.getItemDetail(slot)
     if item and item.hunger and (not best or item.hunger > best.hunger) then
       best = { slot = slot, hunger = item.hunger, name = item.displayName }
@@ -1107,9 +1292,11 @@ local function findFood()
 end
 
 while true do
-  -- Wait until nothing goes to waste
-  local missing = 20 - ni.getMetaOwner().food.hunger
+  -- Your food level goes from 0 to 20, so this is how much you can still eat
+  local missing = 20 - neuralInterface.getMetaOwner().food.hunger
+  -- Only search for food if you are hungry. If you are not, "food" is false.
   local food = missing > 0 and findFood()
+  -- Wait until nothing goes to waste: the food must not give more than you can eat
   if food and food.hunger <= missing then
     print("Eating " .. food.name)
     inventory.consume(food.slot)
@@ -1129,23 +1316,31 @@ Shoots nearby monsters with a laser.
 ```lua
 -- Shoots nearby monsters with a laser.
 -- Needs a manipulator with an entity sensor and a frickin' laser beam.
+
+-- A manipulator has the methods of all its modules: sense is from the sensor, and fire is from the laser
 local manipulator = peripheral.find("manipulator") or error("No manipulator found", 0)
 
-local RANGE = 12
+local RANGE = 12 -- In blocks
+-- The types of mobs to shoot at. All others are safe, and so are players.
 local hostile = {
   ["minecraft:zombie"] = true, ["minecraft:husk"] = true, ["minecraft:drowned"] = true,
   ["minecraft:skeleton"] = true, ["minecraft:stray"] = true, ["minecraft:spider"] = true,
   ["minecraft:creeper"] = true, ["minecraft:witch"] = true,
 }
 
+-- Calculates how far away an entity is, in a straight line.
+-- Input: entity, one of the entities from sense(). Output: the distance in blocks.
 local function distance(entity)
   return math.sqrt(entity.x ^ 2 + entity.y ^ 2 + entity.z ^ 2)
 end
 
+-- Finds the closest monster.
+-- Output: the entity, or nil if there are no monsters within range.
 local function findTarget()
   local closest
   for _, entity in ipairs(manipulator.sense()) do
     if hostile[entity.key] and distance(entity) <= RANGE then
+      -- Keep this one if it is the first, or if it is closer than the one we have
       if not closest or distance(entity) < distance(closest) then closest = entity end
     end
   end
@@ -1157,9 +1352,14 @@ while true do
   if target then
     -- Aim at its body rather than its eyes, as that is easier to hit
     local x, y, z = target.x, target.y - 0.5, target.z
+
+    -- The laser needs a direction, but we have a position. Turn that into two angles, in degrees.
+    -- Yaw is the direction around the turret: 0 is south, and 90 is west.
     local yaw = math.deg(math.atan2(-x, z))
+    -- Pitch is how far up or down: -90 is up, and 90 is down. math.sqrt gives the distance over the ground.
     local pitch = math.deg(-math.atan2(y, math.sqrt(x * x + z * z)))
-    manipulator.fire(yaw, pitch, 2)
+
+    manipulator.fire(yaw, pitch, 2) -- A potency of 2 does 8 damage, which is four hearts
   end
   sleep(0.5) -- Mobs cannot be hurt again right away
 end
@@ -1176,24 +1376,31 @@ Opens a door when one of the players on your list is close.
 ```lua
 -- Opens a door for certain players only.
 -- Needs a manipulator with an entity sensor, and a redstone integrator next to an iron door.
+
+-- The names of the players who can use the door. Change these to your own.
 local allowed = { ["Steve"] = true, ["Alex"] = true }
 local DOOR = "north" -- The side of the integrator the door is on
-local RANGE = 4
+local RANGE = 4 -- How close a player must be, in blocks
 
 local manipulator = peripheral.find("manipulator") or error("No manipulator found", 0)
 local integrator = peripheral.find("redstone_integrator") or error("No redstone integrator found", 0)
 
+-- Checks whether the door must open for an entity.
+-- Input: entity, one of the entities from sense(). Output: true (or something else that is not false or nil) if so.
 local function isWelcome(entity)
+  -- The key is the type of the entity. Check it, as anybody can give a pig the name of a player.
+  -- x, y and z tell how far away it is, and are below 0 to the west, down and north. math.abs removes the minus sign.
   return entity.key == "minecraft:player" and allowed[entity.name]
     and math.abs(entity.x) <= RANGE and math.abs(entity.y) <= RANGE and math.abs(entity.z) <= RANGE
 end
 
 while true do
+  -- The door stays closed, unless there is at least one player who is welcome
   local open = false
   for _, entity in ipairs(manipulator.sense()) do
     if isWelcome(entity) then open = true end
   end
-  integrator.setOutput(DOOR, open)
+  integrator.setOutput(DOOR, open) -- A redstone signal opens the door. Without a signal, it closes.
   sleep(0.25)
 end
 ```
@@ -1346,8 +1553,8 @@ Code and most other editors.
 2. Tell your editor what your peripheral is:
 
 ```lua
-local ni = peripheral.wrap("back") --[[@as plethora.NeuralInterface]]
-local canvas = ni.canvas()
+local neuralInterface = peripheral.wrap("back") --[[@as plethora.NeuralInterface]]
+local canvas = neuralInterface.canvas()
 canvas.addText({ 10, 10 }, "Your editor knows this method")
 ```
 
@@ -1417,12 +1624,20 @@ Tells you how to get to the nearest ore. This works wherever the scanner is.
 ```lua
 -- Tells you where the nearest ore is.
 -- Needs a block scanner, in anything it fits in.
+
+-- Look for the scanner in a manipulator, then in a turtle or pocket computer, and then in a neural interface
 local scanner = peripheral.find("manipulator") or peripheral.find("plethora:scanner") or peripheral.wrap("back")
 if not scanner or not scanner.scan then error("This program needs a block scanner", 0) end
 
+-- The best ore until now, and how far away it is. Both are nil until we find the first one.
 local nearest, distance
+
+-- scan() returns a list of all blocks nearby. Go through all of them, and remember the nearest ore.
 for _, block in ipairs(scanner.scan()) do
+  -- x, y and z tell how far away the block is, and can be below 0. math.abs removes the minus sign.
+  -- Together, they are the number of steps to get there, as you cannot dig diagonally.
   local steps = math.abs(block.x) + math.abs(block.y) + math.abs(block.z)
+  -- The name of an ore ends with "_ore", such as "minecraft:iron_ore". The $ means: the end of the name.
   if block.name:find("_ore$") and (not nearest or steps < distance) then
     nearest, distance = block, steps
   end
@@ -1430,6 +1645,8 @@ end
 
 if nearest then
   print("Found " .. nearest.name)
+  -- x is above 0 to the east, y is above 0 when it is higher, and z is above 0 to the south.
+  -- If a number is 0, you do not have to move in that direction.
   if nearest.x ~= 0 then print(math.abs(nearest.x) .. (nearest.x > 0 and " east" or " west")) end
   if nearest.y ~= 0 then print(math.abs(nearest.y) .. (nearest.y > 0 and " up" or " down")) end
   if nearest.z ~= 0 then print(math.abs(nearest.z) .. (nearest.z > 0 and " south" or " north")) end
@@ -1552,26 +1769,36 @@ Tells you which players and mobs come and go. This works wherever the sensor is.
 ```lua
 -- Tells you which players and mobs come and go.
 -- Needs an entity sensor, in anything it fits in.
+
+-- Look for the sensor in a manipulator, then in a turtle or pocket computer, and then in a neural interface
 local sensor = peripheral.find("manipulator") or peripheral.find("plethora:sensor") or peripheral.wrap("back")
 if not sensor or not sensor.sense then error("This program needs an entity sensor", 0) end
 
-local RANGE = 5
+local RANGE = 5 -- In blocks
+
+-- Everybody who was here the last time we looked. The key is the ID of the entity, and the value is its name.
 local present = {}
 
 while true do
-  local seen = {}
+  local seen = {} -- The same as "present", but for this time
+
+  -- sense() returns a list of all entities nearby. These are players and mobs, but also items on the ground.
   for _, entity in ipairs(sensor.sense()) do
+    -- x, y and z tell how far away the entity is in each direction. Together, they give the distance in a straight line.
     local distance = math.sqrt(entity.x ^ 2 + entity.y ^ 2 + entity.z ^ 2)
     if distance <= RANGE and entity.key ~= "minecraft:item" then
+      -- Two cows have the same name, but never the same ID. So use the ID to recognise them.
       seen[entity.id] = entity.displayName
       if not present[entity.id] then print(entity.displayName .. " is here") end
     end
   end
 
+  -- Who was here the last time, but is not here now?
   for id, name in pairs(present) do
     if not seen[id] then print(name .. " has left") end
   end
-  present = seen
+
+  present = seen -- Remember this for the next time
   sleep(0.5)
 end
 ```
@@ -1692,30 +1919,39 @@ Moves junk out of your inventory while you play, and gives you new torches.
 ```lua
 -- Puts junk from your inventory in a chest, and gives you new torches when you run out.
 -- Needs a manipulator with an introspection module which is bound to you, and a chest on top of the computer.
-local CHEST = "top"
+local CHEST = "top" -- The side of the computer the chest is on
+-- The items to put away. Add your own to this table.
 local JUNK = { ["minecraft:cobblestone"] = true, ["minecraft:dirt"] = true, ["minecraft:rotten_flesh"] = true }
+-- The item you always want to have, and how many of it
 local WANTED, AMOUNT = "minecraft:torch", 32
 
 local manipulator = peripheral.find("manipulator") or error("No manipulator found", 0)
 local chest = peripheral.wrap(CHEST) or error("There is no chest", 0)
 
+-- Moves items between your inventory and the chest, once.
 local function restock()
   local inventory = manipulator.getInventory()
+
+  -- First, put away the junk. Also count how many torches you have.
   local count = 0
+  -- list() has the name and count of the item in each slot. It skips empty slots, so use pairs and not ipairs.
   for slot, item in pairs(inventory.list()) do
-    if JUNK[item.name] then inventory.pushItems(CHEST, slot) end
+    if JUNK[item.name] then inventory.pushItems(CHEST, slot) end -- Moves the whole stack to the chest
     if item.name == WANTED then count = count + item.count end
   end
 
+  -- Then look for torches in the chest, until you have enough
   for slot, item in pairs(chest.list()) do
     if item.name == WANTED and count < AMOUNT then
+      -- The last number is the most items to move. pullItems returns how many it really moved, which can be less.
       count = count + inventory.pullItems(CHEST, slot, AMOUNT - count)
     end
   end
 end
 
 while true do
-  -- This fails while you're not on the server, so just try again later
+  -- This fails while you're not on the server, so just try again later.
+  -- pcall runs the function, but an error does not stop the program. "ok" is false if there was an error.
   local ok, message = pcall(restock)
   if not ok then print(message) end
   sleep(5)
@@ -2019,22 +2255,28 @@ Lets a turtle dig a tunnel, without needing a pickaxe.
 ```lua
 -- Digs a tunnel in front of a turtle, and collects what it finds.
 -- Needs a turtle with a frickin' laser beam and some fuel.
-local LENGTH = 8
+local LENGTH = 8 -- How many blocks to go forward
 local YAW = 0 -- The direction the turtle looks in: 0 is south, 90 is west, 180 is north and 270 is east
 
+-- In a turtle, each module is a peripheral with its own name
 local laser = peripheral.find("plethora:laser") or error("This turtle has no laser", 0)
 
+-- "dug" is how far we are, and "tries" is how often we shot at the block in front of us
 local dug, tries = 0, 0
 while dug < LENGTH do
   if turtle.detect() then
+    -- There is a block in the way, so shoot at it. Some blocks never break, such as bedrock. Stop after 10 shots.
     tries = tries + 1
     if tries > 10 then error("This block is too hard", 0) end
+    -- The numbers are: yaw, pitch (0 is straight ahead) and potency. 5 is the highest potency.
     laser.fire(YAW, 0, 5) -- Goes through three blocks of stone
-    sleep(0.25)
+    sleep(0.25) -- Give the laser some time to hit the block
   elseif turtle.forward() then
     dug, tries = dug + 1, 0
+    -- The laser drops the blocks as items. Pick them up, until there is nothing left in front of us or below us.
     while turtle.suck() or turtle.suckDown() do end
   else
+    -- There is no block, but the turtle did not move. Tell the player why.
     error("Can't move: " .. (turtle.getFuelLevel() == 0 and "out of fuel" or "something is in the way"), 0)
   end
 end
@@ -2136,19 +2378,25 @@ Lets a turtle shear a sheep each time its wool has grown back.
 -- Needs a turtle with a kinetic augment, and shears in its first slot.
 -- Keep the sheep in a pen of a single block, with walls of two blocks high. Also put a block on top of the turtle. The wool
 -- jumps out of reach otherwise.
+
+-- In a turtle, each module is a peripheral with its own name
 local kinetic = peripheral.find("plethora:kinetic") or error("This turtle has no kinetic augment", 0)
 
 while true do
+  -- The kinetic augment uses the item in the selected slot, so select the shears
   turtle.select(1)
+  -- Shears break after some time. Then the slot is empty, and the program stops.
   if turtle.getItemCount() == 0 then error("The shears are gone", 0) end
 
+  -- This is the same as a right-click by a player
   kinetic.use() -- Does nothing if there is no sheep, or if it has no wool
   sleep(1) -- Wait for the wool to land
 
+  -- suck() picks up one stack of items, and returns false if there is nothing left. So repeat it until then.
   local found = false
   while turtle.suck() do found = true end
   if found then print("Got some wool") end
-  sleep(2)
+  sleep(2) -- The sheep has to eat grass before it has wool again
 end
 ```
 
@@ -2291,20 +2539,31 @@ Shows the time at the top of your screen, as in the picture above.
 ```lua
 -- Shows the time at the top of your screen, with a bar for how much of the day is left.
 -- Needs overlay glasses.
+
+-- The canvas is what you draw on. It keeps old drawings, so clear it first.
 local canvas = peripheral.wrap("back").canvas()
 canvas.clear()
 
+-- A group keeps objects together. Positions in it start at the top left corner of the group.
+-- The canvas is always 512 wide, so a group of 60 wide is in the middle at (512 - 60) / 2 = 226.
 local clock = canvas.addGroup({ 226, 6 })
-clock.addRectangle(0, 0, 60, 20, 0x101010C0)
+
+-- The numbers of a rectangle are: x, y, width, height and colour.
+-- A colour is 0xRRGGBBAA: red, green, blue, and alpha. A lower alpha is more transparent.
+clock.addRectangle(0, 0, 60, 20, 0x101010C0) -- The background
 local text = clock.addText({ 8, 4 }, "", 0xFFFFFFFF)
-clock.addRectangle(4, 15, 52, 2, 0x404040FF)
-local bar = clock.addRectangle(4, 15, 0, 2, 0xFFC020FF)
+clock.addRectangle(4, 15, 52, 2, 0x404040FF) -- The empty part of the bar
+local bar = clock.addRectangle(4, 15, 0, 2, 0xFFC020FF) -- The full part, which has no width yet
 
 while true do
   local time = os.time() -- From 0 to 24
   local isDay = time >= 6 and time < 18.5
-  text.setText(textutils.formatTime(time, true))
-  text.setColour(isDay and 0xFFFFFFFF or 0x8090FFFF)
+
+  -- Change the objects that we already have. This is faster than drawing them again.
+  text.setText(textutils.formatTime(time, true)) -- "true" is for a 24-hour clock
+  text.setColour(isDay and 0xFFFFFFFF or 0x8090FFFF) -- White by day, and blue at night
+
+  -- The day takes 12.5 hours, from 6 to 18.5. A full bar is 52 wide. At night, the bar is empty.
   bar.setSize(isDay and 52 * (18.5 - time) / 12.5 or 0, 2)
   sleep(0.5)
 end
@@ -2393,29 +2652,37 @@ A stopwatch on your screen, which also needs [overlay glasses](items/glasses.md)
 -- A stopwatch on your screen: press K to start and stop, and L to reset.
 -- Needs a keyboard and overlay glasses.
 local canvas = peripheral.wrap("back").canvas()
-canvas.clear()
-local text = canvas.addText({ 8, 8 }, "0.0", 0xFFFFFFFF, 2)
+canvas.clear() -- Remove what other programs left on the screen
+local text = canvas.addText({ 8, 8 }, "0.0", 0xFFFFFFFF, 2) -- Position, text, colour (white) and size
 
+-- "total" is the time from before the last start, in seconds.
+-- "started" is the moment of the last start, or nil if the stopwatch does not run.
 local total, started = 0, nil
 
+-- Calculates the time to show.
+-- Output: the time in seconds. While the stopwatch runs, this includes the time since the last start.
 local function elapsed()
   return total + (started and os.clock() - started or 0)
 end
 
+-- parallel runs both functions at the same time. While one of them waits, the other one continues.
 parallel.waitForAny(function()
+  -- The first function waits for keys
   while true do
+    -- "held" is true if you keep a key pressed. Ignore that for K, or the stopwatch starts and stops all the time.
     local _, key, held = os.pullEvent("key")
     if key == keys.k and not held then
-      total = elapsed()
-      started = not started and os.clock() or nil
+      total = elapsed() -- Save the time first, because "started" changes on the next line
+      started = not started and os.clock() or nil -- Start if it was stopped, and stop if it was started
     elseif key == keys.l then
       total, started = 0, nil
     end
   end
 end, function()
+  -- The second function shows the time, ten times per second
   while true do
-    text.setText(("%.1f"):format(elapsed()))
-    text.setColour(started and 0x80FF80FF or 0xFFFFFFFF)
+    text.setText(("%.1f"):format(elapsed())) -- %.1f gives one digit after the point
+    text.setColour(started and 0x80FF80FF or 0xFFFFFFFF) -- Green while it runs, and white if not
     sleep(0.1)
   end
 end)
@@ -2495,14 +2762,21 @@ Tells you when you can go to bed. Press Ctrl+T to stop it.
 ```lua
 -- Tells you when it is time to go to bed.
 -- Needs a clock, in anything it fits in.
+
+-- Look for the clock in a manipulator, then in a turtle or pocket computer, and then in a neural interface
 local clock = peripheral.find("manipulator") or peripheral.find("minecraft:clock") or peripheral.wrap("back")
+-- A manipulator without a clock has no method getTime. The 0 hides the line number in the error message.
 if not clock or not clock.getTime then error("This program needs a clock", 0) end
 
+-- Whether it was night the last time we looked. It is nil at first, so the program always starts with a message.
 local night
 while true do
-  -- You can sleep between these times, or whenever there is a thunderstorm
+  -- The time is in ticks: a day has 24000 of them, and starts at 0 in the morning.
+  -- You can sleep between these times, or whenever there is a thunderstorm.
   local time = clock.getTime()
   local isNight = time >= 12542 and time <= 23459
+
+  -- Only print something when night changes to day, or day to night
   if isNight ~= night then
     night = isNight
     if night then
@@ -2634,18 +2908,25 @@ Shows the weather and how light it is. Press Ctrl+T to stop it.
 ```lua
 -- Shows the weather, and how light it is.
 -- Needs a daylight sensor: as a module in anything it fits in, or as a block next to the computer.
+
+-- Look for a manipulator, then for a daylight sensor (also in a turtle or pocket computer), and then in a neural
+-- interface
 local sensor = peripheral.find("manipulator") or peripheral.find("minecraft:daylight_detector") or peripheral.wrap("back")
 if not sensor or not sensor.getWeather then error("This program needs a daylight sensor", 0) end
 
 while true do
+  -- Light levels go from 0 (dark) to 15 (bright).
+  -- getSkyLight gives an error in worlds without a sky, such as the Nether. So check that first, and use 0 there.
   local sky = sensor.hasSky() and sensor.getSkyLight() or 0
-  local block = sensor.getBlockLight()
+  local block = sensor.getBlockLight() -- The light of torches, lava and other blocks
 
+  -- Start again at the top left of an empty screen
   term.clear()
   term.setCursorPos(1, 1)
-  print("Weather: " .. sensor.getWeather())
+  print("Weather: " .. sensor.getWeather()) -- "clear", "rain" or "thunder"
   print("Light from the sky: " .. sky)
   print("Light from blocks: " .. block)
+  -- Monsters only appear in places without light from blocks, and with little light from the sky
   if sky <= 7 and block == 0 then print("Watch out for monsters!") end
   sleep(1)
 end
@@ -2763,18 +3044,24 @@ Plays a well-known melody.
 ```lua
 -- Plays the Ode to Joy, by Ludwig van Beethoven.
 -- Needs a note block: as a module in anything it fits in, or as a block next to the computer.
+
+-- Look for a manipulator, then for a note block (also in a turtle or pocket computer), and then in a neural interface
 local notes = peripheral.find("manipulator") or peripheral.find("minecraft:note_block") or peripheral.wrap("back")
 if not notes or not notes.playNote then error("This program needs a note block", 0) end
 
+-- The pitch of each note. A note block has pitches from 0 to 24, and 0 is a low F sharp.
 local PITCHES = { C = 6, D = 8, E = 10, F = 11, G = 13 }
-local BEAT = 0.4
+local BEAT = 0.4 -- How long one beat takes, in seconds
 
--- Each note, and how many beats it takes
+-- Plays a melody, and waits until it is done.
+-- Input: melody, a text with notes. A number after a note is how many beats it takes. Without a number, it takes one.
 local function play(melody)
+  -- This pattern finds each letter (%a), and the number after it. If there is no number, "beats" is an empty text.
   for note, beats in melody:gmatch("(%a)([%d.]*)") do
     -- Notes which are played right after each other sound at the same time
     notes.playNote("harp", PITCHES[note])
-    notes.playNote("bass", PITCHES[note], 1)
+    notes.playNote("bass", PITCHES[note], 1) -- The last number is the volume. This is less loud than the harp.
+    -- tonumber returns nil for an empty text, and then we use 1
     sleep((tonumber(beats) or 1) * BEAT)
   end
 end
@@ -2893,20 +3180,24 @@ Warns you with a sound when your health is low. This uses both kinds of slots: a
 ```lua
 -- Beeps when your health is low, faster as it gets worse.
 -- Needs a speaker, an introspection module and an entity sensor.
-local ni = peripheral.wrap("back")
+local neuralInterface = peripheral.wrap("back") -- All modules together
 local speaker = peripheral.find("speaker") or error("There is no speaker", 0)
-local WARN_BELOW = 8 -- Four hearts
+local WARN_BELOW = 8 -- Four hearts, as a heart is 2 health
 
-local warned = false
+local warned = false -- Whether we already printed the message. Without this, it is printed again at every beep.
 while true do
-  local health = ni.getMetaOwner().health
-  if health > 0 and health < WARN_BELOW then
+  local health = neuralInterface.getMetaOwner().health
+  if health > 0 and health < WARN_BELOW then -- Do not beep when you are dead
+    -- %.1f is replaced by a number with one digit after the point
     if not warned then print(("Careful, you only have %.1f hearts left!"):format(health / 2)) end
     warned = true
+
+    -- The values are: instrument, volume and pitch. The pitch goes from 0 to 24, so it is higher at a lower health.
     speaker.playNote("bell", 3, 24 - health)
+    -- The lower your health, the shorter the wait until the next beep
     sleep(0.2 + health / 10)
   else
-    warned = false
+    warned = false -- You are safe again, so print the message the next time
     sleep(0.5)
   end
 end
@@ -2971,24 +3262,31 @@ A good first program after opening your neural interface: it shows everything th
 
 ```lua
 -- Shows which modules and peripherals are in your neural interface, and what you can do with them.
-local ni = peripheral.wrap("back")
+
+-- All modules together are one peripheral, on the back. This is nil if there are no modules.
+local neuralInterface = peripheral.wrap("back")
 
 print("Computer " .. os.getComputerID())
+
+-- Speakers and modems have their own side, such as "left" or "top". Skip the back, as the modules come later.
 for _, side in ipairs(peripheral.getNames()) do
   if side ~= "back" then print(side .. ": " .. peripheral.getType(side)) end
 end
 
-if not ni then
+if not neuralInterface then
   print("There are no modules. Click the button below the slots to insert some.")
-  return
+  return -- Stop the program here
 end
 
-for _, module in ipairs(ni.listModules()) do print("module: " .. module) end
+-- listModules() returns a list of names, such as "plethora:scanner"
+for _, module in ipairs(neuralInterface.listModules()) do print("module: " .. module) end
 
+-- getDocs() returns a table with the name of each method, and a description of it.
+-- We only need the names here. Put them in a list, because only a list can be sorted.
 local methods = {}
-for name in pairs(ni.getDocs()) do methods[#methods + 1] = name end
+for name in pairs(neuralInterface.getDocs()) do methods[#methods + 1] = name end
 table.sort(methods)
-print("Methods: " .. table.concat(methods, ", "))
+print("Methods: " .. table.concat(methods, ", ")) -- Puts all names in one text, with commas between them
 ```
 
 [Open this program as a file](examples/whats_inside.lua)
@@ -3037,27 +3335,38 @@ Shows how many crops around the manipulator are ripe, using a [block scanner](it
 ```lua
 -- Shows how many of the crops around a manipulator are ripe.
 -- Needs a manipulator with a block scanner. Also works on a monitor: monitor top crop_watch
-local RIPE = { ["minecraft:wheat"] = 7, ["minecraft:carrots"] = 7, ["minecraft:potatoes"] = 7, ["minecraft:beetroots"] = 3 }
+
+-- Crops have an age, which goes up when they grow. These are the ages at which they are ripe.
+local RIPE = {
+  ["minecraft:wheat"] = 7, ["minecraft:carrots"] = 7, ["minecraft:potatoes"] = 7, ["minecraft:beetroots"] = 3
+}
 
 local scanner = peripheral.find("manipulator") or error("No manipulator found", 0)
 
 while true do
+  -- Two tables that count crops. The key is the name of the crop, and the value is how many there are.
   local ripe, total = {}, {}
+
+  -- scan() returns a list of all blocks nearby. Each block has a name, a position and a state.
   for _, block in ipairs(scanner.scan()) do
-    local age = RIPE[block.name]
+    local age = RIPE[block.name] -- This is nil for all blocks that are not a crop
     if age then
+      -- A crop that we did not see before is not in the table yet, so start at 0
       total[block.name] = (total[block.name] or 0) + 1
       if block.state.age == age then ripe[block.name] = (ripe[block.name] or 0) + 1 end
     end
   end
 
+  -- Start again at the top left of an empty screen
   term.clear()
   term.setCursorPos(1, 1)
-  if not next(total) then print("There are no crops nearby") end
+
+  if not next(total) then print("There are no crops nearby") end -- next() returns nil for an empty table
   for name, count in pairs(total) do
+    -- %s is replaced by a text, and %d by a whole number. gsub removes "minecraft:" from the name.
     print(("%s: %d of %d are ripe"):format(name:gsub("minecraft:", ""), ripe[name] or 0, count))
   end
-  sleep(10)
+  sleep(10) -- Crops grow slowly, so there is no need to scan more often
 end
 ```
 
@@ -3123,20 +3432,28 @@ Finds ores with a [block scanner](items/scanner.md), and shoots them with a [las
 ```lua
 -- Shoots all ores around it with a laser, so you only have to pick up what drops.
 -- Needs a manipulator with a block scanner and a frickin' laser beam. It breaks everything that is in the way!
+
+-- A manipulator has the methods of all its modules: scan is from the scanner, and fire is from the laser
 local manipulator = peripheral.find("manipulator") or error("No manipulator found", 0)
 
+-- Checks whether an ore is still there, by looking at that one block again.
+-- Input: ore, a block from scan(). Output: true if it is still there, and false if it is gone.
 local function isThere(ore)
   return manipulator.getBlockMeta(ore.x, ore.y, ore.z).name == ore.name
 end
 
 for _, ore in ipairs(manipulator.scan()) do
-  if ore.name:find("_ore$") then
+  if ore.name:find("_ore$") then -- The $ means: the end of the name
+    -- The laser needs a direction, but we have a position. Turn that into two angles, in degrees.
+    -- Yaw is the direction around the manipulator: 0 is south, and 90 is west.
     local yaw = math.deg(math.atan2(-ore.x, ore.z))
+    -- Pitch is how far up or down: -90 is up, and 90 is down. math.sqrt gives the distance over the ground.
     local pitch = math.deg(-math.atan2(ore.y, math.sqrt(ore.x ^ 2 + ore.z ^ 2)))
 
+    -- One shot may not be enough if there are other blocks in the way. Give up after 10 shots.
     local shots = 0
     while isThere(ore) and shots < 10 do
-      manipulator.fire(yaw, pitch, 5)
+      manipulator.fire(yaw, pitch, 5) -- 5 is the highest potency
       shots = shots + 1
       sleep(0.5) -- Give the laser some time to get there
     end
@@ -3214,16 +3531,22 @@ A traffic light, which you can turn on and off with a lever.
 -- Needs a redstone integrator with lamps on three sides, and a block with a lever on top of it.
 -- Do not put the lever on the integrator itself, as that turns on all lamps at once.
 local integrator = peripheral.find("redstone_integrator") or error("No redstone integrator found", 0)
+
+-- The side of the integrator that each lamp is on. An integrator uses directions, and not "left" or "right".
 local RED, YELLOW, GREEN = "north", "east", "south"
 
+-- Turns one lamp on, and the other lamps off.
+-- Input: lamp, the side of the lamp to turn on. With nil, all lamps go off.
 local function show(lamp)
   for _, side in ipairs { RED, YELLOW, GREEN } do
+    -- "side == lamp" is true for one of the three sides only
     integrator.setOutput(side, side == lamp)
   end
 end
 
 while true do
-  if integrator.getInput("up") then
+  if integrator.getInput("up") then -- The lever is on
+    -- Each lamp stays on for some seconds
     show(RED) sleep(3)
     show(GREEN) sleep(3)
     show(YELLOW) sleep(1)
@@ -3460,8 +3783,8 @@ Check whether a module is available.
 Use this to give a clear message if something is missing, rather than failing halfway through your program:
 
 ```lua
-local ni = peripheral.wrap("back")
-if not ni or not ni.hasModule("plethora:scanner") then
+local neuralInterface = peripheral.wrap("back")
+if not neuralInterface or not neuralInterface.hasModule("plethora:scanner") then
   error("This program needs a block scanner", 0)
 end
 ```

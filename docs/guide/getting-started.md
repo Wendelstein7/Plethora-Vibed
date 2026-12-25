@@ -94,7 +94,7 @@ Programs use a module through a peripheral. How you find that peripheral depends
 local manipulator = peripheral.find("manipulator")
 
 -- A neural interface, also with all of its modules at once
-local interface = peripheral.wrap("back")
+local neuralInterface = peripheral.wrap("back")
 
 -- The upgrade of a turtle or pocket computer
 local scanner = peripheral.find("plethora:scanner")

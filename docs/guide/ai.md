@@ -32,8 +32,8 @@ Code and most other editors.
 2. Tell your editor what your peripheral is:
 
 ```lua
-local ni = peripheral.wrap("back") --[[@as plethora.NeuralInterface]]
-local canvas = ni.canvas()
+local neuralInterface = peripheral.wrap("back") --[[@as plethora.NeuralInterface]]
+local canvas = neuralInterface.canvas()
 canvas.addText({ 10, 10 }, "Your editor knows this method")
 ```
 

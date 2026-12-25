@@ -24,10 +24,10 @@ On the right of the screen are the slots of the neural interface. The button bel
 All modules together are one peripheral on the **back**:
 
 ```lua
-local ni = peripheral.wrap("back")
-if not ni then error("There are no modules in this neural interface", 0) end
+local neuralInterface = peripheral.wrap("back")
+if not neuralInterface then error("There are no modules in this neural interface", 0) end
 
-print("Hello " .. (ni.getName and ni.getName() or "stranger"))
+print("Hello " .. (neuralInterface.getName and neuralInterface.getName() or "stranger"))
 ```
 
 Peripherals are on the side of their slot. This opens a modem at the bottom:
@@ -43,9 +43,9 @@ The neural interface starts your `startup.lua` when you put it on or join the ga
 canvas remembers its contents, most programs begin by clearing it:
 
 ```lua
-local ni = peripheral.wrap("back")
-ni.canvas().clear()
-ni.canvas3d().clear()
+local neuralInterface = peripheral.wrap("back")
+neuralInterface.canvas().clear()
+neuralInterface.canvas3d().clear()
 ```
 
 ## Typing

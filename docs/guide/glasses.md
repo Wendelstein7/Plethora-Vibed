@@ -96,13 +96,13 @@ the origin to the corner of that block. [`getMetaOwner().withinBlock`](../items/
 tells you how far your eyes are from that corner:
 
 ```lua
-local ni = peripheral.wrap("back")
-local origin = ni.canvas3d().create()
+local neuralInterface = peripheral.wrap("back")
+local origin = neuralInterface.canvas3d().create()
 
-local eyes = ni.getMetaOwner().withinBlock
+local eyes = neuralInterface.getMetaOwner().withinBlock
 origin.recenter(-eyes.x, -eyes.y, -eyes.z)
 
-for _, block in ipairs(ni.scan()) do
+for _, block in ipairs(neuralInterface.scan()) do
   if block.name == "minecraft:chest" then
     local box = origin.addBox(block.x, block.y, block.z, 0xFFAA0060)
     box.setDepthTested(false)
