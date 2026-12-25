@@ -208,7 +208,7 @@ class NeuralComputer(
       if (upgrade == null || upgrade.data.isEmpty) emptyMap() else mapOf(slot to upgrade.data)
     if (data.isEmpty()) neuralStack.remove(NEURAL_UPGRADE_DATA) else neuralStack.set(NEURAL_UPGRADE_DATA, data)
 
-    entity?.get()?.let(NeuralHelpers::getSlot)?.ifPresent { it.inventory().setChanged() }
+    entity?.get()?.let(NeuralHelpers::getSlot)?.ifPresent { it.setChanged() }
   }
 
   fun removeUpgrade(slot: Int) {

@@ -1213,7 +1213,7 @@ function Item.getMetadata() end
 ---@field z? number See `withinBlock.x`.
 
 ---@class plethora.EntityMeta.armor
----@field helmet? plethora.Item What it wears on its head.
+---@field helmet? plethora.Item What it wears on its head. This can also be a neural interface.
 ---@field chestplate? plethora.Item What it wears on its body.
 ---@field leggings? plethora.Item What it wears on its legs.
 ---@field boots? plethora.Item What it wears on its feet.
@@ -1229,7 +1229,7 @@ function Item.getMetadata() end
 ---@field absorption? number Its extra (yellow) hearts.
 ---@field heldItem? plethora.Item What it holds in its main hand.
 ---@field offhandItem? plethora.Item What it holds in its other hand.
----@field trinkets? table Worn trinkets, by group, slot and number: `trinkets.head.face[1]` is a neural interface.
+---@field trinkets? table What it wears in the slots of Trinkets Updated, by group, slot and number. For example, `trinkets.head.face[1]` is a neural interface. Without that mod, this table is empty.
 ---@field potionEffects? string[] The names of its effects, such as `"Speed"`.
 ---@field isAirborne? boolean Whether it is off the ground.
 ---@field isAlive? boolean Whether it is alive.

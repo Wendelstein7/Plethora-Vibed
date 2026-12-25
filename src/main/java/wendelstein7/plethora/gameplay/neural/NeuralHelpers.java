@@ -5,10 +5,9 @@ import dan200.computercraft.api.peripheral.IDynamicPeripheral;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.impl.PocketUpgrades;
 import dan200.computercraft.impl.UpgradeData;
-import eu.pb4.trinkets.api.TrinketSlotAccess;
-import eu.pb4.trinkets.api.TrinketsApi;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,6 +33,7 @@ import wendelstein7.plethora.api.reference.IReference;
 import wendelstein7.plethora.core.*;
 import wendelstein7.plethora.gameplay.modules.ModulePeripheral;
 import wendelstein7.plethora.gameplay.registry.Registration;
+import wendelstein7.plethora.integration.trinkets.TrinketsIntegration;
 
 import javax.annotation.Nonnull;
 import java.util.*;
@@ -49,12 +49,22 @@ public class NeuralHelpers {
 
     public static final int BACK = 2;
 
-    public static Optional<TrinketSlotAccess> getSlot(LivingEntity entity) {
-        return TrinketsApi.getAttachment(entity).findFirst(Registration.ModItems.NEURAL_INTERFACE);
+    /**
+     * Get the slot of the neural interface somebody is wearing. Only one of them is active, even when wearing several.
+     * It can't be put on as a helmet when using Trinkets, but may still be there if that was only installed afterwards.
+     */
+    public static Optional<WornSlot> getSlot(LivingEntity entity) {
+        WornSlot trinket = TrinketsIntegration.findWorn(entity, Registration.ModItems.NEURAL_INTERFACE);
+        if (trinket != null) return Optional.of(trinket);
+
+        // Mobs can have one on their head, such as by using commands, but only players can use it.
+        if (!(entity instanceof Player player)) return Optional.empty();
+        WornSlot helmet = new WornSlot.Helmet(player);
+        return helmet.get().is(Registration.ModItems.NEURAL_INTERFACE) ? Optional.of(helmet) : Optional.empty();
     }
 
     public static Optional<ItemStack> getStack(LivingEntity entity) {
-        return getSlot(entity).map(TrinketSlotAccess::get).filter(stack -> !stack.isEmpty());
+        return getSlot(entity).map(WornSlot::get).filter(stack -> !stack.isEmpty());
     }
 
     /** Get the pocket upgrade for an item, if there is one. */

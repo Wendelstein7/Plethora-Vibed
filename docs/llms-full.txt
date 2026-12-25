@@ -18,6 +18,8 @@ Keep these facts in mind when writing programs:
   sensor.
 - Positions are relative to the module: `x` is east, `y` is up and `z` is south. In a neural interface they are relative
   to the player's eyes, but in a pocket computer to their feet.
+- A player wears a neural interface in the helmet slot: `armor.helmet` in the metadata. If the server has the mod Trinkets
+  Updated, it is in `trinkets.head.face[1]`. Without that mod, `trinkets` is an empty table.
 - Yaw 0 is south, 90 is west, 180 is north and -90 is east. Pitch -90 is up and 90 is down.
 - Colours are `0xRRGGBBAA`. Always include the alpha: `0xFF0000FF` is red, but `0xFF0000` is not.
 - The 2D canvas is always 512 by 288. Create objects once and change them with their methods, instead of clearing and
@@ -272,8 +274,15 @@ programs that show or do something all the time.
 
 ## Putting it on
 
-Right-click while holding the neural interface to put it on. It goes in the face slot of
-[Trinkets Updated](https://modrinth.com/mod/trinkets-updated), next to your helmet.
+Hold the neural interface and right-click to put it on. The slot depends on your mods:
+
+| Your mods | Slot | Can you also wear a helmet? |
+| --- | --- | --- |
+| Only Plethora | Helmet slot | No |
+| With [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | Face slot, next to the helmet slot | Yes |
+
+The neural interface works the same in both slots. If you already wear a helmet and have no face slot, the two items change
+places.
 
 To open its screen, right-click with a **neural connector**.
 
@@ -352,6 +361,35 @@ while true do
   sleep(1)
 end
 ```
+
+## Adding or removing Trinkets Updated
+
+Trinkets Updated is optional. You can add it to a world at any time, or remove it.
+
+### To add it
+
+1. Install Trinkets Updated on the server and for all players. A player without it cannot join the server.
+2. Start the game. A neural interface in your helmet slot continues to work.
+3. To move it to the face slot, take it off. Then hold it and right-click.
+
+### To remove it
+
+> [!WARNING]
+> Do steps 1 and 2 first. If you do not, the game deletes your neural interface and its modules. You cannot get them back.
+
+1. Take off your neural interface.
+2. Put it in your inventory or in a chest. On a server, **all** players must do this.
+3. Stop the game or the server. Make a backup of the world.
+4. Remove Trinkets Updated.
+5. Start the game. Hold the neural interface and right-click to put it in your helmet slot.
+
+In a singleplayer world, the game shows the message "Missing content detected!" at step 5:
+
+- If you did steps 1 and 2, select **I Know What I'm Doing!** to open the world.
+- If you did not, select **Cancel**. Your neural interface is still safe at that moment. Install Trinkets Updated again, and
+  start at step 1.
+
+A server does **not** show this message.
 
 ---
 
@@ -1234,7 +1272,8 @@ There are also other versions, see [all versions compared](guide/original.md#all
 - Upgrading a scanner or sensor also needs a netherite ingot.
 - `playSound` of a [note block](items/note-block.md) uses the normal pitch by default, instead of a very low one.
 - A keyboard is no longer bound to a computer. Right-click any computer up to 32 blocks away instead.
-- The neural interface goes in the face slot of Trinkets Updated, instead of your helmet slot.
+- The neural interface goes in your helmet slot, as in the original. If you have Trinkets Updated, it goes in the face slot.
+  [Read more](guide/neural-interface.md#putting-it-on)
 
 ## Not available
 
@@ -1249,7 +1288,7 @@ There are also other versions, see [all versions compared](guide/original.md#all
 
 - The metadata of entities has [`deltaPosX`, `deltaPosY` and `deltaPosZ`](reference/metadata-entities.md), which also work
   for players who walk.
-- `trinkets` in the metadata of players
+- `trinkets` in the metadata of players. It is empty if you do not have Trinkets Updated.
 - `getItemLimit` for inventories
 - More information about beehives, and both sides of signs
 
@@ -1270,7 +1309,7 @@ There are also other versions, see [all versions compared](guide/original.md#all
 | **Items and blocks** | | | | |
 | Scanner, sensor, introspection, kinetic, laser, glasses and keyboard | ✅ | ✅ | ✅ | ✅ |
 | Manipulators and neural interface | ✅ | ✅ | ✅ | ✅ |
-| Neural interface is worn | In the face slot of Trinkets Updated | As a helmet | In the face slot of Trinkets | In the face slot of Trinkets |
+| Neural interface is worn | As a helmet, or in the face slot if you have Trinkets Updated | As a helmet | In the face slot of Trinkets | In the face slot of Trinkets |
 | [Redstone integrator](items/redstone-integrator.md) | ✅ | ✅ | ✅ | ❌ |
 | [Clock](items/clock.md), [daylight sensor](items/daylight-detector.md) and [note block](items/note-block.md) as modules | ✅ | ✅ | ❌ | ❌ |
 | Chat recorder | ❌ | ✅ | ❌ | ❌ |
@@ -1787,7 +1826,7 @@ Returns an [inventory](items/introspection.md#inventory) with these slots:
 | 3 | Boots |
 | 4 | Leggings |
 | 5 | Chestplate |
-| 6 | Helmet |
+| 6 | Helmet, or a neural interface in the helmet slot |
 
 ### getEnder
 
@@ -2856,9 +2895,14 @@ The pocket computer has to be an advanced one. The neural interface keeps its fi
 
 ## Where it fits
 
-**Right-click** to put it on. It goes in the face slot of
-[Trinkets Updated](https://modrinth.com/mod/trinkets-updated), next to your helmet, so you can wear both. Only players can
-wear one.
+Hold it and **right-click** to put it on. Only players can wear one.
+
+- It goes in your **helmet slot**. You cannot wear a helmet at the same time.
+- If you have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes in the **face slot**. You can then also wear a helmet.
+
+> [!WARNING]
+> Take off your neural interface before you remove Trinkets Updated. If you do not, the game deletes it. Read
+> [how to remove Trinkets Updated safely](guide/neural-interface.md#adding-or-removing-trinkets-updated).
 
 Open its screen with a [neural connector](items/neural-connector.md) to see its own slots:
 
@@ -4615,13 +4659,13 @@ All fields of [`ScannedEntity`](reference/metadata-entities.md#scannedentity), a
 | `health` | `number` | Its health. A heart is 2. |
 | `maxHealth` | `number` | The highest health it can have. |
 | `absorption` | `number` | Its extra (yellow) hearts. |
-| `armor.helmet` | [`Item`](reference/metadata-items.md) | What it wears on its head. |
+| `armor.helmet` | [`Item`](reference/metadata-items.md) | What it wears on its head. This can also be a neural interface. |
 | `armor.chestplate` | [`Item`](reference/metadata-items.md) | What it wears on its body. |
 | `armor.leggings` | [`Item`](reference/metadata-items.md) | What it wears on its legs. |
 | `armor.boots` | [`Item`](reference/metadata-items.md) | What it wears on its feet. |
 | `heldItem` | [`Item`](reference/metadata-items.md) | What it holds in its main hand. |
 | `offhandItem` | [`Item`](reference/metadata-items.md) | What it holds in its other hand. |
-| `trinkets` | `table` | Worn trinkets, by group, slot and number: `trinkets.head.face[1]` is a neural interface. |
+| `trinkets` | `table` | What it wears in the slots of Trinkets Updated, by group, slot and number. For example, `trinkets.head.face[1]` is a neural interface. Without that mod, this table is empty. |
 | `potionEffects` | `string[]` | The names of its effects, such as `"Speed"`. |
 | `isAirborne` | `boolean` | Whether it is off the ground. |
 | `isAlive` | `boolean` | Whether it is alive. |

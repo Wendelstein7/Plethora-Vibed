@@ -37,9 +37,14 @@ The pocket computer has to be an advanced one. The neural interface keeps its fi
 
 ## Where it fits
 
-**Right-click** to put it on. It goes in the face slot of
-[Trinkets Updated](https://modrinth.com/mod/trinkets-updated), next to your helmet, so you can wear both. Only players can
-wear one.
+Hold it and **right-click** to put it on. Only players can wear one.
+
+- It goes in your **helmet slot**. You cannot wear a helmet at the same time.
+- If you have [Trinkets Updated](https://modrinth.com/mod/trinkets-updated), it goes in the **face slot**. You can then also wear a helmet.
+
+> [!WARNING]
+> Take off your neural interface before you remove Trinkets Updated. If you do not, the game deletes it. Read
+> [how to remove Trinkets Updated safely](../guide/neural-interface.md#adding-or-removing-trinkets-updated).
 
 Open its screen with a [neural connector](../items/neural-connector.md) to see its own slots:
 

@@ -59,7 +59,12 @@
     "minecraft": "${minecraft_target_version}",
     "java": ">=25",
     "fabric-language-kotlin": ">=${fabric_kotlin_version}",
-    "computercraft": "${cc_target_version}",
+    "computercraft": "${cc_target_version}"
+  },
+  "suggests": {
     "trinkets_updated": ">=${trinkets_version}"
+  },
+  "breaks": {
+    "trinkets_updated": "<${trinkets_version}"
   }
 }

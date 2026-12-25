@@ -18,6 +18,8 @@ Keep these facts in mind when writing programs:
   sensor.
 - Positions are relative to the module: `x` is east, `y` is up and `z` is south. In a neural interface they are relative
   to the player's eyes, but in a pocket computer to their feet.
+- A player wears a neural interface in the helmet slot: `armor.helmet` in the metadata. If the server has the mod Trinkets
+  Updated, it is in `trinkets.head.face[1]`. Without that mod, `trinkets` is an empty table.
 - Yaw 0 is south, 90 is west, 180 is north and -90 is east. Pitch -90 is up and 90 is down.
 - Colours are `0xRRGGBBAA`. Always include the alpha: `0xFF0000FF` is red, but `0xFF0000` is not.
 - The 2D canvas is always 512 by 288. Create objects once and change them with their methods, instead of clearing and

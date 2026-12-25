@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.blaze3d.platform.NativeImage
 import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.util.NonNegativeId
-import eu.pb4.trinkets.api.TrinketsApi
 import wendelstein7.plethora.Plethora
 import wendelstein7.plethora.gameplay.client.gui.NeuralInterfaceScreen
 import wendelstein7.plethora.gameplay.client.gui.ViewSwapButton
@@ -15,7 +14,9 @@ import wendelstein7.plethora.gameplay.neural.NeuralInterfaceInventory
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceScreenFactory
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import wendelstein7.plethora.test.TestApi
+import wendelstein7.plethora.test.hasTrinkets
 import wendelstein7.plethora.test.installScript
+import wendelstein7.plethora.test.putOn
 import wendelstein7.plethora.test.script
 import wendelstein7.plethora.util.config.ModMenuIntegration
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
@@ -102,7 +103,7 @@ class ClientTests : FabricClientGameTest {
           ModItems.LASER_MODULE
         ).forEachIndexed { i, module -> inventory.setItem(NeuralHelpers.PERIPHERAL_SIZE + i, ItemStack(module)) }
 
-        TrinketsApi.getAttachment(player).inventory["head"]!!["face"]!!.setItem(0, stack)
+        putOn(player, stack)
       }
 
       waitForValue("ready")
@@ -382,10 +383,11 @@ class ClientTests : FabricClientGameTest {
     private fun statusHud() {
       command(
         "tp @a 0.5 -60 0.5 0 0", "gamemode survival @a", "damage @p 7",
-        "item replace entity @a armor.head with diamond_helmet", "item replace entity @a armor.chest with elytra",
+        "item replace entity @a armor.chest with elytra",
         "item replace entity @a armor.feet with golden_boots",
         "item replace entity @a hotbar.0 with diamond_sword[damage=780]"
       )
+      if (hasTrinkets) command("item replace entity @a armor.head with diamond_helmet")
       stage("status_hud", settle = 10)
       screenshot("status_hud")
       command("item replace entity @a hotbar.0 with bread 12", "item replace entity @a armor.feet with air")

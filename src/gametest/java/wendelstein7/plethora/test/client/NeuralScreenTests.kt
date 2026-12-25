@@ -14,6 +14,7 @@ import wendelstein7.plethora.gameplay.neural.NeuralInterfaceScreenHandler
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import wendelstein7.plethora.test.ScriptState
 import wendelstein7.plethora.test.TestApi
+import wendelstein7.plethora.test.hasTrinkets
 import wendelstein7.plethora.test.installScript
 import wendelstein7.plethora.test.script
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
@@ -352,26 +353,27 @@ class NeuralScreenTests : FabricClientGameTest {
       }
 
       // Put on the first one, and then replace it by the second one
+      val total = if (hasTrinkets) 1 else 2 // The helmet slot is a part of the inventory, so this includes the worn one
       input.pressKey(InputConstants.KEY_1)
       context.waitTicks(3)
       input.pressMouse(InputConstants.MOUSE_BUTTON_RIGHT)
       context.waitTicks(5)
       checkEquals("First", worn().hoverName.string, "first neural interface")
-      checkEquals(1, count(ModItems.NEURAL_INTERFACE), "interfaces after putting on the first one")
+      checkEquals(total, count(ModItems.NEURAL_INTERFACE), "interfaces after putting on the first one")
       input.pressKey(InputConstants.KEY_2)
       context.waitTicks(3)
       input.pressMouse(InputConstants.MOUSE_BUTTON_RIGHT)
       waitForStart()
       checkEquals(true, lua("return modules().hasModule('plethora:sensor')"), "sensor of the second neural interface")
       checkEquals("First", onPlayer { it.inventory.getItem(1).hoverName.string }, "swapped neural interface")
-      checkEquals(1, count(ModItems.NEURAL_INTERFACE), "interfaces after swapping")
+      checkEquals(total, count(ModItems.NEURAL_INTERFACE), "interfaces after swapping")
 
       input.pressKey(InputConstants.KEY_E)
       waitForScreen(InventoryScreen::class.java)
       screenshot("inventory_worn")
 
-      // Take it off using the slot added by Trinkets, which appears when hovering over the helmet slot
-      val face = onScreen { screen -> screen.menu.slots.first { it is SurvivalTrinketSlot }.index }
+      // Take it off using the helmet slot, or the one added by Trinkets which appears when hovering over that
+      val face = if (hasTrinkets) onScreen { screen -> screen.menu.slots.first { it is SurvivalTrinketSlot }.index } else 5
       hover(5)
       clickSlot(face)
       check(carried().`is`(ModItems.NEURAL_INTERFACE)) { "Neural interface was not picked up" }

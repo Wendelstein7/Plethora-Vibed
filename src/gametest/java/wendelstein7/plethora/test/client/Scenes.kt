@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.blaze3d.platform.NativeImage
 import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.util.NonNegativeId
-import eu.pb4.trinkets.api.TrinketsApi
 import wendelstein7.plethora.Plethora
 import wendelstein7.plethora.gameplay.neural.NeuralComputer
 import wendelstein7.plethora.gameplay.neural.NeuralComputerHandler
@@ -14,6 +13,7 @@ import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import wendelstein7.plethora.test.ScriptState
 import wendelstein7.plethora.test.TestApi
 import wendelstein7.plethora.test.installScript
+import wendelstein7.plethora.test.putOn
 import wendelstein7.plethora.test.script
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
@@ -98,7 +98,7 @@ abstract class Scenes(protected val context: ClientGameTestContext) {
   }
 
   protected fun wear(stack: ItemStack) =
-    onPlayer { player -> TrinketsApi.getAttachment(player).inventory["head"]!!["face"]!!.setItem(0, stack) }
+    onPlayer { player -> putOn(player, stack) }
 
   protected fun worn(): ItemStack =
     onPlayer { NeuralHelpers.getStack(it).orElse(ItemStack.EMPTY) }

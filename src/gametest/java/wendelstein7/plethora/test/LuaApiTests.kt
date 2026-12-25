@@ -119,13 +119,14 @@ class LuaApiTests {
 
   @GameTest(maxTicks = 300)
   fun dropItems(helper: GameTestHelper) = with(helper) {
-    val run = wear(script("drop"), 5 to ItemStack(ModItems.INTROSPECTION_MODULE))
+    val helmet = if (hasTrinkets) "minecraft:carved_pumpkin" else "plethora:neural_interface"
+    val run = wear("local helmet = '$helmet'\n${script("drop")}", 5 to ItemStack(ModItems.INTROSPECTION_MODULE))
     val player = run.first.player
     player.inventory.setItem(0, ItemStack(Items.COBBLESTONE, 64))
     player.inventory.setItem(1, ItemStack(Items.DIAMOND, 3))
     player.inventory.setItem(2, ItemStack(Items.EMERALD, 7))
     player.setItemSlot(EquipmentSlot.FEET, ItemStack(Items.LEATHER_BOOTS))
-    player.setItemSlot(EquipmentSlot.HEAD, ItemStack(Items.CARVED_PUMPKIN))
+    if (hasTrinkets) player.setItemSlot(EquipmentSlot.HEAD, ItemStack(Items.CARVED_PUMPKIN))
 
     succeedAfter(run) {
       val pos = BlockPos(2, 2, 2)

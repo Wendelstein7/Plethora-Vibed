@@ -52,9 +52,20 @@ folder. The server and all players need it, together with:
 | [Fabric API](https://modrinth.com/mod/fabric-api) | 0.166.2 or newer |
 | [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | 1.14.2 or newer |
 | [CC: Tweaked](https://modrinth.com/mod/cc-tweaked) | 1.122.0 or newer |
-| [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | 4.2.1 or newer |
 
-[Mod Menu](https://modrinth.com/mod/modmenu) is optional, and lets you change the settings in the game.
+You do not need these mods, but they work well with Plethora:
+
+| Optional | Version | What it does |
+| --- | --- | --- |
+| [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | 4.2.1 or newer | Adds a face slot. You can then wear a neural interface and a helmet at the same time. |
+| [Mod Menu](https://modrinth.com/mod/modmenu) | Any | Lets you change the settings in the game. |
+
+If the server has Trinkets Updated, all players need it too.
+
+> [!WARNING]
+> **Before you remove Trinkets Updated, all players must take off their neural interface.** If they do not, the game
+> deletes it, together with its modules. You cannot get it back. Read
+> [how to remove Trinkets Updated safely](docs/guide/neural-interface.md#adding-or-removing-trinkets-updated).
 
 Items, blocks and settings from Plethora for Minecraft 1.20.1 are **not** converted. Make a backup of your world first.
 
@@ -85,6 +96,8 @@ Building requires JDK 25.
 | `./gradlew runGameTest` | Runs the server tests, and checks the documentation |
 | `./gradlew runClientGameTest` | Runs the client tests, and saves screenshots to `build/run/clientGameTest/screenshots` |
 | `./gradlew runProductionClientGameTest` | Runs the client tests against the final jar |
+| `./gradlew runGameTestWithoutTrinkets` | Runs the server tests against the final jar, without Trinkets Updated |
+| `./gradlew runClientGameTestWithoutTrinkets` | Runs the client tests against the final jar, without Trinkets Updated |
 | `./gradlew runDatagen` | Updates the files in `src/generated` |
 | `./gradlew generateDocs` | Updates the documentation. See [how it is made](src/docs/README.md). |
 

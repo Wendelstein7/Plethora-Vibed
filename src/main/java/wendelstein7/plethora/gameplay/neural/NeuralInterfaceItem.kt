@@ -7,18 +7,18 @@ import dan200.computercraft.shared.ModRegistry.DataComponents.COMPUTER_ID
 import dan200.computercraft.shared.config.ConfigSpec.computerSpaceLimit
 import dan200.computercraft.shared.util.DataComponentUtil
 import dan200.computercraft.shared.util.NonNegativeId
-import eu.pb4.trinkets.api.TrinketSlotAccess
-import eu.pb4.trinkets.api.callback.TrinketCallback
 import wendelstein7.plethora.gameplay.BaseItem
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponents.CUSTOM_NAME
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 
-class NeuralInterfaceItem(settings: Properties) : BaseItem("neuralInterface", settings), IMedia, TrinketCallback {
+class NeuralInterfaceItem(settings: Properties) : BaseItem("neuralInterface", settings), IMedia {
   override fun getLabel(registries: HolderLookup.Provider, stack: ItemStack): String? =
     DataComponentUtil.getCustomName(stack)
 
@@ -36,10 +36,15 @@ class NeuralInterfaceItem(settings: Properties) : BaseItem("neuralInterface", se
     }
   }
 
-  /** Put on the neural interface when right-clicking with it. */
-  override fun canEquipFromUse(stack: ItemStack, entity: LivingEntity) = true
+  /** Runs the neural interface when worn as a helmet. Trinkets calls [tick] by itself. */
+  override fun inventoryTick(stack: ItemStack, level: ServerLevel, owner: Entity, slot: EquipmentSlot?) {
+    if (slot != EquipmentSlot.HEAD || owner !is LivingEntity) return
+    val worn = NeuralHelpers.getSlot(owner).orElse(null) ?: return
+    if (worn.get() === stack) tick(stack, worn, owner)
+  }
 
-  override fun tick(stack: ItemStack, slot: TrinketSlotAccess, entity: LivingEntity) {
+  /** Called every tick while [entity] is wearing this. */
+  fun tick(stack: ItemStack, slot: WornSlot, entity: LivingEntity) {
     if (entity.level().isClientSide) return
 
     // Fetch computer
@@ -65,7 +70,7 @@ class NeuralInterfaceItem(settings: Properties) : BaseItem("neuralInterface", se
     if (neural.update(entity, stack)) dirty = true
 
     if (dirty) {
-      slot.inventory().setChanged()
+      slot.setChanged()
 
       // Players are normally only sent changes to the screen they have open. The client needs to know which canvas to
       // draw though, so update the player's own inventory as well.

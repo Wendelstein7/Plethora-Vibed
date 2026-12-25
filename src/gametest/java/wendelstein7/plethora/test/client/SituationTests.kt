@@ -6,9 +6,11 @@ import wendelstein7.plethora.gameplay.neural.NeuralHelpers.PERIPHERAL_SIZE
 import wendelstein7.plethora.gameplay.overlay.ScannerOverlayRenderer
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import wendelstein7.plethora.test.client.ClientTests.Pixels
+import wendelstein7.plethora.test.hasTrinkets
 import wendelstein7.plethora.util.config.ModMenuIntegration
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.CameraType
 import net.minecraft.client.gui.screens.TitleScreen
 import net.minecraft.client.GraphicsPreset
@@ -701,7 +703,7 @@ class SituationTests : FabricClientGameTest {
       val gold = colours.put("minecraft:gold_ore", "gold")!!
       onClient { ScannerOverlayRenderer.clearCache() }
       screenshot("overlay_invalid_colour", settle = 20)
-      onClient { ModMenuIntegration.modConfigScreenFactory.create(TitleScreen()) }
+      if (FabricLoader.getInstance().isModLoaded("modmenu")) onClient { ModMenuIntegration.modConfigScreenFactory.create(TitleScreen()) }
       colours["minecraft:gold_ore"] = gold
       onClient { ScannerOverlayRenderer.clearCache() }
 
@@ -720,11 +722,14 @@ class SituationTests : FabricClientGameTest {
       input.holdShift()
       pose("sneaking")
       input.releaseShift()
-      command("item replace entity @a armor.head with minecraft:iron_helmet")
-      pose("helmet")
-      command("item replace entity @a armor.head with minecraft:carved_pumpkin")
-      pose("pumpkin")
-      command("item replace entity @a armor.head with minecraft:air", "effect give @a minecraft:invisibility 1000 0 true")
+      if (hasTrinkets) {
+        command("item replace entity @a armor.head with minecraft:iron_helmet")
+        pose("helmet")
+        command("item replace entity @a armor.head with minecraft:carved_pumpkin")
+        pose("pumpkin")
+        command("item replace entity @a armor.head with minecraft:air")
+      }
+      command("effect give @a minecraft:invisibility 1000 0 true")
       pose("invisible")
       command("effect clear @a", "item replace entity @a weapon.mainhand with plethora:neural_interface",
         "item replace entity @a weapon.offhand with plethora:module_glasses")

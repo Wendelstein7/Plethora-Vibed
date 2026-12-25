@@ -51,13 +51,13 @@ All fields of [`ScannedEntity`](../reference/metadata-entities.md#scannedentity)
 | `health` | `number` | Its health. A heart is 2. |
 | `maxHealth` | `number` | The highest health it can have. |
 | `absorption` | `number` | Its extra (yellow) hearts. |
-| `armor.helmet` | [`Item`](../reference/metadata-items.md) | What it wears on its head. |
+| `armor.helmet` | [`Item`](../reference/metadata-items.md) | What it wears on its head. This can also be a neural interface. |
 | `armor.chestplate` | [`Item`](../reference/metadata-items.md) | What it wears on its body. |
 | `armor.leggings` | [`Item`](../reference/metadata-items.md) | What it wears on its legs. |
 | `armor.boots` | [`Item`](../reference/metadata-items.md) | What it wears on its feet. |
 | `heldItem` | [`Item`](../reference/metadata-items.md) | What it holds in its main hand. |
 | `offhandItem` | [`Item`](../reference/metadata-items.md) | What it holds in its other hand. |
-| `trinkets` | `table` | Worn trinkets, by group, slot and number: `trinkets.head.face[1]` is a neural interface. |
+| `trinkets` | `table` | What it wears in the slots of Trinkets Updated, by group, slot and number. For example, `trinkets.head.face[1]` is a neural interface. Without that mod, this table is empty. |
 | `potionEffects` | `string[]` | The names of its effects, such as `"Speed"`. |
 | `isAirborne` | `boolean` | Whether it is off the ground. |
 | `isAlive` | `boolean` | Whether it is alive. |

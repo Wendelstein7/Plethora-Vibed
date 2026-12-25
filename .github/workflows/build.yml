@@ -25,6 +25,9 @@ jobs:
       - name: Build and run the server tests
         run: ./gradlew build
 
+      - name: Run the server tests without Trinkets
+        run: ./gradlew runGameTestWithoutTrinkets
+
       - name: Keep the jar
         uses: actions/upload-artifact@v4
         with:

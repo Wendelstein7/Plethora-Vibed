@@ -3,7 +3,7 @@ package wendelstein7.plethora.test
 import dan200.computercraft.shared.peripheral.diskdrive.DiskDriveBlockEntity
 import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.util.NonNegativeId
-import eu.pb4.trinkets.api.TrinketsApi
+import wendelstein7.plethora.Plethora
 import wendelstein7.plethora.gameplay.neural.NeuralComputerHandler
 import wendelstein7.plethora.gameplay.neural.NeuralHelpers
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceInventory
@@ -13,15 +13,20 @@ import wendelstein7.plethora.gameplay.registry.ModDataComponents
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import net.fabricmc.fabric.api.gametest.v1.GameTest
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.nbt.NbtOps
+import net.minecraft.nbt.TagParser
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.RegistryOps
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.util.ProblemReporter
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EntityTypes
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.DyeColor
 import net.minecraft.world.item.ItemStack
@@ -31,8 +36,12 @@ import net.minecraft.world.item.alchemy.Potions
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.DispenserBlock
 import net.minecraft.world.level.block.entity.BannerPatternLayers
 import net.minecraft.world.level.block.entity.BannerPatterns
+import net.minecraft.world.level.block.entity.DispenserBlockEntity
+import net.minecraft.world.level.storage.TagValueInput
+import net.minecraft.world.level.storage.TagValueOutput
 import net.minecraft.world.phys.Vec3
 
 class NeuralInterfaceTests {
@@ -46,9 +55,218 @@ class NeuralInterfaceTests {
     player.gameMode.useItem(player, level, stack, InteractionHand.MAIN_HAND)
 
     check(NeuralHelpers.getStack(player).isPresent, "Neural interface is not worn")
-    check(player.mainHandItem.isEmpty, "Neural interface is still in the player's hand")
+    // This player is in creative mode, in which you keep a helmet
+    if (hasTrinkets) check(player.mainHandItem.isEmpty, "Neural interface is still in the player's hand")
     level.server.playerList.remove(player)
     succeed()
+  }
+
+  /** It runs when worn as a helmet, also if Trinkets was only installed afterwards. */
+  @GameTest(maxTicks = 200)
+  fun wornAsHelmet(helper: GameTestHelper) = with(helper) {
+    val player = makeMockServerPlayerInLevel()
+    val stack = ItemStack(ModItems.NEURAL_INTERFACE)
+    val id = installScript("test.put('ran', true)")
+    stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(id))
+    player.setItemSlot(EquipmentSlot.HEAD, stack)
+    // Nothing else ticks this player, so this only runs because of the helmet slot
+    onEachTick(player::aiStep)
+    succeedWhen {
+      check(TestApi.states[id]!!.values.containsKey("ran"), "Computer has not started")
+      check(NeuralHelpers.getStack(player).orElse(null) === stack, "Neural interface is not worn")
+      level.server.playerList.remove(player)
+    }
+  }
+
+  /** The face slot is used first, and only one neural interface runs at a time. */
+  @GameTest
+  fun trinketBeforeHelmet(helper: GameTestHelper) = with(helper) {
+    if (!hasTrinkets) return succeed()
+    val player = makeMockServerPlayerInLevel()
+    val helmet = ItemStack(ModItems.NEURAL_INTERFACE)
+    val trinket = ItemStack(ModItems.NEURAL_INTERFACE)
+    player.setItemSlot(EquipmentSlot.HEAD, helmet)
+    putOn(player, trinket)
+    player.aiStep()
+    check(NeuralHelpers.getStack(player).orElse(null) === trinket, "Trinket is not used")
+    check(trinket.has(ModRegistry.DataComponents.COMPUTER.get()), "Trinket is not running")
+    check(!helmet.has(ModRegistry.DataComponents.COMPUTER.get()), "Helmet is running")
+
+    // The other one takes over once this is taken off
+    putOn(player, ItemStack.EMPTY)
+    player.aiStep()
+    check(NeuralHelpers.getStack(player).orElse(null) === helmet, "Helmet is not used")
+    check(helmet.has(ModRegistry.DataComponents.COMPUTER.get()), "Helmet is not running")
+    level.server.playerList.remove(player)
+    succeed()
+  }
+
+  /** It only fits in the helmet slot without Trinkets, and only players can use it. */
+  @GameTest
+  fun whoCanWearIt(helper: GameTestHelper) = with(helper) {
+    val player = makeMockServerPlayerInLevel()
+    val zombie = spawnWithNoFreeWill(EntityTypes.ZOMBIE, BlockPos(4, 1, 4))
+    val stack = ItemStack(ModItems.NEURAL_INTERFACE)
+    checkEquals(!hasTrinkets, player.isEquippableInSlot(stack, EquipmentSlot.HEAD), "Fits as a helmet")
+    checkEquals(!hasTrinkets, player.canEquipWithDispenser(stack), "Dispenser and player")
+    checkEquals(false, zombie.isEquippableInSlot(stack, EquipmentSlot.HEAD), "Zombie")
+    checkEquals(false, zombie.canEquipWithDispenser(stack), "Dispenser and zombie")
+
+    zombie.setItemSlot(EquipmentSlot.HEAD, stack)
+    zombie.aiStep()
+    check(!stack.has(ModRegistry.DataComponents.COMPUTER.get()), "It runs on a zombie")
+
+    // Shift-clicking it in the inventory puts it on
+    player.inventory.setItem(9, ItemStack(ModItems.NEURAL_INTERFACE))
+    player.inventoryMenu.clicked(9, 0, ContainerInput.QUICK_MOVE, player)
+    check(NeuralHelpers.getStack(player).isPresent, "Shift-clicking did not put it on")
+    check(player.inventory.getItem(9).isEmpty, "Neural interface was duplicated")
+    level.server.playerList.remove(player)
+    succeed()
+  }
+
+  /** Mobs and armour stands can hold on to a neural interface, but it does nothing. */
+  @GameTest
+  fun onlyRunsOnPlayers(helper: GameTestHelper) = with(helper) {
+    for (type in listOf(EntityTypes.ZOMBIE, EntityTypes.PIGLIN, EntityTypes.ARMOR_STAND, EntityTypes.HORSE)) {
+      val entity = spawn(type, BlockPos(4, 1, 4)) as LivingEntity
+      val stack = ItemStack(ModItems.NEURAL_INTERFACE)
+      entity.setItemSlot(EquipmentSlot.HEAD, stack)
+      entity.aiStep()
+      check(entity.getItemBySlot(EquipmentSlot.HEAD) === stack, "$type lost it")
+      check(NeuralHelpers.getStack(entity).isEmpty, "$type is wearing it")
+      check(!stack.has(ModRegistry.DataComponents.COMPUTER.get()), "It runs on $type")
+      entity.discard()
+    }
+    succeed()
+  }
+
+  /** A worn neural interface is still there after leaving and joining the game. */
+  @GameTest
+  fun savedWithPlayer(helper: GameTestHelper) = with(helper) {
+    fun transfer(from: ServerPlayer, to: ServerPlayer) = ProblemReporter.ScopedCollector(Plethora.log).use { problems ->
+      val output = TagValueOutput.createWithContext(problems, level.registryAccess())
+      from.saveWithoutId(output)
+      to.load(TagValueInput.create(problems, level.registryAccess(), output.buildResult().also { it.remove("UUID") }))
+    }
+    fun newInterface() = ItemStack(ModItems.NEURAL_INTERFACE).also {
+      NeuralInterfaceInventory(it, level.registryAccess()).setItem(5, ItemStack(ModItems.SCANNER_MODULE))
+    }
+
+    for (asHelmet in listOf(false, true)) {
+      val player = makeMockServerPlayerInLevel()
+      val other = makeMockServerPlayerInLevel()
+      val stack = newInterface()
+      if (asHelmet) player.setItemSlot(EquipmentSlot.HEAD, stack) else putOn(player, stack)
+      transfer(player, other)
+      val loaded = NeuralHelpers.getStack(other).orElse(ItemStack.EMPTY)
+      check(ItemStack.matches(stack, loaded), "Got $loaded, as helmet: $asHelmet")
+      level.server.playerList.remove(player)
+      level.server.playerList.remove(other)
+    }
+    succeed()
+  }
+
+  /** A player who wore one as a trinket can still join if Trinkets was removed. The item is lost, but nothing else is. */
+  @GameTest
+  fun trinketsRemoved(helper: GameTestHelper) = with(helper) {
+    if (hasTrinkets) return succeed()
+    val player = makeMockServerPlayerInLevel()
+    val nbt = TagParser.parseCompoundFully(
+      """{trinkets: {__version: 1, "head/face": {Items: [{Slot: 0b, id: "plethora:neural_interface", count: 1}]}},
+        Inventory: [{Slot: 3b, id: "minecraft:diamond", count: 2}]}"""
+    )
+    ProblemReporter.ScopedCollector(Plethora.log).use { problems ->
+      player.load(TagValueInput.create(problems, level.registryAccess(), nbt))
+    }
+    player.aiStep()
+    check(NeuralHelpers.getStack(player).isEmpty, "Neural interface is worn")
+    checkEquals(2, player.inventory.countItem(Items.DIAMOND), "Diamonds")
+    level.server.playerList.remove(player)
+    succeed()
+  }
+
+  /** Right-clicking swaps it with a helmet. With Trinkets you can wear both. */
+  @GameTest
+  fun equipWithHelmet(helper: GameTestHelper) = with(helper) {
+    val player = makeMockServerPlayerInLevel()
+    val stack = ItemStack(ModItems.NEURAL_INTERFACE)
+    player.setItemSlot(EquipmentSlot.HEAD, ItemStack(Items.IRON_HELMET))
+    player.setItemInHand(InteractionHand.MAIN_HAND, stack)
+    player.gameMode.useItem(player, level, stack, InteractionHand.MAIN_HAND)
+    check(NeuralHelpers.getStack(player).isPresent, "Neural interface is not worn")
+    checkEquals(hasTrinkets, player.getItemBySlot(EquipmentSlot.HEAD).`is`(Items.IRON_HELMET), "Still wears the helmet")
+    checkEquals(!hasTrinkets, player.mainHandItem.`is`(Items.IRON_HELMET), "Holds the helmet")
+    level.server.playerList.remove(player)
+    succeed()
+  }
+
+  /** Dispensers put it on a player if it is a helmet, and otherwise drop it. */
+  @GameTest(maxTicks = 40)
+  fun dispenser(helper: GameTestHelper) = with(helper) {
+    val player = makeMockServerPlayerInLevel()
+    player.snapTo(absoluteVec(Vec3(2.5, 1.0, 3.5)), 0f, 0f)
+    val pos = BlockPos(2, 1, 2)
+    setBlock(pos, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.SOUTH))
+    getBlockEntity(pos, DispenserBlockEntity::class.java).setItem(0, ItemStack(ModItems.NEURAL_INTERFACE))
+    setBlock(pos.above(), Blocks.REDSTONE_BLOCK)
+    runAtTickTime(20) {
+      check(getBlockEntity(pos, DispenserBlockEntity::class.java).isEmpty, "Nothing was dispensed")
+      checkEquals(!hasTrinkets, NeuralHelpers.getStack(player).isPresent, "Worn")
+      assertItemEntityCountIs(ModItems.NEURAL_INTERFACE, BlockPos(2, 1, 4), 5.0, if (hasTrinkets) 1 else 0)
+      level.server.playerList.remove(player)
+      succeed()
+    }
+  }
+
+  /** Copying the item in creative mode gives two of the same computer. These have to share it. */
+  @GameTest(maxTicks = 200)
+  fun copiedItem(helper: GameTestHelper) = with(helper) {
+    val run = wear(
+      """
+      local p = peripheral.wrap("back")
+      test.put("ready", true)
+      for i = 1, 20 do pcall(p.scan) sleep(0) end
+      """,
+      5 to ItemStack(ModItems.SCANNER_MODULE)
+    )
+    val other = makeMockServerPlayerInLevel()
+    onSignal(run.second, "ready") { putOn(other, run.first.stack.copy()) }
+    onEachTick(other::aiStep)
+    succeedAfter(run) {
+      val computer = NeuralComputerHandler.tryGetServer(run.first.stack, run.first.player)
+      check(computer != null, "Computer is not running")
+      check(NeuralComputerHandler.tryGetServer(NeuralHelpers.getStack(other).get(), other) === computer, "There are two computers")
+      level.server.playerList.remove(other)
+    }
+  }
+
+  /** A program can replace the helmet, which is the neural interface it runs on. Nothing should get lost. */
+  @GameTest(maxTicks = 200)
+  fun replacesItself(helper: GameTestHelper) = with(helper) {
+    if (hasTrinkets) return succeed()
+    val run = wear(
+      """
+      local p = peripheral.wrap("back")
+      p.canvas().addText({ 1, 1 }, "Hello")
+      p.use(0)
+      """,
+      0 to ItemStack(ModRegistry.Items.SPEAKER.get()),
+      5 to ItemStack(ModItems.KINETIC_MODULE), 6 to ItemStack(ModItems.GLASSES_MODULE)
+    )
+    val player = run.first.player
+    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Items.IRON_HELMET))
+    var ticks = 0
+    onEachTick {
+      if (NeuralHelpers.getStack(player).isPresent || ticks++ != 5) return@onEachTick
+      check(player.getItemBySlot(EquipmentSlot.HEAD).`is`(Items.IRON_HELMET), "Helmet was not put on")
+      checkEquals(1, player.inventory.countItem(ModItems.NEURAL_INTERFACE), "Neural interfaces")
+      val stack = player.inventory.first { it.`is`(ModItems.NEURAL_INTERFACE) }
+      val inventory = NeuralInterfaceInventory(stack, level.registryAccess())
+      checkEquals(3, (0 until inventory.containerSize).count { !inventory.getItem(it).isEmpty }, "Items inside")
+      run.first.remove()
+      succeed()
+    }
   }
 
   @GameTest(maxTicks = 300)
@@ -66,7 +284,9 @@ class NeuralInterfaceTests {
       local owner = p.getMetaOwner()
       expect(owner.food.hunger, 20, "hunger")
       expect(owner.isAlive, true, "isAlive")
-      expect(owner.trinkets.head.face[1].getMetadata().name, "plethora:neural_interface", "trinkets")
+      local worn = $hasTrinkets and owner.trinkets.head.face[1] or owner.armor.helmet
+      expect(worn.getMetadata().name, "plethora:neural_interface", "worn")
+      expect(next(owner.trinkets) ~= nil, $hasTrinkets, "trinkets")
       expect(owner.potionEffects[1], "Speed", "potionEffects")
 
       local inv = p.getInventory()
@@ -88,7 +308,7 @@ class NeuralInterfaceTests {
 
       expect(p.getEquipment().size(), 6, "equipment")
       expect(p.getEquipment().list()[1].name, "minecraft:diamond_sword", "held item")
-      expect(p.getEquipment().getItemDetail(6).material, "iron", "helmet")
+      expect(p.getEquipment().getItemDetail(6).material, ${if (hasTrinkets) "\"iron\"" else "nil"}, "helmet")
       expect(p.getEnder().size(), 27, "ender")
 
       local ores, orePos = 0
@@ -158,7 +378,7 @@ class NeuralInterfaceTests {
       })
       setItem(3, ItemStack(Items.BREAD, 5))
     }
-    run.first.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack(Items.IRON_HELMET))
+    if (hasTrinkets) run.first.player.setItemSlot(EquipmentSlot.HEAD, ItemStack(Items.IRON_HELMET))
     run.first.player.addEffect(net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 1000))
 
     succeedAfter(run)
@@ -379,7 +599,7 @@ class NeuralInterfaceTests {
       val ops = RegistryOps.create(NbtOps.INSTANCE, level.registryAccess())
       val loaded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, wearer.stack).getOrThrow()).getOrThrow()
       loaded.remove(ModRegistry.DataComponents.COMPUTER.get())
-      wearer.slot.inventory().setItem(0, loaded)
+      putOn(wearer.player, loaded)
     }
     var book = ItemStack.EMPTY
     onSignal(script, "restarted", 5) { book = wearer.inventory.removeItem(0, 1) }

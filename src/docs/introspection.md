@@ -60,7 +60,7 @@ Returns an [inventory](#inventory) with these slots:
 | 3 | Boots |
 | 4 | Leggings |
 | 5 | Chestplate |
-| 6 | Helmet |
+| 6 | Helmet, or a neural interface in the helmet slot |
 
 ## getEnder
 Returns an [inventory](#inventory) with 27 slots.

@@ -8,7 +8,6 @@ import dan200.computercraft.shared.computer.items.ServerComputerReference;
 import dan200.computercraft.shared.util.DataComponentUtil;
 import dan200.computercraft.shared.util.IDAssigner;
 import dan200.computercraft.shared.util.NonNegativeId;
-import eu.pb4.trinkets.api.TrinketSlotAccess;
 import wendelstein7.plethora.gameplay.registry.ModDataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +31,7 @@ public class NeuralComputerHandler {
 
     /** Get the computer for a worn neural interface, creating it if it does not exist. */
     @Nonnull
-    public static NeuralComputer getServer(@Nonnull ItemStack stack, LivingEntity owner, @Nonnull TrinketSlotAccess slot) {
+    public static NeuralComputer getServer(@Nonnull ItemStack stack, LivingEntity owner, @Nonnull WornSlot slot) {
         ServerLevel level = (ServerLevel) owner.level();
 
         NeuralComputer existing = tryGetServer(stack, owner);
@@ -51,7 +50,7 @@ public class NeuralComputerHandler {
         stack.set(ModRegistry.DataComponents.COMPUTER.get(), new ServerComputerReference(registry.getSessionID(), neural.register()));
 
         neural.turnOn();
-        slot.inventory().setChanged();
+        slot.setChanged();
 
         return neural;
     }

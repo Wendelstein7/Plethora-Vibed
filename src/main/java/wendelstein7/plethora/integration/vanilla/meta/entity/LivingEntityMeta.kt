@@ -1,9 +1,9 @@
 package wendelstein7.plethora.integration.vanilla.meta.entity
 
-import eu.pb4.trinkets.api.TrinketsApi
 import wendelstein7.plethora.api.meta.BaseMetaProvider
 import wendelstein7.plethora.api.method.ContextHelpers
 import wendelstein7.plethora.api.method.IPartialContext
+import wendelstein7.plethora.integration.trinkets.TrinketsIntegration
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 
@@ -22,7 +22,7 @@ object LivingEntityMeta : BaseMetaProvider<LivingEntity>(
           "chestplate" to context.wrappedStack(EquipmentSlot.CHEST),
           "helmet"     to context.wrappedStack(EquipmentSlot.HEAD),
         ),
-        "trinkets" to TrinketsApi.getAttachment(this).inventory.mapValues { (_, group) ->
+        "trinkets" to TrinketsIntegration.getInventories(this).mapValues { (_, group) ->
           group.mapValues { (_, items) -> ContextHelpers.getInventoryItems(context, items) }
         },
         "heldItem"     to context.wrappedStack(EquipmentSlot.MAINHAND),

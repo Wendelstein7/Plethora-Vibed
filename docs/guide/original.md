@@ -23,7 +23,8 @@ There are also other versions, see [all versions compared](#all-versions-compare
 - Upgrading a scanner or sensor also needs a netherite ingot.
 - `playSound` of a [note block](../items/note-block.md) uses the normal pitch by default, instead of a very low one.
 - A keyboard is no longer bound to a computer. Right-click any computer up to 32 blocks away instead.
-- The neural interface goes in the face slot of Trinkets Updated, instead of your helmet slot.
+- The neural interface goes in your helmet slot, as in the original. If you have Trinkets Updated, it goes in the face slot.
+  [Read more](neural-interface.md#putting-it-on)
 
 ## Not available
 
@@ -38,7 +39,7 @@ There are also other versions, see [all versions compared](#all-versions-compare
 
 - The metadata of entities has [`deltaPosX`, `deltaPosY` and `deltaPosZ`](../reference/metadata-entities.md), which also work
   for players who walk.
-- `trinkets` in the metadata of players
+- `trinkets` in the metadata of players. It is empty if you do not have Trinkets Updated.
 - `getItemLimit` for inventories
 - More information about beehives, and both sides of signs
 
@@ -59,7 +60,7 @@ There are also other versions, see [all versions compared](#all-versions-compare
 | **Items and blocks** | | | | |
 | Scanner, sensor, introspection, kinetic, laser, glasses and keyboard | ✅ | ✅ | ✅ | ✅ |
 | Manipulators and neural interface | ✅ | ✅ | ✅ | ✅ |
-| Neural interface is worn | In the face slot of Trinkets Updated | As a helmet | In the face slot of Trinkets | In the face slot of Trinkets |
+| Neural interface is worn | As a helmet, or in the face slot if you have Trinkets Updated | As a helmet | In the face slot of Trinkets | In the face slot of Trinkets |
 | [Redstone integrator](../items/redstone-integrator.md) | ✅ | ✅ | ✅ | ❌ |
 | [Clock](../items/clock.md), [daylight sensor](../items/daylight-detector.md) and [note block](../items/note-block.md) as modules | ✅ | ✅ | ❌ | ❌ |
 | Chat recorder | ❌ | ✅ | ❌ | ❌ |

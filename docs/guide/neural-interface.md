@@ -7,8 +7,15 @@ programs that show or do something all the time.
 
 ## Putting it on
 
-Right-click while holding the neural interface to put it on. It goes in the face slot of
-[Trinkets Updated](https://modrinth.com/mod/trinkets-updated), next to your helmet.
+Hold the neural interface and right-click to put it on. The slot depends on your mods:
+
+| Your mods | Slot | Can you also wear a helmet? |
+| --- | --- | --- |
+| Only Plethora | Helmet slot | No |
+| With [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | Face slot, next to the helmet slot | Yes |
+
+The neural interface works the same in both slots. If you already wear a helmet and have no face slot, the two items change
+places.
 
 To open its screen, right-click with a **neural connector**.
 
@@ -87,6 +94,35 @@ while true do
   sleep(1)
 end
 ```
+
+## Adding or removing Trinkets Updated
+
+Trinkets Updated is optional. You can add it to a world at any time, or remove it.
+
+### To add it
+
+1. Install Trinkets Updated on the server and for all players. A player without it cannot join the server.
+2. Start the game. A neural interface in your helmet slot continues to work.
+3. To move it to the face slot, take it off. Then hold it and right-click.
+
+### To remove it
+
+> [!WARNING]
+> Do steps 1 and 2 first. If you do not, the game deletes your neural interface and its modules. You cannot get them back.
+
+1. Take off your neural interface.
+2. Put it in your inventory or in a chest. On a server, **all** players must do this.
+3. Stop the game or the server. Make a backup of the world.
+4. Remove Trinkets Updated.
+5. Start the game. Hold the neural interface and right-click to put it in your helmet slot.
+
+In a singleplayer world, the game shows the message "Missing content detected!" at step 5:
+
+- If you did steps 1 and 2, select **I Know What I'm Doing!** to open the world.
+- If you did not, select **Cancel**. Your neural interface is still safe at that moment. Install Trinkets Updated again, and
+  start at step 1.
+
+A server does **not** show this message.
 
 ---
 

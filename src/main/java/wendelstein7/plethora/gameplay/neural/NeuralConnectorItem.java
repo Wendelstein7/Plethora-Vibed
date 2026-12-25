@@ -1,7 +1,6 @@
 package wendelstein7.plethora.gameplay.neural;
 
 import dan200.computercraft.shared.computer.core.ServerComputer;
-import eu.pb4.trinkets.api.TrinketSlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
@@ -19,7 +18,7 @@ public class NeuralConnectorItem extends BaseItem {
     @Override
     @Nonnull
     public InteractionResult use(Level world, Player player, InteractionHand hand) {
-        TrinketSlotAccess slot = NeuralHelpers.getSlot(player).orElse(null);
+        WornSlot slot = NeuralHelpers.getSlot(player).orElse(null);
         if (slot == null) return InteractionResult.FAIL;
 
         if (!world.isClientSide()) {

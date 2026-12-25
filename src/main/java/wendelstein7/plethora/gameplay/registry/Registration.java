@@ -40,6 +40,7 @@ import wendelstein7.plethora.gameplay.redstone.RedstoneIntegratorBlockEntity;
 import wendelstein7.plethora.gameplay.redstone.RedstoneIntegratorTicker;
 import wendelstein7.plethora.integration.computercraft.registry.ComputerCraftMetaRegistration;
 import wendelstein7.plethora.integration.computercraft.registry.ComputerCraftMethodRegistration;
+import wendelstein7.plethora.integration.trinkets.TrinketsIntegration;
 import wendelstein7.plethora.integration.vanilla.VanillaModules;
 import wendelstein7.plethora.integration.vanilla.registry.VanillaConverterRegistration;
 import wendelstein7.plethora.integration.vanilla.registry.VanillaMetaRegistration;
@@ -59,12 +60,16 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Registry;
@@ -168,6 +173,7 @@ public final class Registration {
     LaserEntity.initLaserTracker();
 
     ModRecipeSerializers.init();
+    TrinketsIntegration.register(ModItems.NEURAL_INTERFACE);
   }
 
   public static void bootstrapDamageTypes(BootstrapContext<DamageType> damageTypeRegisterable) {
@@ -178,7 +184,7 @@ public final class Registration {
     public static final NeuralConnectorItem NEURAL_CONNECTOR =
       register("neural_connector", "neuralConnector", NeuralConnectorItem::new, properties().stacksTo(1));
     public static final NeuralInterfaceItem NEURAL_INTERFACE =
-      register("neural_interface", "neuralInterface", NeuralInterfaceItem::new, properties().stacksTo(1));
+      register("neural_interface", "neuralInterface", NeuralInterfaceItem::new, neuralInterfaceProperties());
 
     public static final GlassesModuleItem GLASSES_MODULE = registerModule("glasses", GlassesModuleItem::new);
     public static final IntrospectionModuleItem INTROSPECTION_MODULE = registerModule("introspection", IntrospectionModuleItem::new);
@@ -194,6 +200,16 @@ public final class Registration {
 
     public static final ResourceKey<CreativeModeTab> PLETHORA_ITEM_GROUP =
       ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(Plethora.modId, "main"));
+
+    /** A neural interface is worn as a trinket if possible, so it is only a helmet without that mod. */
+    private static Item.Properties neuralInterfaceProperties() {
+      Item.Properties properties = properties().stacksTo(1);
+      if (TrinketsIntegration.isLoaded) return properties;
+      return properties.component(
+        DataComponents.EQUIPPABLE,
+        Equippable.builder(EquipmentSlot.HEAD).setAllowedEntities(EntityTypes.PLAYER).build()
+      );
+    }
 
     private static Item.Properties properties() {
       return new Item.Properties();

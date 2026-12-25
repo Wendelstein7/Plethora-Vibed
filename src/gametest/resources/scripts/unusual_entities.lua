@@ -33,6 +33,6 @@ expect(p.getMetaByID(ids.ender_dragon).maxHealth, 200, "ender dragon")
 
 expect(p.getMetaByID(player).name, "test-mock-player", "player")
 expect(p.getMetaByID(player).heldItemSlot, 3, "heldItemSlot")
-expect(p.getMetaByID(player).trinkets.head ~= nil, true, "player's trinkets")
+expect(p.getMetaByID(player).trinkets.head ~= nil, hasTrinkets, "player's trinkets")
 expect(p.getMetaByID(spectator), nil, "spectator")
 expect(seen[spectator], nil, "spectator")

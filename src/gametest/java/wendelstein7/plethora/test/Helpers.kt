@@ -12,6 +12,7 @@ import wendelstein7.plethora.gameplay.neural.NeuralHelpers
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceInventory
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceItem
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
+import wendelstein7.plethora.integration.trinkets.TrinketsIntegration
 import java.nio.file.Files
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
@@ -24,6 +25,8 @@ import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.Container
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
@@ -152,6 +155,19 @@ fun GameTestHelper.command(command: String) {
   level.server.commands.dispatcher.execute(command, source)
 }
 
+/** Whether neural interfaces are worn as a trinket, instead of as a helmet. */
+val hasTrinkets get() = TrinketsIntegration.isLoaded
+
+/** Wear a neural interface, or take it off if [stack] is empty. */
+fun putOn(player: Player, stack: ItemStack) {
+  if (hasTrinkets) {
+    val face = TrinketsApi.getAttachment(player).inventory["head"]?.get("face") ?: throw AssertionError("Player has no face slot")
+    face.setItem(0, stack)
+  } else {
+    player.setItemSlot(EquipmentSlot.HEAD, stack)
+  }
+}
+
 class Wearer(val helper: GameTestHelper, val player: ServerPlayer) {
   val slot get() = NeuralHelpers.getSlot(player).orElseThrow { AssertionError("Neural interface is not worn") }
   val stack: ItemStack get() = slot.get()
@@ -159,7 +175,7 @@ class Wearer(val helper: GameTestHelper, val player: ServerPlayer) {
   var active = true
 
   fun tick() {
-    if (active) (ModItems.NEURAL_INTERFACE as NeuralInterfaceItem).tick(stack, slot, player)
+    if (active && NeuralHelpers.getSlot(player).isPresent) (ModItems.NEURAL_INTERFACE as NeuralInterfaceItem).tick(stack, slot, player)
   }
 
   fun remove() {
@@ -180,9 +196,7 @@ fun GameTestHelper.wear(script: String, vararg items: Pair<Int, ItemStack>): Pai
   val inventory = NeuralInterfaceInventory(stack, level.registryAccess())
   for ((slot, item) in items) inventory.setItem(slot, item)
 
-  val face = TrinketsApi.getAttachment(player).inventory["head"]?.get("face")
-    ?: throw assertionException(Component.literal("Player has no face slot"))
-  face.setItem(0, stack)
+  putOn(player, stack)
 
   val wearer = Wearer(this, player)
   onEachTick(wearer::tick)

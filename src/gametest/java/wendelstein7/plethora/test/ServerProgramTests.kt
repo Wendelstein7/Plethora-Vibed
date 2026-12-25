@@ -426,7 +426,7 @@ class ServerProgramTests {
     val table = ids.entries.joinToString { (name, id) -> "$name = '$id'" }
     val script = placeComputer(
       COMPUTER,
-      "local ids, player, spectator = { $table }, '${player.uuid}', '${spectator.uuid}'\n${script("unusual_entities")}"
+      "local ids, player, spectator, hasTrinkets = { $table }, '${player.uuid}', '${spectator.uuid}', $hasTrinkets\n${script("unusual_entities")}"
     )
     succeedAfter(script) {
       removePlayer(player)

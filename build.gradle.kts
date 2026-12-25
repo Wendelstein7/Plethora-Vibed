@@ -1,4 +1,6 @@
+import net.fabricmc.loom.task.prod.AbstractProductionRunTask
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
+import net.fabricmc.loom.task.prod.ServerProductionRunTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -136,6 +138,7 @@ dependencies {
   // Mods which are needed to run the final jar, see runProductionClientGameTest
   productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:$fabricVersion") { isTransitive = false }
   productionRuntimeMods(fabricApi.module("fabric-client-gametest-api-v1", fabricVersion))
+  productionRuntimeMods(fabricApi.module("fabric-gametest-api-v1", fabricVersion))
   productionRuntimeMods("net.fabricmc:fabric-language-kotlin:$fabricKotlinVersion") { isTransitive = false }
   productionRuntimeMods("cc.tweaked:cc-tweaked-$ccMcVersion-fabric:$ccVersion") { isTransitive = false }
   productionRuntimeMods("eu.pb4:trinkets:$trinketsVersion") { isTransitive = false }
@@ -208,6 +211,27 @@ tasks {
   val gametestJar by registering(Jar::class) {
     from(sourceSets["gametest"].output)
     archiveClassifier = "gametest"
+  }
+
+  // Trinkets is optional. Its classes are always there while developing, so only the final jar can be tested without it.
+  fun AbstractProductionRunTask.withoutTrinkets() {
+    group = "verification"
+    val otherMods = configurations.named("productionRuntimeMods").map { mods -> mods.filter { !it.name.startsWith("trinkets-") } }
+    mods.setFrom(jar, gametestJar, otherMods)
+  }
+
+  register<ServerProductionRunTask>("runGameTestWithoutTrinkets") {
+    description = "Runs the server tests using the final jar, without Trinkets."
+    withoutTrinkets()
+    jvmArgs.add("-Dfabric-api.gametest")
+    runDir = layout.buildDirectory.dir("run/gameTestWithoutTrinkets")
+  }
+
+  register<ClientProductionRunTask>("runClientGameTestWithoutTrinkets") {
+    description = "Runs the client tests using the final jar, without Trinkets."
+    withoutTrinkets()
+    jvmArgs.add("-Dfabric.client.gametest")
+    runDir = layout.buildDirectory.dir("run/clientGameTestWithoutTrinkets")
   }
 
   // Runs the client tests using the final jar, launching the game in the same way as a normal launcher.
