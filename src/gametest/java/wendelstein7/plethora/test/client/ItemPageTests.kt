@@ -10,6 +10,7 @@ import wendelstein7.plethora.gameplay.client.gui.ViewSwapButton
 import wendelstein7.plethora.gameplay.modules.laser.LaserEntity
 import wendelstein7.plethora.gameplay.neural.NeuralHelpers
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceInventory
+import wendelstein7.plethora.gameplay.registry.ModDataComponents
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
 import wendelstein7.plethora.test.TestApi
 import wendelstein7.plethora.test.docs.ItemPages
@@ -35,6 +36,8 @@ import net.minecraft.world.inventory.CraftingMenu
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.storage.LevelResource
 import java.nio.file.Files
@@ -42,6 +45,10 @@ import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteExisting
 import kotlin.io.path.writeText
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.sin
+import kotlin.random.Random
 
 /**
  * Goes through everything on the pages about our items: crafts each recipe in a crafting table, and runs the sample
@@ -59,8 +66,9 @@ class ItemPageTests : FabricClientGameTest {
       input.resizeWindow(1280, 960)
       scene("icons", block = ::icons)
       scene("recipes", block = ::recipes)
-      input.resizeWindow(854, 480)
-      context.waitTicks(5)
+      resize(WIDTH_PX, HEIGHT_PX)
+      command("gamerule show_advancement_messages false")
+      scenery()
 
       page("scanner", ::scanner)
       page("sensor", ::sensor)
@@ -76,17 +84,26 @@ class ItemPageTests : FabricClientGameTest {
       page("clock", ::clock)
       page("daylight sensor", ::daylightSensor)
       page("note block", ::noteBlock)
+      page("ore finder", ::oreFinder)
+      page("radar", ::radar)
+      page("dashboard", ::dashboard)
+      page("status display", ::statusDisplay)
+    }
+
+    private fun resize(width: Int, height: Int) {
+      input.resizeWindow(width, height)
+      context.waitTicks(5)
     }
 
     private fun page(name: String, block: () -> Unit) = scene("$name page") {
-      command("fill -12 -61 -12 12 -61 16 grass_block") // This may have changed in previous scenes
+      command("fill -12 -60 -12 12 -40 17 air", "fill -12 -61 -12 12 -61 17 grass_block") // These may have changed in previous scenes
       block()
     }
 
     // region Pictures
 
     /** Take a picture for the documentation. By default this is the whole screen. */
-    private fun picture(name: String, x: Int = 0, y: Int = 0, width: Int = 854, height: Int = 480, checks: ClientTests.Pixels.() -> Unit = {}) {
+    private fun picture(name: String, x: Int = 0, y: Int = 0, width: Int = WIDTH_PX, height: Int = HEIGHT_PX, checks: ClientTests.Pixels.() -> Unit = {}) {
       capture(name).use { image ->
         ClientTests.Pixels(name, image, failures).checks()
         NativeImage(width, height, false).use { result ->
@@ -227,7 +244,7 @@ class ItemPageTests : FabricClientGameTest {
         val scale = mc.window.guiScale
         listOf(LEFT.getInt(screen), TOP.getInt(screen), WIDTH.getInt(screen), HEIGHT.getInt(screen)).map { it * scale }
       }
-      picture(name, x.coerceAtLeast(0), y.coerceAtLeast(0), width.coerceAtMost(854 - x), height.coerceAtMost(480 - y))
+      picture(name, x.coerceAtLeast(0), y.coerceAtLeast(0), width.coerceAtMost(WIDTH_PX - x), height.coerceAtMost(HEIGHT_PX - y))
     }
 
     private fun closeScreen() {
@@ -267,7 +284,7 @@ class ItemPageTests : FabricClientGameTest {
     /** Take a picture of the world, without anything in front of it. A small [fov] zooms in. */
     private fun worldPicture(name: String, fov: Int = 45) = zoomed(fov) {
       command("kill @e[type=item]")
-      picture("pages/$name", 107, 60, 640, 360)
+      picture("pages/$name", 128, 72, 768, 432)
     }
 
     private fun zoomed(fov: Int, block: () -> Unit) {
@@ -281,7 +298,193 @@ class ItemPageTests : FabricClientGameTest {
 
     // endregion
 
+    // region Scenery
+
+    /** Make the world look nicer, by placing hills with trees and flowers around the area we use. */
+    private fun scenery() {
+      val random = Random(26)
+      val trees = mutableListOf<BlockPos>()
+      onPlayer { player ->
+        fun set(x: Int, y: Int, z: Int, block: Block) =
+          player.level().setBlock(BlockPos(x, y, z), block.defaultBlockState(), Block.UPDATE_CLIENTS)
+
+        for (x in -SCENERY..SCENERY) for (z in -SCENERY..SCENERY) {
+          if (x in -13..13 && z in -13..17) continue // Pages need this space
+          val distance = hypot(x.toDouble(), z - 2.0)
+          val hills = 2.5 * sin(x * 0.19 + 1) + 2 * sin(z * 0.23) + 1.5 * sin((x + z) * 0.11)
+          val height = ((distance - 19) * 0.28 + hills).toInt().coerceIn(0, 16)
+          for (y in 0 until height) set(x, -61 + y, z, if (y > height - 3) Blocks.DIRT else Blocks.STONE)
+          set(x, -61 + height, z, Blocks.GRASS_BLOCK)
+          val above = BlockPos(x, -60 + height, z)
+          when (random.nextInt(100)) {
+            in 0..17 -> set(x, above.y, z, Blocks.SHORT_GRASS)
+            18 -> set(x, above.y, z, FLOWERS[random.nextInt(FLOWERS.size)])
+            19 -> if (height > 0 && random.nextInt(2) == 0) trees += above
+          }
+        }
+      }
+      trees.forEach { command("place feature minecraft:${listOf("oak", "birch", "fancy_oak")[random.nextInt(3)]} ${it.x} ${it.y} ${it.z}", wait = 0) }
+      world.connection.waitForChunksRender()
+    }
+
+    // endregion
+
     // region Pages
+
+    /** A cliff in the south, which starts at [start]. */
+    private fun cliff(start: Int, random: Random = Random(3)) {
+      onPlayer { player ->
+        fun set(x: Int, y: Int, z: Int, vararg blocks: Block) =
+          player.level().setBlock(BlockPos(x, y, z), blocks[random.nextInt(blocks.size)].defaultBlockState(), Block.UPDATE_ALL)
+
+        for (x in -12..12) for (z in start..17) {
+          val height = (4.5 + 1.6 * sin(x * 0.55) + 1.2 * sin(x * 0.23 + z) + (z - start) * 0.55 + abs(x) * 0.12).toInt()
+          for (y in 0 until height) set(
+            x, -60 + y, z,
+            Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.STONE, Blocks.ANDESITE, Blocks.ANDESITE, Blocks.TUFF, Blocks.MOSSY_COBBLESTONE
+          )
+          set(x, -61 + height, z, Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.MOSS_BLOCK)
+          if (random.nextInt(5) == 0) set(x, -60 + height, z, Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.FERN, *FLOWERS)
+        }
+      }
+    }
+
+    private fun hold(item: String) {
+      command("item replace entity @a hotbar.0 with $item")
+      input.pressKey(InputConstants.KEY_1)
+      context.waitTicks(60) // The name of the item disappears
+    }
+
+    private fun oreFinder() {
+      cliff(4)
+      command(
+        "fill 1 -57 7 2 -57 7 diamond_ore", "setblock -1 -59 7 iron_ore", "setblock -2 -59 7 iron_ore", "fill -4 -57 7 -4 -56 7 gold_ore",
+        "fill 3 -59 7 4 -59 7 redstone_ore", "setblock -5 -58 6 emerald_ore", "fill 4 -57 6 5 -57 6 coal_ore",
+        "setblock 0 -59 7 lapis_ore", "fill -6 -60 6 -5 -60 6 copper_ore"
+      )
+      wearComputer(
+        "ore_xray", 5 to ModItems.GLASSES_MODULE, 6 to ModItems.SCANNER_MODULE, 7 to ModItems.SENSOR_MODULE, 8 to ModItems.INTROSPECTION_MODULE
+      )
+      runProgram("ore_xray")
+      closeScreen()
+      camera(0.2, -60.0, -0.6, -0.1, -57.6, 7.0)
+      hold("iron_pickaxe")
+      picture("ore_xray")
+    }
+
+    private fun radar() {
+      command(
+        "summon husk 2.5 -60 8.5 {NoAI:1b,Rotation:[160f,0f]}", "summon cow 5.5 -60 6.5 {NoAI:1b,Rotation:[120f,0f],CustomName:\"Bessie\"}",
+        "summon sheep -5.5 -60 10.5 {NoAI:1b,Rotation:[-160f,0f],Color:3b}", "summon creeper -2.5 -60 7.0 {NoAI:1b,Rotation:[-160f,0f]}",
+        "summon pig 6.5 -60 -5.5 {NoAI:1b}", "summon zombie -4.5 -60 -6.5 {NoAI:1b}"
+      )
+      wearComputer("radar", 5 to ModItems.GLASSES_MODULE, 6 to ModItems.SENSOR_MODULE, 7 to ModItems.INTROSPECTION_MODULE)
+      runProgram("radar")
+      closeScreen()
+      camera(0.5, -60.0, 0.5, 0.5, -58.9, 9.0)
+      hold("diamond_sword")
+      picture("radar")
+    }
+
+    private fun statusDisplay() {
+      wearComputer("status_hud", 5 to ModItems.GLASSES_MODULE, 6 to ModItems.SENSOR_MODULE, 7 to ModItems.INTROSPECTION_MODULE)
+      runProgram("status_hud")
+      closeScreen()
+      command(
+        "gamemode survival @a", "item replace entity @a armor.head with diamond_helmet",
+        "item replace entity @a armor.chest with elytra", "item replace entity @a armor.legs with iron_leggings",
+        "item replace entity @a armor.feet with golden_boots",
+        "summon sheep -3.5 -60 8.5 {NoAI:1b,Rotation:[-160f,0f]}", "summon cow 3.5 -60 10.5 {NoAI:1b,Rotation:[150f,0f]}"
+      )
+      hold("diamond_sword[damage=390]")
+      command("kill @e[type=item]", "damage @p 9")
+      context.waitTicks(15) // The screen shakes
+      picture("status_hud")
+      command("gamemode creative @a", "item replace entity @a armor.head with air", "item replace entity @a armor.chest with air",
+        "item replace entity @a armor.legs with air", "item replace entity @a armor.feet with air")
+    }
+
+    /** The picture on our front page: a small base in front of a cliff, with all kinds of things from Plethora. */
+    private fun dashboard() {
+      val random = Random(3)
+      cliff(8, random)
+      onPlayer { player ->
+        val floor = listOf(Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.POLISHED_ANDESITE, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS)
+        for (x in -6..6) for (z in 1..7) {
+          if (abs(x) + abs(z - 4) <= 8) player.level().setBlockAndUpdate(BlockPos(x, -61, z), floor.random(random).defaultBlockState())
+        }
+      }
+
+      command(
+        // Ores, which can't be seen from the outside
+        "fill -1 -56 10 0 -56 10 diamond_ore", "setblock 4 -57 10 emerald_ore", "fill 6 -58 10 7 -58 10 gold_ore",
+        "fill -4 -57 10 -4 -56 10 redstone_ore", "fill -7 -58 10 -6 -58 10 lapis_ore", "fill 3 -59 10 4 -59 10 iron_ore",
+        "fill -8 -56 11 -8 -55 11 copper_ore", "fill 8 -56 10 8 -55 10 coal_ore",
+        // Decoration
+        "fill 2 -60 7 2 -58 7 stripped_spruce_log", "fill -2 -60 7 -2 -58 7 stripped_spruce_log",
+        "fill -3 -57 6 3 -57 7 spruce_slab", "setblock 2 -58 6 lantern[hanging=true]", "setblock -2 -58 6 lantern[hanging=true]",
+        "setblock 5 -60 7 spruce_fence", "setblock 5 -59 7 lantern", "setblock 3 -60 7 bookshelf",
+        "setblock 3 -59 7 potted_blue_orchid",
+        // Our own blocks
+        "setblock 1 -60 6 plethora:manipulator_mark_2[facing=down]{type:1,Items:[" +
+          listOf("plethora:module_scanner", "plethora:module_sensor", "minecraft:daylight_detector", "minecraft:clock", "plethora:module_laser")
+            .withIndex().joinToString(",") { (i, item) -> "{Slot:${i}b,id:\"$item\",count:1}" } + "]}",
+        "setblock -1 -60 6 barrel[facing=up]", "setblock 5 -60 3 note_block",
+        "setblock 3 -60 3 plethora:manipulator_mark_1[facing=down]{type:0,${items("introspection")}}",
+        "setblock -2 -60 4 plethora:redstone_integrator", "setblock -2 -60 3 redstone_lamp", "setblock -2 -60 5 redstone_lamp",
+        "summon sheep 6.7 -60 4.7 {NoAI:1b,Rotation:[150f,0f]}", "summon cow 7.6 -60 6.6 {NoAI:1b,Rotation:[110f,0f]}",
+        *listOf(-3.6 to 6.0, -2.7 to 7.5).map { (x, z) ->
+          "summon zombie $x -60 $z {NoAI:1b,Silent:1b,Rotation:[-60f,0f],Health:1000f,attributes:[{id:\"max_health\",base:1000}]," +
+            "equipment:{head:{id:\"iron_helmet\"}}}"
+        }.toTypedArray()
+      )
+      placeMonitors((-1..1).flatMap { x -> listOf(BlockPos(x, -59, 6), BlockPos(x, -58, 6)) })
+      placeComputer("computercraft:computer_advanced[facing=north]", BlockPos(0, -60, 6), newComputer(startup = script("base_status")))
+      placeComputer(
+        "computercraft:computer_advanced[facing=north]", BlockPos(-3, -60, 4),
+        newComputer(startup = "for _, side in ipairs { 'north', 'south' } do peripheral.find('redstone_integrator').setOutput(side, true) end")
+      )
+      placeComputer("computercraft:computer_advanced[facing=north]", BlockPos(4, -60, 3), newComputer())
+      // A turtle in the air, which shoots at one of the zombies
+      placeComputer(
+        "computercraft:turtle_advanced[facing=west]{LeftUpgrade:{id:\"plethora:laser\"},RightUpgrade:{id:\"plethora:sensor\"}}",
+        BlockPos(3, -55, 4), newComputer(startup = """
+          local x, y, z = -3.6 - 3.5, -59 - -54.5, 6 - 4.5
+          while true do
+            peripheral.find("plethora:laser").fire(math.deg(math.atan2(-x, z)), math.deg(-math.atan2(y, math.sqrt(x * x + z * z))), 1)
+            sleep(0.25)
+          end
+        """.trimIndent())
+      )
+
+      wearComputer(
+        "dashboard", 5 to ModItems.GLASSES_MODULE, 6 to ModItems.SCANNER_MODULE, 7 to ModItems.SENSOR_MODULE,
+        8 to ModItems.INTROSPECTION_MODULE, 9 to Items.CLOCK
+      )
+      neuralInventory { it.setItem(6, ItemStack(ModItems.SCANNER_MODULE).apply { set(ModDataComponents.MODULE_LEVEL, 2) }) }
+      runProgram("dashboard")
+      closeScreen()
+
+      val hotbar = listOf(
+        ModItems.LASER_MODULE, ModItems.SCANNER_MODULE, ModItems.SENSOR_MODULE, ModItems.INTROSPECTION_MODULE, ModItems.KINETIC_MODULE,
+        ModItems.GLASSES_MODULE, ModItems.KEYBOARD_MODULE, ModItems.NEURAL_CONNECTOR, ModItems.MANIPULATOR_MARK_2
+      )
+      hotbar.forEachIndexed { i, item -> command("item replace entity @a hotbar.$i with ${BuiltInRegistries.ITEM.getKey(item)}") }
+      input.pressKey(InputConstants.KEY_1)
+      resize(1536, 864)
+      command("time set 3000")
+      camera(0.5, -59.2, -1.5, 0.5, -57.0, 6.0)
+      context.waitTicks(60) // The name of the item disappears
+      waitFor("Lamp") { it.level().getBlockState(BlockPos(-2, -60, 3)).getValue(BlockStateProperties.LIT) }
+      // While a laser is on its way, and the modules on our manipulators face us
+      context.waitFor({ mc ->
+        mc.level!!.gameTime % 180 in 60..120 && mc.level!!.entitiesForRendering().any { it is LaserEntity && it.x in -1.0..3.0 }
+      }, 600)
+      picture("dashboard", width = 1536, height = 864) {
+        canvas(470, 42, 0xFFFFFF, "middle of the radar")
+      }
+      resize(WIDTH_PX, HEIGHT_PX)
+    }
 
     private fun scanner() {
       command(
@@ -290,7 +493,7 @@ class ItemPageTests : FabricClientGameTest {
         "setblock -1 -60 6 lapis_ore", "item replace entity @a weapon.mainhand with plethora:module_scanner"
       )
       context.waitTicks(25)
-      picture("pages/scanner", 0, 0, 854, 432) // Without the hotbar
+      picture("pages/scanner", 0, 0, WIDTH_PX, HEIGHT_PX - 48) // Without the hotbar
     }
 
     private fun sensor() {
@@ -300,7 +503,7 @@ class ItemPageTests : FabricClientGameTest {
         "item replace entity @a weapon.mainhand with plethora:module_sensor"
       )
       context.waitTicks(25)
-      picture("pages/sensor", 0, 0, 854, 432)
+      picture("pages/sensor", 0, 0, WIDTH_PX, HEIGHT_PX - 48)
     }
 
     private fun glasses() {
@@ -309,7 +512,7 @@ class ItemPageTests : FabricClientGameTest {
       closeScreen()
       command("time set 6000") // It is 12:00
       context.waitTicks(15)
-      picture("pages/glasses", 187, 0, 480, 120) {
+      picture("pages/glasses", 256, 0, 512, 128) {
         canvas(233, 8, 0x101010, "background", tolerance = 60)
         canvas(232, 22, 0xFFC020, "part of the day which is left")
         canvas(280, 22, 0x404040, "part of the day which is over")
@@ -378,21 +581,22 @@ class ItemPageTests : FabricClientGameTest {
       )
       waitFor("Shearing") { player -> player.level().getEntitiesOfClass(Sheep::class.java, player.boundingBox.inflate(10.0)).any { it.isSheared } }
       context.waitTicks(10)
-      camera(1.6, -59.0, 0.9, 1.0, -59.4, 4.5)
+      camera(1.6, -60.0, 0.9, 1.0, -59.0, 4.5)
       worldPicture("kinetic")
+    }
+
+    /** Monitors only become a single screen when placed by a player. */
+    private fun placeMonitors(positions: Iterable<BlockPos>) = onPlayer { player ->
+      for (pos in positions) {
+        val state = ModRegistry.Blocks.MONITOR_ADVANCED.get().defaultBlockState()
+        player.level().setBlockAndUpdate(pos, state)
+        state.block.setPlacedBy(player.level(), pos, state, player, ItemStack(ModRegistry.Items.MONITOR_ADVANCED.get()))
+      }
     }
 
     /** Place a computer at (0, -60, 4) which shows a program on a monitor above it. */
     private fun monitorComputer(program: String) {
-      onPlayer { player ->
-        // Monitors only become a single screen when placed by a player
-        for (x in listOf(-1, 0, 1)) {
-          val pos = BlockPos(x, -59, 4)
-          val state = ModRegistry.Blocks.MONITOR_ADVANCED.get().defaultBlockState()
-          player.level().setBlockAndUpdate(pos, state)
-          state.block.setPlacedBy(player.level(), pos, state, player, ItemStack(ModRegistry.Items.MONITOR_ADVANCED.get()))
-        }
-      }
+      placeMonitors((-1..1).map { BlockPos(it, -59, 4) })
       placeComputer(
         "computercraft:computer_advanced[facing=north]", BlockPos(0, -60, 4),
         newComputer(program, startup = "peripheral.find('monitor').setTextScale(1)\nshell.run('monitor', peripheral.getName(peripheral.find('monitor')), '$program')")
@@ -448,7 +652,7 @@ class ItemPageTests : FabricClientGameTest {
       try {
         command("setblock 1 -60 4 note_block")
         context.waitTicks(100) // Until the rain has stopped
-        camera(0.2, -58.9, 0.4, 0.9, -59.4, 4.5)
+        camera(0.2, -59.7, 0.4, 0.9, -59.0, 4.5)
         placeComputer(
           "computercraft:computer_advanced[facing=north]", BlockPos(0, -60, 4),
           newComputer("ode_to_joy", startup = "sleep(1) shell.run('ode_to_joy') test.put('done', true)")
@@ -456,7 +660,7 @@ class ItemPageTests : FabricClientGameTest {
         zoomed(45) {
           waitFor("First notes", 200) { heard.size >= 5 }
           context.waitTicks(2) // The notes above the block are only visible for a moment
-          picture("pages/note-block", 107, 60, 640, 360)
+          picture("pages/note-block", 128, 72, 768, 432)
         }
         waitFor("All notes", 400) { heard.size >= 30 }
         // E E F G G F E D, as pitches
@@ -483,7 +687,7 @@ class ItemPageTests : FabricClientGameTest {
           "${items("scanner", "sensor", "introspection", "laser", "scanner")}}"
       )
       context.waitTicks(20)
-      camera(1.4, -59.0, 1.3, 1.0, -59.5, 4.5)
+      camera(1.4, -59.6, 1.3, 1.0, -59.2, 4.5)
       worldPicture("manipulator-mark-2")
     }
 
@@ -502,7 +706,7 @@ class ItemPageTests : FabricClientGameTest {
       zoomed(60) {
         // Take the picture while a laser is on its way
         context.waitFor({ mc -> mc.level!!.entitiesForRendering().any { it is LaserEntity && it.tickCount >= 2 } }, 400)
-        picture("pages/laser", 107, 60, 640, 360)
+        picture("pages/laser", 128, 72, 768, 432)
       }
 
       waitFor("Shooting all ores", 400) { player -> ores.all { player.level().getBlockState(it).isAir } }
@@ -533,6 +737,14 @@ class ItemPageTests : FabricClientGameTest {
   companion object {
     /** The colour of a slot, as in all inventories. */
     private const val SLOT = 0xFF8B8B8B.toInt()
+
+    /** The size of the window for most pictures. The canvas is exactly half as large, so its text is sharp. */
+    private const val WIDTH_PX = 1024
+    private const val HEIGHT_PX = 576
+
+    /** How far our scenery goes. */
+    private const val SCENERY = 56
+    private val FLOWERS = arrayOf(Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET)
 
     private fun field(name: String) = AbstractContainerScreen::class.java.getDeclaredField(name).apply { isAccessible = true }
     private val LEFT = field("leftPos")

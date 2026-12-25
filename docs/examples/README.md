@@ -5,6 +5,17 @@
 These are complete programs, which are tested with every version of Plethora. Copy them to a computer to use them, or
 change them into something else.
 
+## Dashboard
+
+Shows your health and food, the time, a radar, nearby mobs and ores, and the names of Plethora's blocks.
+
+- **Needs:** a [neural interface](../items/neural-interface.md) with [overlay glasses](../items/glasses.md), a
+  [block scanner](../items/scanner.md), an [entity sensor](../items/sensor.md) and an
+  [introspection module](../items/introspection.md). Add a [clock](../items/clock.md) to see the time.
+- **Program:** [`dashboard.lua`](dashboard.lua)
+
+![An overlay with panels, a radar, and coloured boxes around ores](../images/dashboard.png)
+
 ## Ore finder
 
 Shows ores through walls, with a list of what is nearby.

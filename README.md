@@ -2,7 +2,9 @@
 
 Give your [CC: Tweaked](https://tweaked.cc) computers eyes, hands and lasers, on Minecraft 26.3 with Fabric.
 
-![Coloured boxes show where ores are inside a mountain](docs/images/ore_xray.png)
+![A small base with a lot of information on the screen: health, time, a radar, nearby mobs, and ores behind the rocks](docs/images/dashboard.png)
+
+*The panels, the radar and the coloured boxes are drawn by [one of our example programs](docs/examples/dashboard.lua), which you can use and change.*
 
 Plethora adds **modules** to Minecraft: items which let your programs scan the blocks around you, sense mobs, move items,
 fire lasers, fly, and draw on your screen or in the world. Put them in a manipulator, a turtle or a pocket computer. Or wear

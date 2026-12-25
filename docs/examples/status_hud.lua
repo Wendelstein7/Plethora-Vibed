@@ -4,12 +4,21 @@ local ni = peripheral.wrap("back")
 local canvas = ni.canvas()
 canvas.clear()
 local panel = canvas.addGroup({ 8, 100 })
-panel.addRectangle(-4, -4, 120, 62, 0x101010C0)
+panel.addRectangle(-5, -7, 124, 70, 0x08121ED0)
+panel.addRectangle(-5, -7, 124, 1, 0x35D6F0FF)
 
 local function bar(y, colour, item)
   panel.addItem({ 0, y - 3 }, item, 0.8)
-  panel.addRectangle(16, y, 80, 7, 0x404040FF)
-  return { bar = panel.addRectangle(16, y, 0, 7, colour), text = panel.addText({ 100, y }, "", 0xFFFFFFFF, 0.8) }
+  panel.addRectangle(16, y, 80, 7, 0xFFFFFF20)
+  local bar, shine = panel.addRectangle(16, y, 0, 7, colour), panel.addRectangle(16, y, 0, 2, 0xFFFFFF60)
+  for i = 1, 9 do panel.addRectangle(16 + i * 8, y, 1, 7, 0x08121EFF) end
+  local text = panel.addText({ 101, y }, "", 0xFFFFFFFF)
+  return function(value, max)
+    local length = 80 * math.min(value / max, 1)
+    bar.setSize(length, 7)
+    shine.setSize(length, 2)
+    text.setText(("%d"):format(math.ceil(value)))
+  end
 end
 local health, food = bar(0, 0xE02020FF, "minecraft:golden_apple"), bar(14, 0xC08030FF, "minecraft:cooked_beef")
 local held, icon = panel.addText({ 18, 30 }, "", 0xFFFFFFFF), nil
@@ -17,10 +26,8 @@ local slots = {}
 
 local function update()
   local owner = ni.getMetaOwner()
-  health.bar.setSize(80 * owner.health / owner.maxHealth, 7)
-  health.text.setText(("%d"):format(math.ceil(owner.health)))
-  food.bar.setSize(80 * owner.food.hunger / 20, 7)
-  food.text.setText(tostring(owner.food.hunger))
+  health(owner.health, owner.maxHealth)
+  food(owner.food.hunger, 20)
 
   local equipment = ni.getEquipment()
   local item = equipment.getItemDetail(1)

@@ -142,9 +142,9 @@ abstract class Scenes(protected val context: ClientGameTestContext) {
 
   // region Helpers
 
-  protected fun command(vararg commands: String) {
+  protected fun command(vararg commands: String, wait: Int = 3) {
     commands.forEach(server::runCommand)
-    context.waitTicks(3)
+    if (wait > 0) context.waitTicks(wait)
   }
 
   protected fun <T> onPlayer(block: (ServerPlayer) -> T): T =

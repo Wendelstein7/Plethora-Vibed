@@ -10,14 +10,23 @@ canvas3d.clear()
 local origin = canvas3d.create()
 
 local radar = canvas.addGroup({ 512 - RADIUS - 8, RADIUS + 8 })
-local circle = {}
-for i = 1, 32 do
-  local angle = i / 32 * 2 * math.pi
-  circle[i] = { math.cos(angle) * RADIUS, math.sin(angle) * RADIUS }
+local function circle(radius)
+  local points = {}
+  for i = 1, 32 do
+    local angle = i / 32 * 2 * math.pi
+    points[i] = { math.cos(angle) * radius, math.sin(angle) * radius }
+  end
+  return points
 end
-radar.addPolygon(table.unpack(circle)).setColour(0x003000C0)
-circle[33], circle[34] = 0x00FF00FF, 2
-radar.addLines(table.unpack(circle))
+radar.addPolygon(table.unpack(circle(RADIUS))).setColour(0x003000C0)
+radar.addTriangle({ 0, 0 }, { -18, -26 }, { 18, -26 }, 0x00FF0030) -- What you are looking at
+for i = 1, 3 do
+  local ring = circle(RADIUS * i / 3)
+  ring[33], ring[34] = i == 3 and 0x00FF00FF or 0x00FF0050, i == 3 and 2 or 0.7
+  radar.addLines(table.unpack(ring))
+end
+radar.addLine({ -RADIUS, 0 }, { RADIUS, 0 }, 0x00FF0050, 0.7)
+radar.addLine({ 0, -RADIUS }, { 0, RADIUS }, 0x00FF0050, 0.7)
 radar.addDot({ 0, 0 }, 0xFFFFFFFF, 3)
 
 local markers = {}
@@ -34,7 +43,8 @@ local function update()
       if not marker then
         marker = { dot = radar.addDot({ 0, 0 }, colour, 4), frame = origin.addFrame({ 0, 0, 0 }) }
         marker.frame.setDepthTested(false)
-        marker.text = marker.frame.addText({ 0, 0 }, "", colour, 2)
+        marker.back = marker.frame.addRectangle(-4, -4, 0, 24, 0x000000A0)
+        marker.text = marker.frame.addText({ 4, 2 }, "", colour, 2)
         markers[entity.id] = marker
       end
 
@@ -45,7 +55,9 @@ local function update()
       marker.dot.setPosition(right * scale, -forward * scale)
 
       local distance = math.sqrt(entity.x ^ 2 + entity.y ^ 2 + entity.z ^ 2)
-      marker.text.setText(("%s %.1fm"):format(entity.displayName, distance))
+      local text = ("%s %.1fm"):format(entity.displayName, distance)
+      marker.text.setText(text)
+      marker.back.setSize(#text * 12 + 10, 24)
       marker.frame.setPosition(entity.x, entity.y + 1, entity.z)
     end
   end

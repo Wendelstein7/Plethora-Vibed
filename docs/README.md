@@ -5,7 +5,9 @@
 Plethora is an addon for [CC: Tweaked](https://tweaked.cc). It gives your computers eyes, hands and lasers: scan the blocks
 around you, sense mobs, move items, fly, and draw on your screen or in the world.
 
-![Coloured boxes show where ores are inside a mountain](images/ore_xray.png)
+![A small base with a lot of information on the screen: health, time, a radar, nearby mobs, and ores behind the rocks](images/dashboard.png)
+
+The panels, the radar and the coloured boxes are drawn by one of our [example programs](examples/README.md#dashboard).
 
 New here? Begin with [Getting started](guide/getting-started.md).
 

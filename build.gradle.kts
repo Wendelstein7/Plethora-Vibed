@@ -181,6 +181,7 @@ tasks {
 
   // The pictures are made by one of the client tests, as this needs a screen.
   val updatePictures = "generateDocsPictures" in gradle.startParameter.taskNames
+  if (updatePictures) loom.runs.named("clientGameTest") { programArgs("--username", "Steve") } // Our name is visible in some
   named<JavaExec>("runClientGameTest") {
     if (updatePictures) systemProperty("plethora.docs.pictures", file("docs/images").path)
   }
