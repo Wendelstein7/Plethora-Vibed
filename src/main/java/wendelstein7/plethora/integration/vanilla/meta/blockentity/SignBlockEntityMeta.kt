@@ -13,8 +13,12 @@ object SignBlockEntityMeta : BasicMetaProvider<SignBlockEntity>(
     mapOf("lines" to target.lines)
 }
 
-val SignBlockEntity.lines: Map<Int, String>
-  get() = (1 .. 8).associateWith { getText(if (it <= 4) SignTextSlot.FRONT else SignTextSlot.BACK).getMessages(true)[(it - 1) % 4].string }
+/**
+ * The text as UTF-8, just like `setSignText` expects. CC: Tweaked would replace all characters which are not in Latin-1 if
+ * these were strings.
+ */
+val SignBlockEntity.lines: Map<Int, ByteArray>
+  get() = (1 .. 8).associateWith { getText(if (it <= 4) SignTextSlot.FRONT else SignTextSlot.BACK).getMessages(true)[(it - 1) % 4].string.toByteArray() }
 
 // Two different copies of messages here (non-filtered and filtered respectively)
 // TODO: This currently bypasses text filtering, though I am not aware of any JE servers using it at the moment

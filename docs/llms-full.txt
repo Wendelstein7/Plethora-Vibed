@@ -2227,6 +2227,7 @@ The frickin' laser beam fires lasers, which hurt entities and break blocks.
   on target. This needs no computer and no energy.
 - Blocks which are broken by a laser drop their items.
 - A laser lights TNT, and also nether portals if you hit the obsidian.
+- Lasers do not break blocks on land where another mod does not allow you to, such as a claim of someone else.
 - Blazes, magma cubes and zombified piglins like lasers: these heal them and make them stronger.
 
 ## Crafting
@@ -2625,6 +2626,7 @@ a distance.
 
 - **Right-click a computer** up to 32 blocks away to type on it. Press Escape to stop. If the computer is
   close, sneak while you right-click. Otherwise, you open its screen.
+  This does not work on land where another mod does not let you use computers.
 - **In a neural interface**, your programs get everything you type while no screen is open.
 
 ## Crafting
@@ -4885,7 +4887,8 @@ Get all lines of text: four on the front, and then four on the back.
 
 **Returns** `string[]`
 
-The list always has eight lines. Empty ones are an empty string.
+The list always has eight lines. Empty ones are an empty string. The text is UTF-8, so `é` is two characters in Lua. You
+can give it to `setSignText` without changes.
 
 ### Sign.setSignText
 
@@ -4898,6 +4901,8 @@ Set all lines of text: four on the front, and then four on the back.
 **Parameters**
 
 - `lines` (`string`, repeated): At most eight lines, of at most 384 characters each. Lines which are left out become empty.
+
+This has to be UTF-8.
 
 ```lua
 local sign = peripheral.find("minecraft:sign")

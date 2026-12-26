@@ -94,7 +94,8 @@ Get all lines of text: four on the front, and then four on the back.
 
 **Returns** `string[]`
 
-The list always has eight lines. Empty ones are an empty string.
+The list always has eight lines. Empty ones are an empty string. The text is UTF-8, so `é` is two characters in Lua. You
+can give it to `setSignText` without changes.
 
 ### Sign.setSignText
 
@@ -107,6 +108,8 @@ Set all lines of text: four on the front, and then four on the back.
 **Parameters**
 
 - `lines` (`string`, repeated): At most eight lines, of at most 384 characters each. Lines which are left out become empty.
+
+This has to be UTF-8.
 
 ```lua
 local sign = peripheral.find("minecraft:sign")

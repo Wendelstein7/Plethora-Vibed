@@ -8,6 +8,7 @@ The frickin' laser beam fires lasers, which hurt entities and break blocks.
   on target. This needs no computer and no energy.
 - Blocks which are broken by a laser drop their items.
 - A laser lights TNT, and also nether portals if you hit the obsidian.
+- Lasers do not break blocks on land where another mod does not allow you to, such as a claim of someone else.
 - Blazes, magma cubes and zombified piglins like lasers: these heal them and make them stronger.
 
 ![A manipulator fires a laser at an ore](../../docs/images/pages/laser.png)

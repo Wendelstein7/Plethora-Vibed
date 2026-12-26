@@ -17,6 +17,7 @@ a distance.
 
 - **Right-click a computer** up to 32 blocks away to type on it. Press Escape to stop. If the computer is
   close, sneak while you right-click. Otherwise, you open its screen.
+  This does not work on land where another mod does not let you use computers.
 - **In a neural interface**, your programs get everything you type while no screen is open.
 
 ![A stopwatch on the screen, which is controlled with the keyboard](../images/pages/keyboard.png)

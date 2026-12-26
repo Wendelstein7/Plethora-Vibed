@@ -3,6 +3,7 @@ package wendelstein7.plethora.test
 import dan200.computercraft.shared.ModRegistry
 import wendelstein7.plethora.gameplay.registry.Registration.ModBlocks
 import wendelstein7.plethora.gameplay.registry.Registration.ModItems
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents
 import net.fabricmc.fabric.api.gametest.v1.GameTest
 import net.minecraft.core.BlockPos
 import net.minecraft.core.component.DataComponents
@@ -128,6 +129,95 @@ class LaserTests {
     succeedAfter(fire(2.0)) {
       check(blaze.health > 5f, "Blaze is not healed")
       check(blaze.hasEffect(MobEffects.STRENGTH), "Blaze is not stronger")
+    }
+  }
+
+  /** Fire at a block while another mod protects [protected], and check that nothing happens to it. */
+  private fun GameTestHelper.respectsClaim(block: Block, protected: BlockPos = TARGET) {
+    val absolute = absolutePos(protected)
+    var asked = 0
+    var cancelled = 0
+    PlayerBlockBreakEvents.BEFORE.register { world, player, pos, _, _ ->
+      if (world !== level || pos != absolute) return@register true
+      checkEquals(OWNER.id, player.uuid, "Player who fired")
+      asked++
+      false
+    }
+    PlayerBlockBreakEvents.CANCELED.register { world, _, pos, _, _ -> if (world === level && pos == absolute) cancelled++ }
+
+    setBlock(TARGET, block)
+    val behind = TARGET.south()
+    setBlock(behind, Blocks.DIRT)
+    var burned = false
+    onEachTick { if (getBlockState(TARGET.north()).`is`(Blocks.FIRE)) burned = true }
+
+    placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_1, ModItems.LASER_MODULE)
+    succeedAfter(placeComputer(COMPUTER, "peripheral.find('manipulator').fire(0, 0, 5) os.sleep(1)")) {
+      checkEquals(1, asked, "Times asked")
+      checkEquals(1, cancelled, "Times cancelled")
+      assertBlockPresent(block, TARGET)
+      assertBlockPresent(Blocks.DIRT, behind)
+      check(!burned, "Laser made a fire")
+      assertItemEntityNotPresent(block.asItem(), TARGET, 4.0)
+      assertEntityNotPresent(EntityTypes.TNT)
+    }
+  }
+
+  @GameTest(maxTicks = 200)
+  fun claimedStone(helper: GameTestHelper) = helper.respectsClaim(Blocks.STONE)
+
+  /** This would drop itself before it is broken. */
+  @GameTest(maxTicks = 200)
+  fun claimedComputer(helper: GameTestHelper) = helper.respectsClaim(ModRegistry.Blocks.COMPUTER_NORMAL.get())
+
+  @GameTest(maxTicks = 200)
+  fun claimedTnt(helper: GameTestHelper) = helper.respectsClaim(Blocks.TNT)
+
+  @GameTest(maxTicks = 200)
+  fun claimedObsidian(helper: GameTestHelper) = helper.respectsClaim(Blocks.OBSIDIAN)
+
+  /** Only the place where the fire would be is protected. */
+  @GameTest(maxTicks = 200)
+  fun claimedFire(helper: GameTestHelper) = helper.respectsClaim(Blocks.OBSIDIAN, TARGET.north())
+
+  /** Mods which keep a log of all broken blocks should know about ours. */
+  @GameTest(maxTicks = 200)
+  fun reportsBrokenBlock(helper: GameTestHelper) = with(helper) {
+    val absolute = absolutePos(TARGET)
+    val broken = mutableListOf<Any>()
+    PlayerBlockBreakEvents.AFTER.register { world, player, pos, state, blockEntity ->
+      if (world === level && pos == absolute) broken.add(listOf(player.uuid, state.block, blockEntity is ShulkerBoxBlockEntity))
+    }
+    setBlock(TARGET, Blocks.SHULKER_BOX)
+    succeedAfter(fire()) {
+      assertBlockPresent(Blocks.AIR, TARGET)
+      checkEquals(listOf(listOf(OWNER.id, Blocks.SHULKER_BOX, true)), broken, "Broken blocks")
+    }
+  }
+
+  /** Lasers start on the line on which they fly, no matter the angle. */
+  @GameTest(maxTicks = 400)
+  fun startsInDirection(helper: GameTestHelper) = with(helper) {
+    val manipulator = BlockPos(3, 3, 4)
+    val backwards = BlockPos(3, 3, 1)
+    val diagonal = BlockPos(3, 5, 6)
+    val targets = listOf(backwards, manipulator.above(), manipulator.below(), diagonal)
+    val others = listOf(backwards.below(), backwards.above(), diagonal.below(), diagonal.above())
+    for (pos in targets + others) setBlock(pos, Blocks.STONE)
+
+    placeManipulator(manipulator, ModBlocks.MANIPULATOR_MARK_1, ModItems.LASER_MODULE)
+    // The potency is only enough for a single block
+    val script = placeComputer(manipulator.west(), """
+      local laser = peripheral.find("manipulator")
+      laser.fire(0, 180, 2)
+      laser.fire(0, -90, 2)
+      laser.fire(0, 90, 2)
+      laser.fire(0, -45, 2)
+    """)
+    succeedAfter(script) {
+      for (pos in targets) assertBlockPresent(Blocks.AIR, pos)
+      for (pos in others) assertBlockPresent(Blocks.STONE, pos)
+      assertBlockPresent(ModBlocks.MANIPULATOR_MARK_1, manipulator)
     }
   }
 

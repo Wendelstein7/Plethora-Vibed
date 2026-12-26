@@ -470,7 +470,7 @@ class ServerProgramTests {
     val setup: () -> Unit, val check: () -> Unit
   )
 
-  /** Fire shots at various targets, one after the other. The laser starts at 3.5, 2.5, 1.5 and is fired to the south. */
+  /** Fire shots at various targets, one after the other. The line of each laser goes through 3.5, 2.5, 1.5, to the south. */
   private fun GameTestHelper.shootingRange(vararg shots: Shot) {
     placeFloor()
     val manipulator = BlockPos(3, 2, 1)
@@ -603,7 +603,7 @@ class ServerProgramTests {
         checkDrops(Items.OAK_SLAB to 1)
       }),
       // Fences are 1.5 blocks high, and this hits the part which is above the block itself
-      Shot("fence", pitch = 34.1, potency = 2.0, setup = { setBlock(BlockPos(3, 0, 4), Blocks.OAK_FENCE) }, check = {
+      Shot("fence", pitch = 25.4, potency = 2.0, setup = { setBlock(BlockPos(3, 0, 4), Blocks.OAK_FENCE) }, check = {
         assertBlockPresent(Blocks.AIR, BlockPos(3, 0, 4))
         checkDrops(Items.OAK_FENCE to 1)
       }),

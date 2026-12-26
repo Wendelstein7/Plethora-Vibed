@@ -10,6 +10,7 @@ import wendelstein7.plethora.api.module.IModuleAccess
 import wendelstein7.plethora.gameplay.modules.ModuleItem
 import wendelstein7.plethora.gameplay.registry.PlethoraModules
 import wendelstein7.plethora.mixin.computercraft.AbstractComputerBlockEntityAccessor
+import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
@@ -37,6 +38,7 @@ class KeyboardModuleItem(settings: Properties) : ModuleItem("keyboard", settings
     val world = ctx.level as? ServerLevel ?: return CONSUME
     val player = ctx.player as? ServerPlayer ?: return CONSUME
 
+    // Fabric has already asked other mods if this is allowed
     return useOnComputer(world, player, ctx.clickedPos, ctx.hand)
   }
 
@@ -52,6 +54,13 @@ class KeyboardModuleItem(settings: Properties) : ModuleItem("keyboard", settings
 
     // Long-distance reach: ray-cast up to 32 blocks away
     val hit = player.pick(REACH_RANGE, 0.0f, false) as? BlockHitResult ?: return PASS
+
+    if (world.getBlockEntity(hit.blockPos) !is AbstractComputerBlockEntity) return PASS
+
+    // Allow other mods to prevent (or handle) this, such as those which protect claimed land. To Minecraft we are only
+    // using an item in the air, so they were not asked about this block yet.
+    val result = UseBlockCallback.EVENT.invoker().interact(player, world, hand, hit)
+    if (result != PASS) return result
 
     return useOnComputer(world, player, hit.blockPos, hand)
   }

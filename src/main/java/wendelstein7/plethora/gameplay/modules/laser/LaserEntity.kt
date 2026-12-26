@@ -13,6 +13,7 @@ import wendelstein7.plethora.util.PlayerHelpers
 import wendelstein7.plethora.util.WorldPosition
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Portal
 import net.minecraft.world.level.block.TntBlock
@@ -263,8 +264,8 @@ class LaserEntity : Entity, IPlayerOwnable {
           return
         }
 
-        // TODO: Post a block break event here
         if (block === Blocks.TNT) {
+          if (!askToBreak(world, position, player)) return
           potency -= hardness
 
           // Ignite TNT blocks
@@ -277,8 +278,10 @@ class LaserEntity : Entity, IPlayerOwnable {
           val offsetState = world.getBlockState(offset)
           if (!offsetState.isAir) return
 
-          // The obsidian block is checked above, but check the place we're putting the fire too
-          if (canBreakBlock(world, offset, false, player)) {
+          // The obsidian block is checked above, but check the place we're putting the fire too. Mods which protect
+          // blocks have to allow both.
+          if (canBreakBlock(world, offset, false, player)
+            && askToBreak(world, position, player) && askToBreak(world, offset, player)) {
             world.playSound(null, offset, FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f,
               rand.nextFloat() * 0.4f + 0.8f)
             world.setBlockAndUpdate(offset, Blocks.FIRE.defaultBlockState())
@@ -286,9 +289,11 @@ class LaserEntity : Entity, IPlayerOwnable {
         } else if (hardness > -1 && hardness <= potency) {
           potency -= hardness
 
-          // Mimic the behavior of ServerPlayerInteractionManager.tryBreakBlock.
-          // Permission check first: (isSpawnProtected, or ClaimKit)
-          if (canBreakBlock(world, position, false, player) && block !is GameMasterBlock) {
+          // Mimic the behavior of ServerPlayerInteractionManager.tryBreakBlock. Ask other mods before playerWillDestroy,
+          // as that may already drop items.
+          if (block !is GameMasterBlock) {
+            if (!askToBreak(world, position, player)) return
+
             // Get the block entity before breaking the block, as we need it in dropStacks before it's removed from the
             // world.
             val blockEntity = world.getBlockEntity(position)
@@ -300,6 +305,7 @@ class LaserEntity : Entity, IPlayerOwnable {
             val broken = tryBreakBlock(world, position, false, player)
             if (broken) {
               block.destroy(world, position, blockState)
+              PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, player, position, blockState, blockEntity)
 
               // ServerPlayerInteractionManager only calls dropStacks if the user is not in creative mode. This results
               // in interesting behavior, such as shulker boxes calling dropStacks in onBreak for creative mode, and in
@@ -395,6 +401,20 @@ class LaserEntity : Entity, IPlayerOwnable {
   private fun canBreakBlock(world: Level, pos: BlockPos, drop: Boolean, player: Player): Boolean {
     // Injection point for ClaimKit
     return world.mayInteract(player, pos)
+  }
+
+  /**
+   * Ask other mods whether a block may be broken, in the same way as for a normal player. This is how most mods protect
+   * claimed land. The laser stops if it is not allowed.
+   */
+  private fun askToBreak(world: Level, pos: BlockPos, player: Player): Boolean {
+    val state = world.getBlockState(pos)
+    val blockEntity = world.getBlockEntity(pos)
+    if (PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(world, player, pos, state, blockEntity)) return true
+
+    PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(world, player, pos, state, blockEntity)
+    potency = -1f
+    return false
   }
 
   private fun tryBreakBlock(world: Level, pos: BlockPos, drop: Boolean, player: Player): Boolean {

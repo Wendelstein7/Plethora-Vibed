@@ -55,22 +55,9 @@ object LaserMethods {
       laser.setShooter(entity, profile)
 
       if (ctx.hasContext(BlockEntity::class.java) || ctx.hasContext(ITurtleAccess::class.java)) {
-        val vOff = 0.3 // The laser is 0.25 high, so we add a little more.
-
-        // Offset positions to be around the edge of the manipulator. Avoids breaking the manipulator and the
-        // block below/above in most cases.
-        // Also offset to be just above/below the manipulator, depending on the pitch.
-
-        val offset = if (pitch < -60) {
-          Vec3(0.0, 0.5 + vOff, 0.0)
-        } else if (pitch > 60) {
-          Vec3(0.0, -0.5 - vOff, 0.0)
-        } else {
-          // The laser is 0.25 wide, the offset from the centre is 0.5.
-          val hOff = 0.9
-          val length = sqrt(motionX * motionX + motionZ * motionZ)
-          Vec3(motionX / length * hOff, 0.0, motionZ / length * hOff)
-        }
+        // Start just outside of the block, in the direction of the laser. Avoids breaking the manipulator itself. The
+        // furthest corner is 0.87 from the centre.
+        val offset = Vec3(motionX, motionY, motionZ).normalize().scale(0.9)
 
         laser.setPos(pos.add(offset))
       } else if (ctx.hasContext(Entity::class.java)) {

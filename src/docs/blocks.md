@@ -37,10 +37,12 @@ Brewing takes 400 ticks. Returns 0 if nothing is being brewed.
 All kinds of signs. Their type is `minecraft:sign`, or `minecraft:hanging_sign` for hanging signs.
 
 ## Sign.getSignText
-The list always has eight lines. Empty ones are an empty string.
+The list always has eight lines. Empty ones are an empty string. The text is UTF-8, so `é` is two characters in Lua. You
+can give it to `setSignText` without changes.
 
 ## Sign.setSignText
 - `lines`: At most eight lines, of at most 384 characters each. Lines which are left out become empty.
+  This has to be UTF-8.
 
 ```lua
 local sign = peripheral.find("minecraft:sign")

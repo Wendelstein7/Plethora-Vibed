@@ -193,6 +193,35 @@ class BlockTests {
     }
   }
 
+  /** The text of a sign can be written back without changing it, also if it has accents or colours. */
+  @GameTest(maxTicks = 200)
+  fun signText(helper: GameTestHelper) = with(helper) {
+    val sign = COMPUTER.above()
+    val lines = listOf("caf\u00e9", "\u00a7cred", "\u20ac 5", "\ud83d\udc22", "plain")
+    setBlock(sign, Blocks.OAK_SIGN)
+    placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_1, ModItems.SCANNER_MODULE)
+    val text = getBlockEntity(sign, SignBlockEntity::class.java)
+    fun line(i: Int) = text.getText(if (i < 4) SignTextSlot.FRONT else SignTextSlot.BACK).getMessages(false)[i % 4].string
+
+    val offset = sign.subtract(MANIPULATOR)
+    succeedAfter(placeComputer(COMPUTER, """
+      local sign, scanner = peripheral.wrap("top"), peripheral.find("manipulator")
+      sign.setSignText("caf\195\169", "\194\167cred", "\226\130\172 5", "\240\159\144\162", "plain")
+      local text = sign.getSignText()
+      expect(#text, 8, "lines")
+      expect(text[1], "caf\195\169", "line 1")
+      expect(text[5], "plain", "line 5")
+      expect(text[8], "", "line 8")
+      local meta = scanner.getBlockMeta(${offset.x}, ${offset.y}, ${offset.z}).lines
+      for i = 1, 8 do expect(meta[i], text[i], "metadata of line " .. i) end
+      sign.setSignText()
+      expect(sign.getSignText()[1], "", "empty line 1")
+      sign.setSignText(table.unpack(text))
+    """)) {
+      lines.forEachIndexed { i, expected -> checkEquals(expected, line(i), "Line ${i + 1}") }
+    }
+  }
+
   /** Items in a chest have Plethora's metadata, as well as CC's. */
   @GameTest(maxTicks = 200)
   fun itemDetails(helper: GameTestHelper) = with(helper) {
