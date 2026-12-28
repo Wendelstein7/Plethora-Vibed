@@ -60,6 +60,12 @@ class LaserEntity : Entity, IPlayerOwnable {
 
   private var shooterPos: WorldPosition? = null
 
+  /**
+   * Whether this was fired by a player who can't break blocks. A fake player takes their place once the laser is loaded
+   * again, such as after going through a portal, so we have to remember this.
+   */
+  private var shooterRestricted = false
+
   var potency = 0.0f
   var spawnTime = level().gameTime
 
@@ -96,6 +102,7 @@ class LaserEntity : Entity, IPlayerOwnable {
   fun setShooter(shooter: Entity?, profile: GameProfile?) {
     this.shooter = shooter
     shooterOwner = profile
+    shooterRestricted = shooter is ServerPlayer && shooter.gameMode.gameModeForPlayer.isBlockPlacingRestricted
   }
 
   override fun defineSynchedData(builder: SynchedEntityData.Builder) {}
@@ -134,6 +141,7 @@ class LaserEntity : Entity, IPlayerOwnable {
   override fun addAdditionalSaveData(output: ValueOutput) {
     PlayerHelpers.writeProfile(output, shooterOwner)
     output.storeNullable("shooterPos", WorldPosition.CODEC, shooterPos)
+    output.putBoolean("shooterRestricted", shooterRestricted)
     output.putFloat("potency", potency)
     output.putLong("spawn", spawnTime)
   }
@@ -144,6 +152,7 @@ class LaserEntity : Entity, IPlayerOwnable {
     shooterOwner = PlayerHelpers.readProfile(input)
     shooterPos = input.read("shooterPos", WorldPosition.CODEC).orElse(null)
 
+    shooterRestricted = input.getBooleanOr("shooterRestricted", false)
     potency = input.getFloatOr("potency", 0.0f)
     spawnTime = input.getLongOr("spawn", 0L)
   }
@@ -409,6 +418,7 @@ class LaserEntity : Entity, IPlayerOwnable {
     // Injection point for ClaimKit
     return world.mayInteract(player, pos)
       // Players in adventure mode can't get around that by using a laser
+      && !(player is PlethoraFakePlayer && shooterRestricted)
       && !(player is ServerPlayer && player.blockActionRestricted(world, pos, player.gameMode.gameModeForPlayer))
   }
 

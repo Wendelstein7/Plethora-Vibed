@@ -127,8 +127,10 @@ class PlethoraFakePlayer(
           }
 
           if (hardness >= 1) {
-            gameMode.destroyBlock(pos)
+            // Most mods only check this once the block would break
+            val broken = gameMode.destroyBlock(pos)
             setState(null, null)
+            if (!broken) return Tuple(false, "Cannot break protected block")
             break
           }
         }

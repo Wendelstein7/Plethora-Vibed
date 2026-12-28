@@ -18,6 +18,14 @@ import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.level.block.PitcherCropBlock
 import net.minecraft.world.level.GameType
+import net.minecraft.util.ProblemReporter
+import net.minecraft.world.level.storage.TagValueInput
+import net.minecraft.world.level.storage.TagValueOutput
+import net.minecraft.world.phys.Vec3
+import wendelstein7.plethora.Plethora
+import wendelstein7.plethora.gameplay.PlethoraFakePlayer
+import wendelstein7.plethora.gameplay.modules.laser.LaserEntity
+import wendelstein7.plethora.gameplay.registry.Registration
 
 class LaserTests {
   private fun GameTestHelper.fire(potency: Double = 5.0): ScriptState {
@@ -261,6 +269,50 @@ class LaserTests {
       os.sleep(1)
     """, 5 to ItemStack(ModItems.LASER_MODULE))
     succeedAfter(run) { assertBlockPresent(Blocks.AIR, target) }
+  }
+
+  /** Lasers are saved and loaded when they go through a portal. That should not change what they can break. */
+  private fun GameTestHelper.breaksAfterLoading(mode: GameType, breaks: Boolean) {
+    val target = BlockPos(2, 2, 6)
+    setBlock(target, Blocks.DIRT)
+    val player = makeMockServerPlayerInLevel()
+    player.setGameMode(mode)
+    player.snapTo(absoluteVec(Vec3(2.5, 1.0, 2.5)), 0f, 0f)
+    val laser = LaserEntity(Registration.LASER_ENTITY, level)
+    ProblemReporter.ScopedCollector(Plethora.log).use { problems ->
+      val output = TagValueOutput.createWithContext(problems, level.registryAccess())
+      LaserEntity(level, player, 0f, 5f).saveWithoutId(output)
+      laser.load(TagValueInput.create(problems, level.registryAccess(), output.buildResult().also { it.remove("UUID") }))
+    }
+    level.server.playerList.remove(player)
+    level.addFreshEntity(laser)
+    runAfterDelay(20) {
+      check(laser.isRemoved, "Laser is still flying")
+      assertBlockPresent(if (breaks) Blocks.AIR else Blocks.DIRT, target)
+      succeed()
+    }
+  }
+
+  @GameTest(maxTicks = 40)
+  fun adventureModeAfterLoading(helper: GameTestHelper) = helper.breaksAfterLoading(GameType.ADVENTURE, false)
+
+  @GameTest(maxTicks = 40)
+  fun survivalModeAfterLoading(helper: GameTestHelper) = helper.breaksAfterLoading(GameType.SURVIVAL, true)
+
+  /** Machines don't depend on the game mode which new players get. Fabric takes care of this. */
+  @GameTest
+  fun defaultGameMode(helper: GameTestHelper) = with(helper) {
+    val previous = level.server.defaultGameType
+    try {
+      for (mode in GameType.entries) {
+        level.server.setDefaultGameType(mode)
+        val actual = PlethoraFakePlayer(level, null, OWNER).gameMode.gameModeForPlayer
+        checkEquals(GameType.SURVIVAL, actual, "Game mode if the default is $mode")
+      }
+    } finally {
+      level.server.setDefaultGameType(previous)
+    }
+    succeed()
   }
 
   companion object {
