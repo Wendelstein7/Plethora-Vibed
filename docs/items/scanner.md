@@ -113,7 +113,7 @@ The [methods of all modules](../reference/modules.md) are available as well.
 scan(): ScannedBlock[]
 ```
 
-Get all blocks nearby.
+Get all blocks nearby. Those in chunks which are not loaded are `minecraft:void_air`.
 
 **Returns** [`ScannedBlock[]`](../reference/metadata-blocks.md#scannedblock)
 

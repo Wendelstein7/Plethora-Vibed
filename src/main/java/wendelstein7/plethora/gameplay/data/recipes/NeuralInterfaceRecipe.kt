@@ -42,15 +42,43 @@ class NeuralInterfaceRecipe(recipe: ShapedRecipeSpec) : CustomShapedRecipe(recip
     return result
   }
 
+  /** Neural interfaces don't have a place for every upgrade, so give the remaining ones back. */
+  override fun getRemainingItems(input: CraftingInput): NonNullList<ItemStack> {
+    val remaining = super.getRemainingItems(input)
+    val index = input.items().indexOfFirst { it.item is PocketComputerItem }
+    if (index < 0) return remaining
+
+    // There is only one of each side, so these are at most two items. The other one goes to any other free place.
+    val inventory = NonNullList.withSize(NeuralHelpers.INV_SIZE, ItemStack.EMPTY)
+    val data = mutableMapOf<Int, DataComponentPatch>()
+    val old = input.getItem(index)
+    val rejected = listOfNotNull(
+      addUpgrade(inventory, data, NeuralHelpers.BACK, old, PocketSide.BACK),
+      addUpgrade(inventory, data, TOP, old, PocketSide.TOP)
+    )
+    val free = listOf(index) + (remaining.indices - index)
+    for ((stack, slot) in rejected.zip(free.filter { remaining[it].isEmpty })) remaining[slot] = stack
+    return remaining
+  }
+
+  /** Move an upgrade of a pocket computer to a neural interface. If this is not possible, return its item instead. */
   private fun addUpgrade(
     inventory: NonNullList<ItemStack>, data: MutableMap<Int, DataComponentPatch>, slot: Int, pocket: ItemStack, side: PocketSide
-  ) {
-    val upgrade = PocketComputerItem.getUpgradeWithData(pocket, side) ?: return
+  ): ItemStack? {
+    val upgrade = PocketComputerItem.getUpgradeWithData(pocket, side) ?: return null
     val stack = upgrade.item.create()
     // Check if the neural will actually accept the item before trying to add it.
-    if (!NeuralHelpers.isItemValid(ServerRegistries.get(), slot, stack)) return
-    inventory[slot] = stack
-    if (!upgrade.data.isEmpty) data[slot] = upgrade.data
+    if (NeuralHelpers.isItemValid(ServerRegistries.get(), slot, stack)) {
+      inventory[slot] = stack
+      if (!upgrade.data.isEmpty) data[slot] = upgrade.data
+      return null
+    }
+
+    // Some upgrades are modules instead, which have their own slots.
+    val module = (NeuralHelpers.PERIPHERAL_SIZE until NeuralHelpers.INV_SIZE).firstOrNull { inventory[it].isEmpty }
+    if (module == null || !NeuralHelpers.isItemValid(ServerRegistries.get(), module, stack)) return stack
+    inventory[module] = stack
+    return null
   }
 
   private fun <T : Any> copy(type: DataComponentType<T>, from: ItemStack, to: ItemStack) {

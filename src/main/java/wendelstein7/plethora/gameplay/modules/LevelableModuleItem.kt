@@ -37,7 +37,7 @@ abstract class LevelableModuleItem(itemName: String, settings: Properties) : Mod
     super.getAdditionalContext(stack, access, builder)
     builder.addContext(module.toString(), RangeInfo.of(
       getLevel(stack),
-      { it * levelCost },
+      { (it.toLong() * levelCost).coerceIn(0, Int.MAX_VALUE.toLong()).toInt() },
       { getEffectiveRange(baseRange, maxRange, it) }
     ))
   }

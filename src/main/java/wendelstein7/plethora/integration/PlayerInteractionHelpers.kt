@@ -19,6 +19,7 @@ import net.minecraft.core.Direction
 import net.minecraft.world.phys.Vec3
 import net.minecraft.world.item.trading.Merchant
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.GameType
 
 object PlayerInteractionHelpers {
   /**
@@ -32,6 +33,9 @@ object PlayerInteractionHelpers {
     player: ServerPlayer, baseHit: HitResult, hand: InteractionHand, duration: Int,
     release: (() -> Boolean) -> Boolean = { it() }
   ): FutureMethodResult {
+    // Normally the game checks this before it gets here
+    if (player.gameMode.gameModeForPlayer == GameType.SPECTATOR) return FutureMethodResult.result(false)
+
     val stack = player.getItemInHand(hand)
     val world = player.level()
 
@@ -151,7 +155,7 @@ object PlayerInteractionHelpers {
    */
   @JvmStatic
   fun attack(player: ServerPlayer, hitEntity: Entity?, hitResult: EntityHitResult): Tuple<Boolean, String> =
-    if (hitEntity != null) {
+    if (hitEntity != null && player.gameMode.gameModeForPlayer != GameType.SPECTATOR) {
       // TODO: Use the original entity for the main attacker
       player.attack(hitEntity)
       Tuple(true, "entity")

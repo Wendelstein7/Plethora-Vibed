@@ -40,6 +40,9 @@ class CanvasServer(
 
   private val removed: IntSet = IntOpenHashSet()
 
+  @Volatile
+  private var attached = false
+
   /** The weight of all objects together, see [resize]. */
   private var totalWeight = 0
 
@@ -56,14 +59,34 @@ class CanvasServer(
   }
 
   override fun attach() {
-    access.data.putInt("id", canvasId)
-    access.markDataDirty()
+    attached = true
     CanvasHandler.addServer(this)
+    access.server.execute(::updateData)
   }
 
   override fun detach() {
+    attached = false
     CanvasHandler.removeServer(this)
-    access.data.remove("id")
+    access.server.execute(::updateData)
+  }
+
+  /**
+   * Tell the client which canvas belongs to the module.
+   *
+   * Computers attach their peripherals from their own thread when they start. The data is saved on the main thread, so it
+   * must only be changed there as well. The module may have been replaced (or attached again) in the meantime, so this goes
+   * by the current state, and leaves the ID of other canvases alone.
+   */
+  private fun updateData() {
+    val data = access.data
+    val current = data.getInt("id").orElse(null)
+    if (attached) {
+      if (current == canvasId) return
+      data.putInt("id", canvasId)
+    } else {
+      if (current != canvasId) return
+      data.remove("id")
+    }
     access.markDataDirty()
   }
 

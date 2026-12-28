@@ -11,6 +11,13 @@ import net.minecraft.world.InteractionResult
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameType
 import net.minecraft.world.phys.Vec3
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.server.MinecraftServer
+import wendelstein7.plethora.api.IWorldLocation
+import wendelstein7.plethora.api.module.BasicModuleContainer
+import wendelstein7.plethora.api.module.IModuleAccess
+import wendelstein7.plethora.gameplay.modules.keyboard.KeyPressEvent
+import wendelstein7.plethora.gameplay.modules.keyboard.ServerKeyListener
 
 class KeyboardTests {
   /** Other mods can stop someone from using a computer which is far away, just like one which is close. */
@@ -50,5 +57,30 @@ class KeyboardTests {
       }
       succeed()
     }
+  }
+
+  /** The game of a player can send anything. */
+  @GameTest
+  fun invalidKeys(helper: GameTestHelper) = with(helper) {
+    val events = mutableListOf<String>()
+    val access = object : IModuleAccess {
+      override fun getOwner(): Any = this
+      override fun getLocation(): IWorldLocation = throw UnsupportedOperationException()
+      override fun getContainer() = BasicModuleContainer.EMPTY
+      override fun getData() = CompoundTag()
+      override fun getServer(): MinecraftServer = level.server
+      override fun markDataDirty() {}
+      override fun queueEvent(event: String, vararg args: Any?) { events.add("$event ${args[0]}") }
+    }
+    val player = makeMockServerPlayerInLevel()
+    ServerKeyListener.add(player, access)
+    try {
+      ServerKeyListener.process(player, listOf(KeyPressEvent(-1, false), KeyPressEvent(65, false)), listOf(), listOf(-1, 0, 65))
+      checkEquals(listOf("key 65", "key_up 65"), events, "Events")
+    } finally {
+      ServerKeyListener.remove(player, access)
+      level.server.playerList.remove(player)
+    }
+    succeed()
   }
 }

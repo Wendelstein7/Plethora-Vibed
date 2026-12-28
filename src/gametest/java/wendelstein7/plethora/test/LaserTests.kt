@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity
 import net.minecraft.world.effect.MobEffects
+import net.minecraft.world.level.block.PitcherCropBlock
+import net.minecraft.world.level.GameType
 
 class LaserTests {
   private fun GameTestHelper.fire(potency: Double = 5.0): ScriptState {
@@ -219,6 +221,46 @@ class LaserTests {
       for (pos in others) assertBlockPresent(Blocks.STONE, pos)
       assertBlockPresent(ModBlocks.MANIPULATOR_MARK_1, manipulator)
     }
+  }
+
+  /** Tall plants drop themselves in another way than other blocks, which should not happen twice. */
+  @GameTest(maxTicks = 200)
+  fun breaksPitcherCrop(helper: GameTestHelper) = with(helper) {
+    val manipulator = BlockPos(3, 5, 3)
+    val crop = BlockPos(3, 2, 3)
+    setBlock(crop.below(), Blocks.FARMLAND)
+    setBlock(crop, Blocks.PITCHER_CROP.defaultBlockState().setValue(PitcherCropBlock.AGE, 1))
+    placeManipulator(manipulator, ModBlocks.MANIPULATOR_MARK_1, ModItems.LASER_MODULE)
+    val script = placeComputer(manipulator.west(), "peripheral.find('manipulator').fire(0, 90, 5) os.sleep(1)")
+    succeedAfter(script) {
+      assertBlockPresent(Blocks.AIR, crop)
+      assertItemEntityCountIs(Items.PITCHER_POD, crop, 4.0, 1)
+    }
+  }
+
+  /** Players in adventure mode can't break blocks, so neither can their lasers. */
+  @GameTest(maxTicks = 200)
+  fun adventureMode(helper: GameTestHelper) = with(helper) {
+    val target = BlockPos(2, 2, 6)
+    setBlock(target, Blocks.DIRT)
+    val run = wear("""
+      peripheral.wrap("back").fire(0, 0, 5)
+      os.sleep(1)
+    """, 5 to ItemStack(ModItems.LASER_MODULE))
+    run.first.player.setGameMode(GameType.ADVENTURE)
+    succeedAfter(run) { assertBlockPresent(Blocks.DIRT, target) }
+  }
+
+  /** The above, to make sure that it does hit this block. */
+  @GameTest(maxTicks = 200)
+  fun survivalMode(helper: GameTestHelper) = with(helper) {
+    val target = BlockPos(2, 2, 6)
+    setBlock(target, Blocks.DIRT)
+    val run = wear("""
+      peripheral.wrap("back").fire(0, 0, 5)
+      os.sleep(1)
+    """, 5 to ItemStack(ModItems.LASER_MODULE))
+    succeedAfter(run) { assertBlockPresent(Blocks.AIR, target) }
   }
 
   companion object {

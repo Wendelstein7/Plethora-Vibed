@@ -107,6 +107,15 @@ class PlethoraFakePlayer(
           // TODO: block breaking is now sequenced. may need to increment the sequence each time
           gameMode.handleBlockBreakAction(pos, START_DESTROY_BLOCK, side, topY, 0)
           currentDamageState = spim.blockBreakingProgress
+
+          // Some blocks break at once. There may be another one in its place already, so leave that for the next time.
+          if (world.getBlockState(pos).block !== block) {
+            setState(null, null)
+            break
+          }
+
+          // Other mods (or the spawn protection) don't let us start
+          if (currentDamageState == -1) return Tuple(false, "Cannot break protected block")
         } else {
           currentDamage++
 

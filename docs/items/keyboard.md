@@ -112,8 +112,7 @@ end
 ```
 
 - Your keys also keep doing what they normally do in Minecraft, so choose keys that you do not use for anything else.
-- If you release a key while a screen is open, your program gets no `key_up` event. It may then think that you still hold
-  the key.
+- When a screen opens, your program gets a `key_up` event for all keys which you still hold.
 
 ---
 

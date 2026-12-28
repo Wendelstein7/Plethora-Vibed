@@ -11,8 +11,9 @@ class DirtyingProperty<T, U : Dirtyable>(
   operator fun getValue(thisRef: U, property: KProperty<*>) = value
   operator fun setValue(thisRef: U, property: KProperty<*>, value: T) {
     if (this.value != value) {
+      val old = this.value
       this.value = value
-      onChange?.invoke(this.value, value, thisRef)
+      onChange?.invoke(old, value, thisRef)
       thisRef.setDirty()
     }
   }

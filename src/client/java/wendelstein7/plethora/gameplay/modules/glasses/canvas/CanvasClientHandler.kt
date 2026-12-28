@@ -20,10 +20,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.component.CustomData
 
 /** Tracks the canvases the server sent us, and draws the 2D one of the neural interface the player is wearing. */
 object CanvasClientHandler {
   private val canvases = Int2ObjectOpenHashMap<CanvasClient>()
+
+  /** The data we last read the ID of a canvas from. This is needed several times each frame, but rarely changes. */
+  private var lastData: CustomData? = null
+  private var lastId: Int? = null
 
   fun registerEvents() {
     // These are all called on the render thread
@@ -54,9 +59,12 @@ object CanvasClientHandler {
     if (canvases.isEmpty()) return null
 
     val stack = NeuralHelpers.getStack(player).orElse(null) ?: return null
-    val modules = stack.get(ModDataComponents.MODULE_DATA)?.copyTag() ?: return null
-    val id = modules.getCompound(PlethoraModules.GLASSES_M.toString()).flatMap { it.getInt("id") }
-    return if (id.isPresent) canvases[id.get()] else null
+    val data = stack.get(ModDataComponents.MODULE_DATA) ?: return null
+    if (data !== lastData) {
+      lastData = data
+      lastId = data.copyTag().getCompound(PlethoraModules.GLASSES_M.toString()).flatMap { it.getInt("id") }.orElse(null)
+    }
+    return lastId?.let(canvases::get)
   }
 
   private fun extractHud(graphics: GuiGraphicsExtractor) {

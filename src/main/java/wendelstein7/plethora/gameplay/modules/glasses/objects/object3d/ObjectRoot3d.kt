@@ -11,7 +11,6 @@ import wendelstein7.plethora.core.ContextHelpers
 import wendelstein7.plethora.gameplay.modules.glasses.objects.BaseObject
 import wendelstein7.plethora.gameplay.modules.glasses.objects.ObjectGroup.Group3d
 import wendelstein7.plethora.gameplay.modules.glasses.objects.ObjectRegistry.ORIGIN_3D
-import wendelstein7.plethora.util.ByteBufUtils
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.Identifier
 import net.minecraft.world.phys.Vec3
@@ -37,12 +36,13 @@ class ObjectRoot3d(
   }
 
   override fun readInitial(buf: FriendlyByteBuf) {
-    origin = ByteBufUtils.readVec3d(buf)
+    origin = Vec3.STREAM_CODEC.decode(buf)
     worldKey = buf.readIdentifier()
   }
 
   override fun writeInitial(buf: FriendlyByteBuf) {
-    ByteBufUtils.writeVec3d(buf, origin)
+    // Unlike the other objects this is a position in the world. Floats are too imprecise when far from the centre.
+    Vec3.STREAM_CODEC.encode(buf, origin)
     buf.writeIdentifier(worldKey)
   }
 

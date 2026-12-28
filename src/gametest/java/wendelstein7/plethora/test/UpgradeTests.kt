@@ -14,6 +14,8 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.LeverBlock
 import net.minecraft.world.level.block.state.properties.AttachFace
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback
+import net.minecraft.world.InteractionResult
 
 class UpgradeTests {
   @GameTest(maxTicks = 300)
@@ -293,6 +295,24 @@ class UpgradeTests {
       done = true
       level.server.playerList.remove(player)
     }
+  }
+
+  /** If someone else doesn't let us break a block, the program should know. */
+  @GameTest(maxTicks = 200)
+  fun turtleDigProtected(helper: GameTestHelper) = with(helper) {
+    val turtle = BlockPos(3, 2, 3)
+    val target = turtle.south()
+    val absolute = absolutePos(target)
+    AttackBlockCallback.EVENT.register { _, world, _, pos, _ ->
+      if (world === level && pos == absolute) InteractionResult.FAIL else InteractionResult.PASS
+    }
+    setBlock(target, Blocks.DIRT)
+    succeedAfter(placeTurtle(turtle, """
+      turtle.equipLeft()
+      local ok, message = peripheral.wrap("left").swing()
+      expect(ok, false, "swing")
+      expect(message, "Cannot break protected block", "message")
+    """) { it.setItem(0, ItemStack(ModItems.KINETIC_MODULE)) }) { assertBlockPresent(Blocks.DIRT, target) }
   }
 
   companion object {
