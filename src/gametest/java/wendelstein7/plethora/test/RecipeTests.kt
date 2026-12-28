@@ -3,6 +3,7 @@ package wendelstein7.plethora.test
 import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.util.NonNegativeId
 import dan200.computercraft.impl.PocketUpgrades
+import wendelstein7.plethora.Plethora.config
 import wendelstein7.plethora.gameplay.modules.LevelableModuleItem
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceInventory
 import wendelstein7.plethora.gameplay.neural.NeuralInterfaceItem
@@ -163,6 +164,19 @@ class RecipeTests {
     val (other, notUsed) = craftWith(clock)
     val used = NeuralInterfaceInventory(other, registries).let { inv -> (0 until inv.containerSize).map(inv::getItem) }
     checkEquals(1, (used + notUsed).filter { it.`is`(Items.CLOCK) }.sumOf { it.count }, "Clocks")
+
+    // Anything stored in the item is kept as well, both if it fits and if it doesn't
+    val speaker = ItemStack(ModRegistry.Items.SPEAKER.get()).also { it.set(DataComponents.CUSTOM_NAME, Component.literal("My speaker")) }
+    val kept = NeuralInterfaceInventory(craftWith(speaker).first, registries).let { inv -> (0 until inv.containerSize).map(inv::getItem) }
+    check(kept.any { ItemStack.matches(it, speaker) }, "Speaker lost its name: $kept")
+    val allowed = config.neuralInterface.peripheralItemIds
+    try {
+      config.neuralInterface.peripheralItemIds = (allowed - "computercraft:speaker").toMutableSet()
+      val returned = craftWith(speaker).second
+      check(returned.any { ItemStack.matches(it, speaker) }, "Returned speaker lost its name: $returned")
+    } finally {
+      config.neuralInterface.peripheralItemIds = allowed
+    }
     succeed()
   }
 }

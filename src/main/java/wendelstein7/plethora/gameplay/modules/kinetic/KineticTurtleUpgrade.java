@@ -7,6 +7,7 @@ import net.minecraft.world.item.Item;
 import wendelstein7.plethora.util.Tuple;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.Direction;
 import wendelstein7.plethora.api.IPlayerOwnable;
@@ -51,19 +52,17 @@ public class KineticTurtleUpgrade extends TurtleUpgradeModule {
 
             if (verb == TurtleVerb.DIG && baseHit.getType() == HitResult.Type.BLOCK) {
                 BlockHitResult hit = (BlockHitResult) baseHit;
-                Tuple<Boolean, String> previous = null;
+                Block block = turtle.getLevel().getBlockState(hit.getBlockPos()).getBlock();
+                Tuple<Boolean, String> result;
 
-                // We dig multiple times to make up for the delay that turtle.dig results in
-                for (int i = 0; i < 4; i++) {
-                    Tuple<Boolean, String> result = fakePlayer.dig(hit.getBlockPos(), hit.getDirection());
-                    if (result.getA()) {
-                        previous = result;
-                    } else {
-                        return previous != null ? toResult(previous) : toResult(result);
-                    }
-                }
+                // We dig multiple times to make up for the delay that turtle.dig results in. Stop once the block is
+                // broken, or if we can't break it. Other mods may only refuse this at the end.
+                int attempts = 0;
+                do {
+                    result = fakePlayer.dig(hit.getBlockPos(), hit.getDirection());
+                } while (result.getA() && ++attempts < 4 && turtle.getLevel().getBlockState(hit.getBlockPos()).is(block));
 
-                return toResult(previous);
+                return toResult(result);
             } else if (verb == TurtleVerb.ATTACK && baseHit.getType() == HitResult.Type.ENTITY) {
                 EntityHitResult hit = (EntityHitResult) baseHit;
                 return toResult(PlayerInteractionHelpers.attack(fakePlayer, hit.getEntity(), hit));

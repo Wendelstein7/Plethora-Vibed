@@ -337,6 +337,33 @@ class UpgradeTests {
     """) { it.setItem(0, ItemStack(ModItems.KINETIC_MODULE)) }) { assertBlockPresent(Blocks.DIRT, target) }
   }
 
+  /** turtle.dig digs several times for each call, so we may only be stopped after the first of them. */
+  @GameTest(maxTicks = 400)
+  fun turtleDigCommandClaimed(helper: GameTestHelper) = with(helper) {
+    val turtle = BlockPos(3, 2, 3)
+    val target = turtle.south()
+    val absolute = absolutePos(target)
+    PlayerBlockBreakEvents.BEFORE.register { world, _, pos, _, _ -> world !== level || pos != absolute }
+    setBlock(target, Blocks.DIRT)
+    setBlock(turtle.above(), Blocks.DIRT)
+    succeedAfter(placeTurtle(turtle, """
+      turtle.equipLeft()
+      local ok, message
+      for i = 1, 10 do
+        ok, message = turtle.dig()
+        if not ok then break end
+      end
+      expect(ok, false, "dig")
+      expect(message, "Cannot break protected block", "message")
+      -- Blocks which are not protected can still be broken
+      for i = 1, 10 do
+        if not turtle.detectUp() then break end
+        expect(turtle.digUp(), true, "digUp")
+      end
+      expect(turtle.detectUp(), false, "detectUp")
+    """) { it.setItem(0, ItemStack(ModItems.KINETIC_MODULE)) }) { assertBlockPresent(Blocks.DIRT, target) }
+  }
+
   companion object {
     private val TURTLE = BlockPos(2, 1, 2)
   }

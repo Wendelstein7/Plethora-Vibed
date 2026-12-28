@@ -4,12 +4,12 @@ import javax.annotation.Nonnull;
 import java.util.*;
 
 /**
- * A basic sorted collection.
- * This should be more efficient than a {@link TreeSet}
+ * A basic sorted collection. Values which are equal stay in the order in which they were added.
+ *
+ * This is always kept in order, so several threads may read it as long as nothing is added.
  */
 public class SortedCollection<E> implements Collection<E> {
 	private final ArrayList<E> list = new ArrayList<>();
-	private boolean sorted = true;
 
 	private final Comparator<? super E> comparator;
 
@@ -20,20 +20,12 @@ public class SortedCollection<E> implements Collection<E> {
 	@Nonnull
 	@Override
 	public Iterator<E> iterator() {
-		sort();
 		return list.iterator();
-	}
-
-	private void sort() {
-		if (sorted) return;
-		list.sort(comparator);
-		sorted = true;
 	}
 
 	@Nonnull
 	@Override
 	public Object[] toArray() {
-		sort();
 		return list.toArray();
 	}
 
@@ -41,18 +33,15 @@ public class SortedCollection<E> implements Collection<E> {
 	@Override
 	@SuppressWarnings("SuspiciousToArrayCall")
 	public <T> T[] toArray(@Nonnull T[] array) {
-		sort();
 		return list.toArray(array);
 	}
 
 	@Override
 	public boolean add(E t) {
-		if (list.add(t)) {
-			sorted = false;
-			return true;
-		}
-
-		return false;
+		int index = list.size();
+		while (index > 0 && comparator.compare(list.get(index - 1), t) > 0) index--;
+		list.add(index, t);
+		return true;
 	}
 
 	@Override
@@ -67,12 +56,8 @@ public class SortedCollection<E> implements Collection<E> {
 
 	@Override
 	public boolean addAll(@Nonnull Collection<? extends E> collection) {
-		if (list.addAll(collection)) {
-			sorted = false;
-			return true;
-		}
-
-		return false;
+		for (E value : collection) add(value);
+		return !collection.isEmpty();
 	}
 
 	@Override
