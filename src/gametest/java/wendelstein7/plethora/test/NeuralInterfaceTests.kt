@@ -43,6 +43,8 @@ import net.minecraft.world.level.block.entity.DispenserBlockEntity
 import net.minecraft.world.level.storage.TagValueInput
 import net.minecraft.world.level.storage.TagValueOutput
 import net.minecraft.world.phys.Vec3
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.item.component.CustomData
 
 class NeuralInterfaceTests {
   /** Right-clicking with a neural interface should put it on, and not copy it. */
@@ -661,5 +663,52 @@ class NeuralInterfaceTests {
       first.first.remove()
       last.first.remove()
     }
+  }
+
+  /** The data of modules is part of the item, so it can contain anything. It should not crash the game. */
+  @GameTest(maxTicks = 200)
+  fun invalidModuleData(helper: GameTestHelper) = with(helper) {
+    val run = wear("peripheral.wrap('back').scan()", 5 to ItemStack(ModItems.SCANNER_MODULE))
+    val data = CompoundTag()
+    data.put("Not an ID!", CompoundTag())
+    run.first.stack.set(ModDataComponents.MODULE_DATA, CustomData.of(data))
+    succeedAfter(run)
+  }
+
+  /** The ID of the canvas is saved and removed together with the module, also when it is attached from another thread. */
+  @GameTest(maxTicks = 300)
+  fun canvasData(helper: GameTestHelper) = with(helper) {
+    fun Wearer.canvas() = stack.get(ModDataComponents.MODULE_DATA)?.copyTag()
+      ?.getCompound("plethora:glasses")?.flatMap { it.getInt("id") }?.orElse(null)
+
+    val run = wear("""
+      test.put("ready", true)
+      while peripheral.isPresent("back") do os.sleep(0) end
+    """, 5 to ItemStack(ModItems.GLASSES_MODULE))
+    var id: Int? = null
+    onSignal(run.second, "ready", 10) {
+      id = run.first.canvas()
+      check(id != null, "Canvas has no ID")
+      NeuralInterfaceInventory(run.first.stack, level.registryAccess()).setItem(5, ItemStack.EMPTY)
+    }
+    succeedAfter(run) {
+      check(id != null, "Module was not removed")
+      checkEquals(null, run.first.canvas(), "ID of the removed canvas")
+    }
+  }
+
+  /** Spectators can't do anything, so neither can their programs. */
+  @GameTest(maxTicks = 200)
+  fun spectator(helper: GameTestHelper) = with(helper) {
+    val cow = spawnWithNoFreeWill(EntityTypes.COW, BlockPos(2, 1, 4))
+    cow.isNoGravity = true
+    val run = wear("""
+      local p = peripheral.wrap("back")
+      p.look(0, 30)
+      expect(p.use(0), false, "use")
+      expect(p.swing(), false, "swing")
+    """, 5 to ItemStack(ModItems.KINETIC_MODULE))
+    run.first.player.setGameMode(GameType.SPECTATOR)
+    succeedAfter(run) { checkEquals(cow.maxHealth, cow.health, "Cow's health") }
   }
 }

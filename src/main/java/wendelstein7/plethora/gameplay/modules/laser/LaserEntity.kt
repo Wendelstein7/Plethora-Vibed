@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.DoublePlantBlock
 import net.minecraft.world.level.block.Portal
 import net.minecraft.world.level.block.TntBlock
 import net.minecraft.world.level.storage.ValueInput
@@ -59,6 +60,12 @@ class LaserEntity : Entity, IPlayerOwnable {
 
   private var shooterPos: WorldPosition? = null
 
+  /**
+   * Whether this was fired by a player who can't break blocks. A fake player takes their place once the laser is loaded
+   * again, such as after going through a portal, so we have to remember this.
+   */
+  private var shooterRestricted = false
+
   var potency = 0.0f
   var spawnTime = level().gameTime
 
@@ -95,6 +102,7 @@ class LaserEntity : Entity, IPlayerOwnable {
   fun setShooter(shooter: Entity?, profile: GameProfile?) {
     this.shooter = shooter
     shooterOwner = profile
+    shooterRestricted = shooter is ServerPlayer && shooter.gameMode.gameModeForPlayer.isBlockPlacingRestricted
   }
 
   override fun defineSynchedData(builder: SynchedEntityData.Builder) {}
@@ -133,6 +141,7 @@ class LaserEntity : Entity, IPlayerOwnable {
   override fun addAdditionalSaveData(output: ValueOutput) {
     PlayerHelpers.writeProfile(output, shooterOwner)
     output.storeNullable("shooterPos", WorldPosition.CODEC, shooterPos)
+    output.putBoolean("shooterRestricted", shooterRestricted)
     output.putFloat("potency", potency)
     output.putLong("spawn", spawnTime)
   }
@@ -143,6 +152,7 @@ class LaserEntity : Entity, IPlayerOwnable {
     shooterOwner = PlayerHelpers.readProfile(input)
     shooterPos = input.read("shooterPos", WorldPosition.CODEC).orElse(null)
 
+    shooterRestricted = input.getBooleanOr("shooterRestricted", false)
     potency = input.getFloatOr("potency", 0.0f)
     spawnTime = input.getLongOr("spawn", 0L)
   }
@@ -269,7 +279,11 @@ class LaserEntity : Entity, IPlayerOwnable {
           potency -= hardness
 
           // Ignite TNT blocks
-          if (TntBlock.prime(world, position, player, ItemStack.EMPTY)) world.removeBlock(position, false)
+          if (TntBlock.prime(world, position, player, ItemStack.EMPTY)) {
+            world.removeBlock(position, false)
+          } else {
+            potency = -1f // TNT may be disabled, in which case we can't get through
+          }
         } else if (block === Blocks.OBSIDIAN) {
           potency -= hardness
 
@@ -312,7 +326,9 @@ class LaserEntity : Entity, IPlayerOwnable {
               // getDroppedStacks for survival mode. Since that behavior checks `player`, we need to do it here too.
               // Note that this results in most normal blocks not dropping if a creative player fires a laser. Blocks
               // with special behavior in onBreak (shulkers, computers, chest contents) will still drop.
-              if (!player.isCreative && !BuiltInRegistries.BLOCK.wrapAsHolder(block).`is`(LASER_DONT_DROP)) {
+              // Tall plants are the other way around: they already dropped in playerWillDestroy, unless in creative mode.
+              if (!player.isCreative && block !is DoublePlantBlock
+                && !BuiltInRegistries.BLOCK.wrapAsHolder(block).`is`(LASER_DONT_DROP)) {
                 // ServerPlayerInteractionManager calls dropStacks via afterBreak, but we don't want to increment
                 // exhaustion, so call dropStacks directly instead.
                 Block.dropResources(blockState, world, position, blockEntity, player, ItemStack.EMPTY)
@@ -401,6 +417,9 @@ class LaserEntity : Entity, IPlayerOwnable {
   private fun canBreakBlock(world: Level, pos: BlockPos, drop: Boolean, player: Player): Boolean {
     // Injection point for ClaimKit
     return world.mayInteract(player, pos)
+      // Players in adventure mode can't get around that by using a laser
+      && !(player is PlethoraFakePlayer && shooterRestricted)
+      && !(player is ServerPlayer && player.blockActionRestricted(world, pos, player.gameMode.gameModeForPlayer))
   }
 
   /**

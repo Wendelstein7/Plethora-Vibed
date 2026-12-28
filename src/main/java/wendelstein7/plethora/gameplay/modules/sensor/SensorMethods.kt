@@ -29,18 +29,17 @@ object SensorMethods {
   )
   private fun sense(unbaked: IUnbakedContext<IModuleContainer>, args: IArguments): FutureMethodResult {
     val ctx = getContext(unbaked)
-    val world = ctx.loc.world
-    val pos = ctx.loc.pos
-
     return ctx.context.costHandler.await(ctx.range.bulkCost.toDouble()) {
-      val entities = world.getEntitiesOfClass(
+      // We may have waited for energy, so the module can be gone or somewhere else by now
+      val (_, loc, range) = getContext(unbaked)
+      val entities = loc.world.getEntitiesOfClass(
         Entity::class.java,
-        getBox(pos, ctx.range.range.toDouble()),
+        getBox(loc.pos, range.range.toDouble()),
         defaultPredicate
       )
 
       FutureMethodResult.result(entities.stream()
-        .map { e -> getBasicProperties(e, ctx.loc) }
+        .map { e -> getBasicProperties(e, loc) }
         .toList())
     }
   }

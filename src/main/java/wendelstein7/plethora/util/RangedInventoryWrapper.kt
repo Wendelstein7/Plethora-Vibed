@@ -13,8 +13,6 @@ class RangedInventoryWrapper<T : LivingEntity>(
   private val size: Int,
   private val inventoryProvider: (T) -> Container?
 ) : LivingEntityInventoryWrapper<T>(entityReference), Container {
-  private val maxSlot = minSlot + size
-
   override fun getContainerSize() = size
   override fun isEmpty() = false
   override fun getMaxStackSize() = safeInv?.maxStackSize ?: 64
@@ -23,7 +21,7 @@ class RangedInventoryWrapper<T : LivingEntity>(
     safeInv?.stillValid(player) ?: false
 
   private fun checkSlot(localSlot: Int) =
-    safeInv != null && localSlot + minSlot < maxSlot
+    localSlot in 0 until size && safeInv != null
 
   override fun getItem(slot: Int): ItemStack =
     if (checkSlot(slot)) inv.getItem(slot + minSlot) else EMPTY
@@ -37,6 +35,9 @@ class RangedInventoryWrapper<T : LivingEntity>(
   override fun setItem(slot: Int, stack: ItemStack) {
     if (checkSlot(slot)) inv.setItem(slot + minSlot, stack)
   }
+
+  override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean =
+    checkSlot(slot) && inv.canPlaceItem(slot + minSlot, stack)
 
   override fun setChanged() {
     safeInv?.setChanged()

@@ -330,8 +330,7 @@ end
 Your keys also keep doing what they normally do in Minecraft. Choose keys that you do not use for anything else, or change
 the controls of Minecraft.
 
-If you release a key while a screen is open, your program gets no `key_up` event. It may then think that you still hold
-the key.
+When a screen opens, your program gets a `key_up` event for all keys which you still hold.
 
 You can also use the keyboard without a neural interface. Right-click any computer up to 32 blocks away to type on it.
 If the computer is close, sneak while you right-click. Otherwise, you open its screen.
@@ -1679,7 +1678,7 @@ The [methods of all modules](reference/modules.md) are available as well.
 scan(): ScannedBlock[]
 ```
 
-Get all blocks nearby.
+Get all blocks nearby. Those in chunks which are not loaded are `minecraft:void_air`.
 
 **Returns** [`ScannedBlock[]`](reference/metadata-blocks.md#scannedblock)
 
@@ -2717,8 +2716,7 @@ end
 ```
 
 - Your keys also keep doing what they normally do in Minecraft, so choose keys that you do not use for anything else.
-- If you release a key while a screen is open, your program gets no `key_up` event. It may then think that you still hold
-  the key.
+- When a screen opens, your program gets a `key_up` event for all keys which you still hold.
 
 ---
 

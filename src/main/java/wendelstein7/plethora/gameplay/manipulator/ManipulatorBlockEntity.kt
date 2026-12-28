@@ -110,7 +110,8 @@ class ManipulatorBlockEntity(
     moduleData.clear()
     input.read("data", CompoundTag.CODEC).ifPresent { data ->
       for (key in data.keySet()) {
-        moduleData[Identifier.parse(key)] = data.getCompoundOrEmpty(key)
+        val id = Identifier.tryParse(key) ?: continue
+        moduleData[id] = data.getCompoundOrEmpty(key)
       }
     }
   }

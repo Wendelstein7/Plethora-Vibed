@@ -17,6 +17,9 @@ object ClientKeyListener {
   private val charEvents = mutableListOf<CharEvent>()
   private val keyReleases = mutableListOf<Int>()
 
+  /** The keys which the computer thinks are held. */
+  private val heldKeys = mutableSetOf<Int>()
+
   @JvmStatic
   fun onKeyEvent(event: KeyEvent, action: Int) {
     if (!listening) return
@@ -26,9 +29,14 @@ object ClientKeyListener {
     if (key <= 0) return
 
     when (action) {
-      InputConstants.PRESS, InputConstants.REPEAT ->
+      InputConstants.PRESS, InputConstants.REPEAT -> {
         keyPressEvents.add(KeyPressEvent(key, action == InputConstants.REPEAT))
-      InputConstants.RELEASE -> keyReleases.add(key)
+        heldKeys.add(key)
+      }
+      InputConstants.RELEASE -> {
+        keyReleases.add(key)
+        heldKeys.remove(key)
+      }
     }
   }
 
@@ -43,6 +51,10 @@ object ClientKeyListener {
       mc.textInputManager().startTextInput(this)
     } else {
       mc.textInputManager().stopTextInput(this)
+
+      // The screen gets all further events, so we won't know when these keys are released.
+      keyReleases.addAll(heldKeys)
+      heldKeys.clear()
     }
 
     if (keyPressEvents.isEmpty() && charEvents.isEmpty() && keyReleases.isEmpty()) return
@@ -60,6 +72,12 @@ object ClientKeyListener {
     keyReleases.clear()
   }
 
+  private fun reset() {
+    listening = false
+    heldKeys.clear()
+    clear()
+  }
+
   fun registerEvents() {
     ClientPlayNetworking.registerGlobalReceiver(KeyboardListenPacket.TYPE) { packet, _ ->
       listening = packet.listening
@@ -68,10 +86,7 @@ object ClientKeyListener {
     ClientTickEvents.END_CLIENT_TICK.register(::tick)
 
     ClientPlayConnectionEvents.DISCONNECT.register { _, mc ->
-      mc.execute {
-        listening = false
-        clear()
-      }
+      mc.execute(::reset)
     }
   }
 }

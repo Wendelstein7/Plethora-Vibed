@@ -17,6 +17,7 @@
       "wendelstein7.plethora.test.ItemProgramTests",
       "wendelstein7.plethora.test.KeyboardTests",
       "wendelstein7.plethora.test.LaserTests",
+      "wendelstein7.plethora.test.CoreTests",
       "wendelstein7.plethora.test.LuaApiTests",
       "wendelstein7.plethora.test.MinecraftModuleTests",
       "wendelstein7.plethora.test.NeuralInterfaceTests",

@@ -8,7 +8,7 @@ import net.minecraft.core.Direction;
 import wendelstein7.plethora.Plethora;
 import wendelstein7.plethora.api.converter.IConverterExcludeMethod;
 import wendelstein7.plethora.api.method.*;
-import wendelstein7.plethora.core.collections.ClassIteratorIterable;
+import wendelstein7.plethora.core.collections.ClassCache;
 import wendelstein7.plethora.util.config.ConfigLoader;
 
 import javax.annotation.Nonnull;
@@ -22,6 +22,7 @@ public final class MethodRegistry implements IMethodRegistry {
 
 	final List<RegisteredMethod<?>> all = new ArrayList<>();
 	final Multimap<Class<?>, RegisteredMethod<?>> providers = MultimapBuilder.hashKeys().arrayListValues().build();
+	private final ClassCache<RegisteredMethod<?>> cache = new ClassCache<>(providers::get);
 
 	private void registerMethod(@Nonnull RegisteredMethod<?> entry) {
 		Objects.requireNonNull(entry, "entry cannot be null");
@@ -62,6 +63,7 @@ public final class MethodRegistry implements IMethodRegistry {
 				providers.put(entry.getTarget(), entry);
 			}
 		}
+		cache.clear();
 
     // At this stage, RegisteredMethod.build() should have called computeIfAbsent for every method's base cost.
     // Re-save the configuration to ensure that the base cost is saved.
@@ -82,11 +84,8 @@ public final class MethodRegistry implements IMethodRegistry {
 
 		List<RegisteredMethod<T>> methods = Lists.newArrayList();
 
-		// TODO: Would be nice to be able to do all of this with no reflection at all.
-		for (Class<?> klass : new ClassIteratorIterable(context.getTarget().getClass())) {
-			for (RegisteredMethod entry : providers.get(klass)) {
-				if (entry.getMethod().canApply(context)) methods.add(entry);
-			}
+		for (RegisteredMethod entry : cache.get(context.getTarget().getClass())) {
+			if (entry.getMethod().canApply(context)) methods.add(entry);
 		}
 
 		return Collections.unmodifiableList(methods);

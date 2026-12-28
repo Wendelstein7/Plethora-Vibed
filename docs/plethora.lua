@@ -44,7 +44,7 @@ local Scanner = {}
 ---@return plethora.BlockMeta
 function Scanner.getBlockMeta(x, y, z) end
 
---- Get all blocks nearby.
+--- Get all blocks nearby. Those in chunks which are not loaded are `minecraft:void_air`.
 ---@return plethora.ScannedBlock[]
 function Scanner.scan() end
 

@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import wendelstein7.plethora.api.converter.IConverter;
 import wendelstein7.plethora.api.converter.IConverterRegistry;
 import wendelstein7.plethora.api.reference.IReference;
-import wendelstein7.plethora.core.collections.ClassIteratorIterable;
+import wendelstein7.plethora.core.collections.ClassCache;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -18,6 +18,12 @@ public class ConverterRegistry implements IConverterRegistry {
 
 	private final List<TargetedRegisteredValue<? extends IConverter<?, ?>>> all = new ArrayList<>();
 	private final Multimap<Class<?>, IConverter<?, ?>> converters = MultimapBuilder.hashKeys().hashSetValues().build();
+
+	/** A converter, and the class it was registered for. */
+	private record Entry(Class<?> target, IConverter<?, ?> converter) {}
+
+	private final ClassCache<Entry> cache = new ClassCache<>(klass ->
+		converters.get(klass).stream().map(converter -> new Entry(klass, converter)).toList());
 
 	void registerConverter(@Nonnull TargetedRegisteredValue<? extends IConverter<?, ?>> converter) {
 		Objects.requireNonNull(converter, "converter cannot be null");
@@ -33,6 +39,7 @@ public class ConverterRegistry implements IConverterRegistry {
 
 	void build() {
 		TargetedRegisteredValue.buildCache(all, converters);
+		cache.clear();
 	}
 
 	@Nonnull
@@ -66,37 +73,36 @@ public class ConverterRegistry implements IConverterRegistry {
 			Object target = values.get(i);
 
 			Class<?> initial = target.getClass();
-			for (Class<?> klass : new ClassIteratorIterable(initial)) {
-				for (IConverter<?, ?> converter : converters.get(klass)) {
-					Object converted = ((IConverter<Object, Object>) converter).convert(target);
-					if (converted == null) continue;
+			for (Entry entry : cache.get(initial)) {
+				IConverter<?, ?> converter = entry.converter();
+				Object converted = ((IConverter<Object, Object>) converter).convert(target);
+				if (converted == null) continue;
 
-					int existing = positions.getInt(converted);
-					if (existing == positions.defaultReturnValue()) {
-						positions.put(converted, keys.size());
-						keys.add(keys.get(i));
-						values.add(converted);
+				int existing = positions.getInt(converted);
+				if (existing == positions.defaultReturnValue()) {
+					positions.put(converted, keys.size());
+					keys.add(keys.get(i));
+					values.add(converted);
 
-						boolean isConstant = converter.isConstant();
-						if (isConstant) {
-							Object reference = references.get(i);
-							if (reference instanceof ConverterReference) {
-								isConstant = false;
-							} else if (reference instanceof IReference) {
-								isConstant = ((IReference) reference).isConstant();
-							}
+					boolean isConstant = converter.isConstant();
+					if (isConstant) {
+						Object reference = references.get(i);
+						if (reference instanceof ConverterReference) {
+							isConstant = false;
+						} else if (reference instanceof IReference) {
+							isConstant = ((IReference) reference).isConstant();
 						}
-
-						references.add(isConstant ? converted : new ConverterReference(i, klass, converter));
-					} else if (requiresInsertion(keys, values, existing, keys.get(i), converted)) {
-						positions.put(converted, keys.size());
-						keys.add(keys.get(i));
-						values.add(converted);
-
-						Object reference = references.get(existing);
-						references.add(reference instanceof ConverterReference && ((ConverterReference) reference).isIdentity()
-							? reference : ConverterReference.identity(existing));
 					}
+
+					references.add(isConstant ? converted : new ConverterReference(i, entry.target(), converter));
+				} else if (requiresInsertion(keys, values, existing, keys.get(i), converted)) {
+					positions.put(converted, keys.size());
+					keys.add(keys.get(i));
+					values.add(converted);
+
+					Object reference = references.get(existing);
+					references.add(reference instanceof ConverterReference && ((ConverterReference) reference).isIdentity()
+						? reference : ConverterReference.identity(existing));
 				}
 			}
 		}
@@ -117,17 +123,16 @@ public class ConverterRegistry implements IConverterRegistry {
 			Object target = values.get(i);
 
 			Class<?> initial = target.getClass();
-			for (Class<?> klass : new ClassIteratorIterable(initial)) {
-				for (IConverter<?, ?> converter : converters.get(klass)) {
-					Object converted = ((IConverter<Object, Object>) converter).convert(target);
-					if (converted == null) continue;
+			for (Entry entry : cache.get(initial)) {
+				IConverter<?, ?> converter = entry.converter();
+				Object converted = ((IConverter<Object, Object>) converter).convert(target);
+				if (converted == null) continue;
 
-					int existing = positions.getInt(converted);
-					if (existing == positions.defaultReturnValue() || requiresInsertion(keys, values, existing, keys.get(i), converted)) {
-						positions.put(converted, keys.size());
-						keys.add(keys.get(i));
-						values.add(converted);
-					}
+				int existing = positions.getInt(converted);
+				if (existing == positions.defaultReturnValue() || requiresInsertion(keys, values, existing, keys.get(i), converted)) {
+					positions.put(converted, keys.size());
+					keys.add(keys.get(i));
+					values.add(converted);
 				}
 			}
 		}
@@ -162,12 +167,11 @@ public class ConverterRegistry implements IConverterRegistry {
 			Object next = queue.remove();
 
 			Class<?> initial = next.getClass();
-			for (Class<?> klass : new ClassIteratorIterable(initial)) {
-				for (IConverter<?, ?> converter : converters.get(klass)) {
-					Object converted = ((IConverter<Object, Object>) converter).convert(next);
-					if (converted != null && allConverted.add(converted)) {
-						queue.offer(converted);
-					}
+			for (Entry entry : cache.get(initial)) {
+				IConverter<?, ?> converter = entry.converter();
+				Object converted = ((IConverter<Object, Object>) converter).convert(next);
+				if (converted != null && allConverted.add(converted)) {
+					queue.offer(converted);
 				}
 			}
 

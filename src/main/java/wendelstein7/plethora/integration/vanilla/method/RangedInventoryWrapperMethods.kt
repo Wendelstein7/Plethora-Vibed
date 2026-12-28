@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.core.Direction
 import net.minecraft.world.phys.Vec3
-import java.util.concurrent.Callable
 
 object RangedInventoryWrapperMethods {
   val CONSUME = BasicMethod.of(
@@ -28,21 +27,23 @@ object RangedInventoryWrapperMethods {
 
     val (_, inventory, player) = unbaked.getInventory()
 
+    // This already runs on the main thread. Don't wait any longer, as the player may leave in the meantime: we'd change
+    // an inventory which was saved already, which duplicates items.
     // Check if the item is consumable
-    return FutureMethodResult.nextTick(Callable {
+    return run {
       val stack = inventory.getItem(slot - 1)
-      if (stack.isEmpty) return@Callable result(false)
+      if (stack.isEmpty) return@run result(false)
 
       val action = stack.useAnimation
       if (action != ItemUseAnimation.EAT && action != ItemUseAnimation.DRINK) {
-        return@Callable result(false)
+        return@run result(false)
       }
 
       // Consume the item
       val newStack = stack.finishUsingItem(player.level(), player)
       inventory.setItem(slot - 1, newStack)
       result(true)
-    })
+    }
   }
 
   val DROP = BasicMethod.of(
@@ -57,9 +58,10 @@ object RangedInventoryWrapperMethods {
 
     val (context, inventory, player) = unbaked.getInventory()
 
-    return FutureMethodResult.nextTick(Callable {
+    // Like above, don't wait any longer. The player may be gone by then.
+    return run {
       val stack = inventory.getItem(slot - 1)
-      if (stack.isEmpty) return@Callable result(0)
+      if (stack.isEmpty) return@run result(0)
 
       val location = context.getContext(ContextKeys.ORIGIN, IWorldLocation::class.java)
 
@@ -74,7 +76,7 @@ object RangedInventoryWrapperMethods {
       // Drop the item
       val dropStack = stack.split(limit)
       result(dropItem(location, dropStack, dir))
-    })
+    }
   }
 
   private fun dropItem(location: IWorldLocation, stack: ItemStack, dir: Direction?): Int {

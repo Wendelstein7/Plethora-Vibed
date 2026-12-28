@@ -22,6 +22,8 @@ import io.netty.buffer.Unpooled
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
+import wendelstein7.plethora.gameplay.modules.glasses.objects.object3d.ObjectRoot3d
+import net.minecraft.world.phys.Vec3
 
 /** Checks how canvases are kept and sent, and what happens if there is too much on them. */
 class CanvasTests {
@@ -219,5 +221,21 @@ class CanvasTests {
       for i = 1, 100 do polygon.removePoint(1) end
       expect(count(function() canvas.addDot({ 1, 1 }) end), 6, "Dots after removing points")
     """, 5 to ItemStack(ModItems.GLASSES_MODULE)))
+  }
+
+  /** Origins may be millions of blocks away, but have to arrive where they are. */
+  @GameTest
+  fun preciseOrigin(helper: GameTestHelper) = with(helper) {
+    val origin = ObjectRoot3d(2, 1)
+    val pos = Vec3(29_999_900.3, 64.7, -12_345_678.9)
+    origin.recenter(level, pos)
+    val buf = FriendlyByteBuf(Unpooled.buffer())
+    origin.writeInitial(buf)
+    val received = ObjectRoot3d(2, 1)
+    received.readInitial(buf)
+    checkEquals(pos, received.origin, "Origin")
+    checkEquals(0, buf.readableBytes(), "Remaining bytes")
+    buf.release()
+    succeed()
   }
 }

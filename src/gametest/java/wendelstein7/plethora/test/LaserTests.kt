@@ -16,6 +16,16 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity
 import net.minecraft.world.effect.MobEffects
+import net.minecraft.world.level.block.PitcherCropBlock
+import net.minecraft.world.level.GameType
+import net.minecraft.util.ProblemReporter
+import net.minecraft.world.level.storage.TagValueInput
+import net.minecraft.world.level.storage.TagValueOutput
+import net.minecraft.world.phys.Vec3
+import wendelstein7.plethora.Plethora
+import wendelstein7.plethora.gameplay.PlethoraFakePlayer
+import wendelstein7.plethora.gameplay.modules.laser.LaserEntity
+import wendelstein7.plethora.gameplay.registry.Registration
 
 class LaserTests {
   private fun GameTestHelper.fire(potency: Double = 5.0): ScriptState {
@@ -219,6 +229,90 @@ class LaserTests {
       for (pos in others) assertBlockPresent(Blocks.STONE, pos)
       assertBlockPresent(ModBlocks.MANIPULATOR_MARK_1, manipulator)
     }
+  }
+
+  /** Tall plants drop themselves in another way than other blocks, which should not happen twice. */
+  @GameTest(maxTicks = 200)
+  fun breaksPitcherCrop(helper: GameTestHelper) = with(helper) {
+    val manipulator = BlockPos(3, 5, 3)
+    val crop = BlockPos(3, 2, 3)
+    setBlock(crop.below(), Blocks.FARMLAND)
+    setBlock(crop, Blocks.PITCHER_CROP.defaultBlockState().setValue(PitcherCropBlock.AGE, 1))
+    placeManipulator(manipulator, ModBlocks.MANIPULATOR_MARK_1, ModItems.LASER_MODULE)
+    val script = placeComputer(manipulator.west(), "peripheral.find('manipulator').fire(0, 90, 5) os.sleep(1)")
+    succeedAfter(script) {
+      assertBlockPresent(Blocks.AIR, crop)
+      assertItemEntityCountIs(Items.PITCHER_POD, crop, 4.0, 1)
+    }
+  }
+
+  /** Players in adventure mode can't break blocks, so neither can their lasers. */
+  @GameTest(maxTicks = 200)
+  fun adventureMode(helper: GameTestHelper) = with(helper) {
+    val target = BlockPos(2, 2, 6)
+    setBlock(target, Blocks.DIRT)
+    val run = wear("""
+      peripheral.wrap("back").fire(0, 0, 5)
+      os.sleep(1)
+    """, 5 to ItemStack(ModItems.LASER_MODULE))
+    run.first.player.setGameMode(GameType.ADVENTURE)
+    succeedAfter(run) { assertBlockPresent(Blocks.DIRT, target) }
+  }
+
+  /** The above, to make sure that it does hit this block. */
+  @GameTest(maxTicks = 200)
+  fun survivalMode(helper: GameTestHelper) = with(helper) {
+    val target = BlockPos(2, 2, 6)
+    setBlock(target, Blocks.DIRT)
+    val run = wear("""
+      peripheral.wrap("back").fire(0, 0, 5)
+      os.sleep(1)
+    """, 5 to ItemStack(ModItems.LASER_MODULE))
+    succeedAfter(run) { assertBlockPresent(Blocks.AIR, target) }
+  }
+
+  /** Lasers are saved and loaded when they go through a portal. That should not change what they can break. */
+  private fun GameTestHelper.breaksAfterLoading(mode: GameType, breaks: Boolean) {
+    val target = BlockPos(2, 2, 6)
+    setBlock(target, Blocks.DIRT)
+    val player = makeMockServerPlayerInLevel()
+    player.setGameMode(mode)
+    player.snapTo(absoluteVec(Vec3(2.5, 1.0, 2.5)), 0f, 0f)
+    val laser = LaserEntity(Registration.LASER_ENTITY, level)
+    ProblemReporter.ScopedCollector(Plethora.log).use { problems ->
+      val output = TagValueOutput.createWithContext(problems, level.registryAccess())
+      LaserEntity(level, player, 0f, 5f).saveWithoutId(output)
+      laser.load(TagValueInput.create(problems, level.registryAccess(), output.buildResult().also { it.remove("UUID") }))
+    }
+    level.server.playerList.remove(player)
+    level.addFreshEntity(laser)
+    runAfterDelay(20) {
+      check(laser.isRemoved, "Laser is still flying")
+      assertBlockPresent(if (breaks) Blocks.AIR else Blocks.DIRT, target)
+      succeed()
+    }
+  }
+
+  @GameTest(maxTicks = 40)
+  fun adventureModeAfterLoading(helper: GameTestHelper) = helper.breaksAfterLoading(GameType.ADVENTURE, false)
+
+  @GameTest(maxTicks = 40)
+  fun survivalModeAfterLoading(helper: GameTestHelper) = helper.breaksAfterLoading(GameType.SURVIVAL, true)
+
+  /** Machines don't depend on the game mode which new players get. Fabric takes care of this. */
+  @GameTest
+  fun defaultGameMode(helper: GameTestHelper) = with(helper) {
+    val previous = level.server.defaultGameType
+    try {
+      for (mode in GameType.entries) {
+        level.server.setDefaultGameType(mode)
+        val actual = PlethoraFakePlayer(level, null, OWNER).gameMode.gameModeForPlayer
+        checkEquals(GameType.SURVIVAL, actual, "Game mode if the default is $mode")
+      }
+    } finally {
+      level.server.setDefaultGameType(previous)
+    }
+    succeed()
   }
 
   companion object {

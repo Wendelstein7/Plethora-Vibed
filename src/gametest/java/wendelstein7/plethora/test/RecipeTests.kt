@@ -134,4 +134,35 @@ class RecipeTests {
     checkEquals(modem.item, inventory.getItem(2).item, "Upgrade")
     succeed()
   }
+
+  /** Upgrades which are modules get a place for those, and those which don't fit at all are given back. */
+  @GameTest
+  fun neuralInterfaceKeepsUpgrades(helper: GameTestHelper) = with(helper) {
+    val registries = level.registryAccess()
+    fun craftWith(vararg upgrades: ItemStack): Pair<ItemStack, List<ItemStack>> {
+      val pocket = ItemStack(ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get())
+      val sides = listOf(ModRegistry.DataComponents.BACK_POCKET_UPGRADE.get(), ModRegistry.DataComponents.TOP_POCKET_UPGRADE.get())
+      for ((side, upgrade) in sides.zip(upgrades)) pocket.set(side, PocketUpgrades.instance().get(registries, upgrade)!!)
+      val input = CraftingInput.of(3, 3, listOf(
+        ItemStack.EMPTY, ItemStack.EMPTY, ItemStack(gold), ItemStack(iron), pocket, ItemStack(redstone),
+        ItemStack.EMPTY, ItemStack(gold), ItemStack(ModRegistry.Items.WIRED_MODEM.get())
+      ))
+      val recipe = level.server.recipeManager.getRecipeFor(RecipeType.CRAFTING, input, level).get().value()
+      return Pair(recipe.assemble(input), recipe.getRemainingItems(input).filter { !it.isEmpty })
+    }
+
+    val scanner = ItemStack(ModItems.SCANNER_MODULE)
+    val modem = ItemStack(ModRegistry.Items.WIRELESS_MODEM_ADVANCED.get())
+    val (result, remaining) = craftWith(scanner, modem)
+    val items = NeuralInterfaceInventory(result, registries).let { inv -> (0 until inv.containerSize).map(inv::getItem) }
+    check(items.drop(5).any { ItemStack.matches(it, scanner) }, "Module is not in the neural interface: $items")
+    check(items.take(5).any { ItemStack.matches(it, modem) }, "Modem is not in the neural interface: $items")
+    checkEquals(emptyList<ItemStack>(), remaining, "Remaining items")
+
+    val clock = ItemStack(Items.CLOCK)
+    val (other, notUsed) = craftWith(clock)
+    val used = NeuralInterfaceInventory(other, registries).let { inv -> (0 until inv.containerSize).map(inv::getItem) }
+    checkEquals(1, (used + notUsed).filter { it.`is`(Items.CLOCK) }.sumOf { it.count }, "Clocks")
+    succeed()
+  }
 }

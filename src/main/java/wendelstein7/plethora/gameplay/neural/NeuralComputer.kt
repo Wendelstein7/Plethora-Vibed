@@ -29,6 +29,7 @@ import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.phys.Vec3
 import java.lang.ref.WeakReference
+import java.util.concurrent.ConcurrentHashMap
 
 class NeuralComputer(
   world: ServerLevel,
@@ -59,7 +60,7 @@ class NeuralComputer(
   var moduleHash = 0
     private set
 
-  private val moduleData: MutableMap<Identifier, CompoundTag> = HashMap()
+  private val moduleData: MutableMap<Identifier, CompoundTag> = ConcurrentHashMap()
 
   @Volatile
   private var moduleDataDirty = false
@@ -70,7 +71,9 @@ class NeuralComputer(
 
   fun readModuleData(nbt: CompoundTag) {
     for (key in nbt.keySet()) {
-      moduleData[Identifier.parse(key)] = nbt.getCompoundOrEmpty(key)
+      // This is part of the item, so it can contain anything. An error would crash the server every time it is ticked.
+      val id = Identifier.tryParse(key) ?: continue
+      moduleData[id] = nbt.getCompoundOrEmpty(key)
     }
   }
 

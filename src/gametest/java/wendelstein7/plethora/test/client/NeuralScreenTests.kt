@@ -448,7 +448,7 @@ class NeuralScreenTests : FabricClientGameTest {
       context.waitTicks(3)
       checkEquals("key 84 false|key_up 84", events(), "keys while using the chat")
 
-      // Keys released while a screen is open aren't sent either, which has always been the case
+      // We don't know when keys are released while a screen is open, so all of them are when it opens
       input.holdKey(InputConstants.KEY_W)
       context.waitTicks(3)
       input.pressKey(InputConstants.KEY_E)
@@ -457,7 +457,7 @@ class NeuralScreenTests : FabricClientGameTest {
       context.waitTicks(3)
       input.pressKey(InputConstants.KEY_ESCAPE)
       context.waitTicks(3)
-      checkEquals("key 87 false|key 69 false|key_up 69", events(), "keys while using the inventory")
+      checkEquals("key 87 false|key 69 false|key_up 69|key_up 87", events(), "keys while using the inventory")
 
       input.holdKey(InputConstants.KEY_F3)
       input.pressKey(InputConstants.KEY_B)

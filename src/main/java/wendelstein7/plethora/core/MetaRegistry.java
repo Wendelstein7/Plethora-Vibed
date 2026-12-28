@@ -1,12 +1,11 @@
 package wendelstein7.plethora.core;
 
-import com.google.common.collect.Lists;
 import wendelstein7.plethora.api.meta.IMetaProvider;
 import wendelstein7.plethora.api.meta.IMetaRegistry;
 import wendelstein7.plethora.api.meta.TypedMeta;
 import wendelstein7.plethora.api.method.ContextKeys;
 import wendelstein7.plethora.api.method.IPartialContext;
-import wendelstein7.plethora.core.collections.ClassIteratorIterable;
+import wendelstein7.plethora.core.collections.ClassCache;
 import wendelstein7.plethora.core.collections.SortedMultimap;
 
 import javax.annotation.Nonnull;
@@ -20,6 +19,7 @@ public final class MetaRegistry implements IMetaRegistry {
 
     private static final Map<IMetaProvider<?>, TargetedRegisteredValue<? extends IMetaProvider<?>>> all = new HashMap<>();
     final SortedMultimap<Class<?>, IMetaProvider<?>> providers = SortedMultimap.create(Comparator.comparingInt(IMetaProvider::getPriority));
+    private final ClassCache<IMetaProvider<?>> cache = new ClassCache<>(providers::get);
 
     void registerMetaProvider(@Nonnull TargetedRegisteredValue<? extends IMetaProvider<?>> provider) {
         Objects.requireNonNull(provider, "provider cannot be null");
@@ -35,6 +35,7 @@ public final class MetaRegistry implements IMetaRegistry {
 
     void build() {
         TargetedRegisteredValue.buildCache(all.values(), providers);
+        cache.clear();
     }
 
     public String getName(@Nonnull IMetaProvider<?> provider) {
@@ -91,13 +92,7 @@ public final class MetaRegistry implements IMetaRegistry {
     public List<IMetaProvider<?>> getMetaProviders(@Nonnull Class<?> target) {
         Objects.requireNonNull(target, "target cannot be null");
 
-        List<IMetaProvider<?>> result = Lists.newArrayList();
-
-        for (Class<?> klass : new ClassIteratorIterable(target)) {
-            result.addAll(providers.get(klass));
-        }
-
-        return Collections.unmodifiableList(result);
+        return cache.get(target);
     }
 
     private static class HashTypedMeta<T, V> extends HashMap<String, V> implements TypedMeta<T, V> {

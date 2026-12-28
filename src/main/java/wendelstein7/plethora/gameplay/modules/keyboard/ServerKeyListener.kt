@@ -52,7 +52,7 @@ object ServerKeyListener {
           }
 
           releases.forEach {
-            access.queueEvent("key_up", it)
+            if (it > 0) access.queueEvent("key_up", it)
           }
         }
       }

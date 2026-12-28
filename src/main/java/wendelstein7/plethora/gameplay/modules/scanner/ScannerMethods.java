@@ -14,13 +14,15 @@ import wendelstein7.plethora.gameplay.modules.RangeInfo;
 import wendelstein7.plethora.integration.vanilla.meta.block.BlockStateMeta;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,35 +35,43 @@ import static wendelstein7.plethora.gameplay.registry.PlethoraModules.SCANNER_S;
 public class ScannerMethods {
     public static final SubtargetedModuleMethod<IWorldLocation> SCAN = SubtargetedModuleMethod.of(
         "scan", SCANNER_M, IWorldLocation.class,
-        "function():ScannedBlock[] -- Get all blocks nearby.",
+        "function():ScannedBlock[] -- Get all blocks nearby. Those in chunks which are not loaded are `minecraft:void_air`.",
         ScannerMethods::scan
     );
     private static FutureMethodResult scan(@Nonnull IUnbakedContext<IModuleContainer> unbaked,
                                            @Nonnull IArguments args) throws LuaException {
         ScannerMethodContext ctx = getContext(unbaked);
-        Level world = ctx.loc.getWorld();
-        BlockPos pos = ctx.loc.getPos();
-        final int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        return ctx.context.getCostHandler().await(ctx.range.getBulkCost(), () -> {
+            // We may have waited for energy, so the module can be gone or somewhere else by now
+            ScannerMethodContext current = getContext(unbaked);
+            BlockPos pos = current.loc.getPos();
+            return FutureMethodResult.result(
+                scan(current.loc.getWorld(), pos.getX(), pos.getY(), pos.getZ(), current.range.getRange()));
+        });
+    }
 
-        return ctx.context.getCostHandler().await(ctx.range.getBulkCost(), () ->
-            FutureMethodResult.result(scan(world, x, y, z, ctx.range.getRange())));
+    /** Get a block without loading its chunk, as that would take a long time (or even generate it). */
+    private static BlockState getLoadedBlock(Level world, BlockPos pos) {
+        return world.hasChunkAt(pos) ? world.getBlockState(pos) : Blocks.VOID_AIR.defaultBlockState();
     }
 
     private static List<Map<String, ?>> scan(Level world, int x, int y, int z, int radius) {
-        List<Map<String, ?>> result = new ArrayList<>();
+        int size = radius * 2 + 1;
+        List<Map<String, ?>> result = new ArrayList<>(size * size * size);
+        Map<Block, String> names = new IdentityHashMap<>();
+        BlockPos.MutableBlockPos subPos = new BlockPos.MutableBlockPos();
         for (int oX = x - radius; oX <= x + radius; oX++) {
             for (int oY = y - radius; oY <= y + radius; oY++) {
                 for (int oZ = z - radius; oZ <= z + radius; oZ++) {
-                    BlockPos subPos = BlockPos.containing(oX, oY, oZ);
-                    BlockState block = world.getBlockState(subPos);
+                    BlockState block = getLoadedBlock(world, subPos.set(oX, oY, oZ));
 
                     HashMap<String, Object> data = new HashMap<>(6);
                     data.put("x", oX - x);
                     data.put("y", oY - y);
                     data.put("z", oZ - z);
 
-                    Identifier name = BuiltInRegistries.BLOCK.getKey(block.getBlock());
-                    data.put("name", name.toString());
+                    data.put("name", names.computeIfAbsent(block.getBlock(),
+                        it -> BuiltInRegistries.BLOCK.getKey(it).toString()));
 
                     BlockStateMeta.fillBasicMeta(data, block);
 
@@ -87,8 +97,11 @@ public class ScannerMethods {
         int y = assertIntBetween(args, 1, -radius, radius, "Y coordinate out of bounds (%s)");
         int z = assertIntBetween(args, 2, -radius, radius, "Z coordinate out of bounds (%s)");
 
+        BlockPos pos = ctx.loc.getPos().offset(x, y, z);
+        if (!ctx.loc.getWorld().hasChunkAt(pos)) throw new LuaException("This block is not loaded");
+
         return FutureMethodResult.result(ctx.context
-            .makeChild(new BlockReference(new WorldLocation(ctx.loc.getWorld(), ctx.loc.getPos().offset(x, y, z))))
+            .makeChild(new BlockReference(new WorldLocation(ctx.loc.getWorld(), pos)))
             .getMeta());
     }
 

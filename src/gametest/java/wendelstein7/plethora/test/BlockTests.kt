@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot
 import net.minecraft.world.level.storage.TagValueInput
 import org.objectweb.asm.Type
 import org.spongepowered.asm.service.MixinService
+import net.minecraft.nbt.CompoundTag
 
 class BlockTests {
   /**
@@ -252,6 +253,25 @@ class BlockTests {
       expect(p.getItemDetail(6).material, nil, "stick.material")
       expect(p.getItemDetail(6).computer, nil, "stick.computer")
     """))
+  }
+
+  /** Saved data can contain anything, which should not make the chunk (or world) impossible to load. */
+  @GameTest
+  fun manipulatorInvalidData(helper: GameTestHelper) = with(helper) {
+    val be = placeManipulator(MANIPULATOR, ModBlocks.MANIPULATOR_MARK_1, ModItems.SCANNER_MODULE)
+    val module = Identifier.parse("plethora:glasses")
+    be.getModuleData(module).putInt("id", 123)
+    be.markModuleDataDirty()
+
+    val registries = level.registryAccess()
+    val saved = be.saveWithFullMetadata(registries)
+    val key = saved.keySet().first { key -> saved.getCompound(key).map { it.contains("plethora:glasses") }.orElse(false) }
+    saved.getCompoundOrEmpty(key).put("Not an ID!", CompoundTag())
+    val loaded = ManipulatorBlockEntity(be.type, be.blockPos, be.blockState, be.manipulatorType)
+    loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved))
+    check(loaded.getStack(0).item === ModItems.SCANNER_MODULE, "Module was not loaded")
+    checkEquals(123, loaded.getModuleData(module).getIntOr("id", 0), "Module data")
+    succeed()
   }
 
   companion object {

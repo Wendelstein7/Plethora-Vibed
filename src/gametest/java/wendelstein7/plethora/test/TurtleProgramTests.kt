@@ -220,7 +220,7 @@ class TurtleProgramTests {
     }) { killAllEntities() }.let { script ->
       succeedAfter(script) {
         val seen = script.values["seen"] as Double
-        check(seen > types.size - 10, "Only $seen entities were seen")
+        check(seen > types.size - 10, "Only $seen entities were seen, and not ${script.values["missing"]}")
       }
     }
   }

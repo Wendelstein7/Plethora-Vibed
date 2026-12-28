@@ -10,7 +10,7 @@ local function try(what, f, ...)
   return result
 end
 
-local count, seen = 0, 0
+local count, seen, missing = 0, 0, {}
 test.put("next", 0)
 while true do
   local _, name, id = os.pullEvent("target")
@@ -19,7 +19,7 @@ while true do
     local entity = try(name, sensor.getMetaByID, id)
     -- Some entities remove themselves right away, such as items without an item
     if entity and entity.key ~= name then problems[#problems + 1] = name .. ": is " .. tostring(entity.key) end
-    if entity then seen = seen + 1 end
+    if entity then seen = seen + 1 else missing[#missing + 1] = name end
   end
   try("use " .. name, kinetic.use)
   try("swing " .. name, kinetic.swing)
@@ -27,4 +27,5 @@ while true do
   test.put("next", count)
 end
 test.put("seen", seen)
+test.put("missing", table.concat(missing, ", "))
 if #problems > 0 then error(#problems .. " problems:\n" .. table.concat(problems, "\n"), 0) end

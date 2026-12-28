@@ -16,7 +16,7 @@ object ArgumentExt {
     getVec2dNullable(startIndex) ?: throw badArgumentOf(this, startIndex, "number")
 
   fun IArguments.getVec2dNullable(startIndex: Int = 0): Vec2d? =
-    if (count() < startIndex || count() == startIndex && this[0] == null) {
+    if (get(startIndex) == null) {
       null
     } else {
       Vec2d(getDouble(startIndex), getDouble(startIndex + 1))
@@ -32,7 +32,7 @@ object ArgumentExt {
   }
 
   fun IArguments.getVec3dNullable(startIndex: Int = 0): Vec3? =
-    if (count() < startIndex || count() == startIndex && this[0] == null) {
+    if (get(startIndex) == null) {
       null
     } else {
       Vec3(getDouble(startIndex), getDouble(startIndex + 1), getDouble(startIndex + 2))
