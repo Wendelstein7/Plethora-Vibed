@@ -1,9 +1,9 @@
 package wendelstein7.plethora.core.executor;
 
-import java.util.Collections;
 import java.util.Iterator;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -20,7 +20,11 @@ public class TaskRunner { // TODO: Implements ITickable?
     private static final int MAX_TASKS_TOTAL = 5000;
     private static final int MAX_TASKS_TICK = 50;
 
-    private final Set<Task> tasks = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    /** The tasks in the order they were submitted, so none of them have to wait longer than others. */
+    private final Queue<Task> tasks = new ConcurrentLinkedQueue<>();
+
+    /** The number of queued tasks, as the queue would have to count all of them. */
+    private final AtomicInteger size = new AtomicInteger();
 
     private final AtomicLong tasksIssued = new AtomicLong(0);
 
@@ -30,18 +34,31 @@ public class TaskRunner { // TODO: Implements ITickable?
         int i = 0;
         while (tasks.hasNext()) {
             // Only count the tasks which are done. Those which are waiting (such as for energy) should not block others.
-            if (!tasks.next().update()) continue;
+            Task task = tasks.next();
+            if (!task.update()) continue;
             tasks.remove();
-            if (i++ > MAX_TASKS_TICK) break;
+            removed(task);
+            if (++i >= MAX_TASKS_TICK) break;
         }
     }
 
     boolean submit(Task task) {
-        return tasks.size() <= MAX_TASKS_TOTAL && tasks.add(task);
+        if (size.incrementAndGet() > MAX_TASKS_TOTAL) {
+            size.decrementAndGet();
+            return false;
+        }
+
+        task.queued.set(true);
+        return tasks.add(task);
+    }
+
+    /** A task may reset its own runner, such as by breaking a block, so make sure to only count it once. */
+    private void removed(Task task) {
+        if (task.queued.getAndSet(false)) size.decrementAndGet();
     }
 
     public void reset() {
-        tasks.clear();
+        for (Task task; (task = tasks.poll()) != null; ) removed(task);
     }
 
     public long getNewTaskId() {

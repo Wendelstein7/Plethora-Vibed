@@ -7,6 +7,7 @@ import wendelstein7.plethora.api.method.FutureMethodResult;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static wendelstein7.plethora.Plethora.log;
 
@@ -24,6 +25,9 @@ public class Task {
     private FutureMethodResult.Resolver resolver;
     private boolean resolved;
 
+    /** Whether this is still in the queue of a {@link TaskRunner}. */
+    final AtomicBoolean queued = new AtomicBoolean();
+
     MethodResult result;
     LuaException error;
 
@@ -33,14 +37,15 @@ public class Task {
     }
 
     private void finish(@Nullable MethodResult result) {
-        done = true;
+        // Set this last, as the computer thread may look at the result as soon as we are done.
         this.result = result;
+        done = true;
         whenDone();
     }
 
     private void finish(@Nonnull LuaException error) {
-        done = true;
         this.error = error;
+        done = true;
         whenDone();
     }
 

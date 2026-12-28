@@ -20,17 +20,20 @@ public class SortedCollection<E> implements Collection<E> {
 	@Nonnull
 	@Override
 	public Iterator<E> iterator() {
-		if (!sorted) {
-			list.sort(comparator);
-			sorted = true;
-		}
-
+		sort();
 		return list.iterator();
+	}
+
+	private void sort() {
+		if (sorted) return;
+		list.sort(comparator);
+		sorted = true;
 	}
 
 	@Nonnull
 	@Override
 	public Object[] toArray() {
+		sort();
 		return list.toArray();
 	}
 
@@ -38,6 +41,7 @@ public class SortedCollection<E> implements Collection<E> {
 	@Override
 	@SuppressWarnings("SuspiciousToArrayCall")
 	public <T> T[] toArray(@Nonnull T[] array) {
+		sort();
 		return list.toArray(array);
 	}
 
